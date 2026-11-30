@@ -102,6 +102,7 @@ fixture 用例格式 `{name, hook, args, expected | expectedError}`，`hook` 支
 | <https://github.com/QuantumNous/new-api-plugins> | 官方插件源码与 `docs/plugin-api/{v1.md,v1.d.ts,v1.schema.json}` |
 | <https://github.com/QuantumNous/new-api/tree/main/pluginkit> | 契约源头（v1.md / v1.schema.json / v1.d.ts 的母仓库） |
 | <https://www.newapi.ai/zh/plugins> | 插件市场实时数据：模型、接口、用量字段、版本与迁移说明 |
+| <https://www.newapi.ai/api/v1/community/index.json> | 社区市场聚合索引（文件按 sha256 镜像，带作者仓库地址）。盘点在售插件、找同类实现时读它 |
 
 ## 参考文件
 
@@ -109,6 +110,7 @@ fixture 用例格式 `{name, hook, args, expected | expectedError}`，`hook` 支
 - `references/request-processing.md`：四个阶段、effects、结果、失败语义、reply/report、configSchema、scope。
 - `references/provider-relay.md`：relay 路由、converter、请求与凭证钩子、签名与余额。
 - `references/publishing.md`：仓库结构、CHANGELOG/README 规范、index.json 生成、PR 清单。
+- `references/community-plugins.md`：社区市场 45 个插件的清单（作者仓库地址、形态、协议、安装量），以及社区源与官方仓库源的差异。找“某厂商怎么接”的实现时先查这里，再 clone 作者仓库读源码。
 - `references/v1.d.ts`：官方 TypeScript 契约，写代码时直接对照类型。
 - `references/examples/`：官方插件源码快照（sora / kling / doubao / alibaba / typesafe / image-compress / request-filter / param-override）+ `INDEX.md` 说明每个实现该抄什么。写新插件前先读 `typesafe`（最小 driver）和 `sora`（协议 + 产物），再按需看 `kling`（原生路由/鉴权）与 `image-compress`（阶段钩子）。
 - 最新完整实现与新增样例：<https://github.com/QuantumNous/new-api-plugins>。
