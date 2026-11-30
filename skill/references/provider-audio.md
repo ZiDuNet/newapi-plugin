@@ -150,3 +150,14 @@ Shengyun (`/ajax/proxy_tts`) is the worked example. Parameters: `lanid` (languag
   reads as "the new voice sounds identical"; validate voices against your own table.
 - Audio comes back as `bodyBase64`; return it with `contentType: "audio/wav"`.
 - `POST /ajax/multi_tts` exists in the demo but answers `500` with an HTML page. Broken, do not use.
+
+## Async upstream, sync client: two lessons from live traffic
+
+- **Short first delay.** A poll loop that waits 6 s before its first request makes every call take at
+  least 6 s: a 4 s clip answered in 6.7 s through the gateway. Most vendor jobs finish in under a
+  second, so send the first poll after ~1.5 s and keep the longer cadence for later ones; the same
+  call then returns in about 2 s.
+- **`convertRequest` throws are HTTP 500.** The host reports a rejected conversion as
+  `500 convert_request_failed` with the message and the plugin's `file:line`; it never becomes a 4xx.
+  That is fine for a client error, but do not rely on the status to distinguish "bad request" from
+  "plugin bug" — the message is the only signal.
