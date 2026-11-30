@@ -72,8 +72,8 @@ fixture 用例格式 `{name, hook, args, expected | expectedError}`，`hook` 支
 10. **`key` ≤ 30 字符，避开 `api`/`v1`/`v1beta`/`mj`/`pg`/`dashboard` 与其他插件前缀**；路由避开 `/v1/tasks`、`/assets`。
 11. **社区插件的 `key` 必须以作者 GitHub 用户名加下划线开头**，例如 `zidunet_sy-asr`（账号 `ZiDuNet`）。key 就是插件身份：改名等于换插件，已装的网关不会自动迁移，渠道和价格要重建。
 12. **`index.json` 里每个版本的 `kind` 只能是 `task`。** 中继插件也写 `task`，页签归属靠条目上的 `provider: true` 布尔；写成 `"provider"` 会被前端解析器整版丢弃（`SUPPORTED_PLUGIN_KIND = 'task'`）。
-11. **不要打印密钥、认证头、请求体、上游原始 payload**；`console.log` 在 DEBUG 下会转发，宿主无法脱敏。
-12. 描述文案 ≤ 80 列（CJK 算 2 列），市场列表只显示一行；开头先写厂商或产品名。
+13. **不要打印密钥、认证头、请求体、上游原始 payload**；`console.log` 在 DEBUG 下会转发，宿主无法脱敏。
+14. 描述文案 ≤ 80 列（CJK 算 2 列），市场列表只显示一行；开头先写厂商或产品名。
 
 ## 常见故障定位
 
