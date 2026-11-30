@@ -264,6 +264,51 @@
           }
         }
       ]
+    },
+    {
+      "key": "sy-asr",
+      "name": "Shengyun Speech to Text",
+      "description": {
+        "en": "Mandarin speech to text through the Shengyun demo service. WAV uploads only.",
+        "zh": "接入声云普通话语音转文字，只接受 WAV 上传。"
+      },
+      "routes": [],
+      "usageSchema": null,
+      "usageExamples": null,
+      "usageProfiles": null,
+      "task": false,
+      "provider": true,
+      "transform": false,
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "plugins/providers/sy-asr/1.0.0/plugin.js",
+          "sha256": "6a0e75c145bb0bbd223cca8e73e63f7167fe1df6ab6a930f68b9955664294230",
+          "minApiVersion": 1,
+          "kind": "provider",
+          "readme": {
+            "path": "plugins/providers/sy-asr/README.md",
+            "sha256": "ad4caffc11a53ee5d60badde67298d0be51b4dc071d705033a5d9a0a1aac0725",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/sy-asr/README.zh-CN.md",
+                "sha256": "a8ca42bda149299bf448d68dd6c87cdf6f8d5c0cbb6da34ee978baac553aaf58"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/providers/sy-asr/1.0.0/CHANGELOG.md",
+            "sha256": "30c5790bee06fa24893e0b4eb263bfb500ef56aed73cc9a635ad435282a6b2f4",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/sy-asr/1.0.0/CHANGELOG.zh-CN.md",
+                "sha256": "1f6ddff59f5ef785139ad519ec9d5c875c0b07032def52c5c0daab1b37a3b392"
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }

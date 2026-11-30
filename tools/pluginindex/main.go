@@ -39,7 +39,7 @@ import (
 // kindDirs maps a repository layout directory to the plugin kind it declares.
 // The directory is organization, the compiled meta is the declaration; task
 // plugins never write meta.kind, which is exactly the "tasks" directory.
-var kindDirs = map[string]string{"tasks": "task"}
+var kindDirs = map[string]string{"tasks": "task", "providers": "provider"}
 
 type indexVersion struct {
 	Version       string        `json:"version"`
