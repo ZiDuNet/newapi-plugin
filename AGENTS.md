@@ -3,7 +3,7 @@
 ## Plugin directories carry no test code
 
 - A published version directory contains exactly two kinds of file: `plugin.js` and its `CHANGELOG.md` (plus changelog translations). Nothing else — no fixtures, no harnesses, no golden files.
-- Fixture data for the plugins in this repository lives in `dev/fixtures/`, outside `plugins/`, so an artifact can never be mistaken for a published file. CI does not run it.
+- Fixture data for the plugins in this repository lives in `dev/fixtures/`, outside `plugins/`, so an artifact can never be mistaken for a published file. Nothing automated runs it.
 - Plugin test code of any other kind stays out of this repository entirely.
 
 ## Changelogs for new versions (required)
@@ -41,4 +41,4 @@
 
 - `skill/` holds the plugin-authoring skill (`SKILL.md`, contract references, templates and the lint/fixture scripts). It is a development aid copied verbatim from its own home; it is not part of the marketplace contract and the gateway never reads it.
 - `dev/fixtures/` holds local fixture data for the published plugins. Fixtures stay outside `plugins/` on purpose: a plugin directory contains only `plugin.js` and its changelog, so nothing test-shaped can be mistaken for a published artifact.
-- CI runs `go run . check ../..` only. The lint and fixture scripts under `skill/scripts/` are run by hand before a version directory is committed.
+- This repository has no CI. Before a version directory is committed, run `go run . check ../..` from `tools/pluginindex` and the lint and fixture scripts under `skill/scripts/` by hand.
