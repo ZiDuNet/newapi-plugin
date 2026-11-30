@@ -16,6 +16,7 @@ New API 的插件是**单文件、同步执行的 ECMAScript 模块** `plugin.js
 | --- | --- | --- |
 | 接入生图/生视频/生音乐等异步任务上游 | task（driver） | `buildSubmitRequest` + `parseSubmitResponse` + `parseTaskResult` + 查询钩子 |
 | 厂商是 chat/messages/generate 同步接口，走独立渠道 | provider | `meta.relay` + 可选 `prepareRequest`/`convertRequest` |
+| 厂商是语音识别/语音合成（OpenAI 音频协议或私有音频 API） | provider | 见 `references/provider-audio.md`：`/v1/audio/*` 全都能接，实时流式不能透传 |
 | 改写、脱敏、审核、压缩请求或回答 | request processing | `ingress`/`request`/`outbound`/`egress`/`reply`/`report` |
 
 三部分可共存，但**没有 task 部分就不能声明** `models`、`fetchMode`、`routes`、`protocols`、`usageSchema`、`usageProfiles`、`channelTypes`、`baseUrl`。
@@ -69,6 +70,8 @@ fixture 用例格式 `{name, hook, args, expected | expectedError}`，`hook` 支
 8. **协议按声明精确匹配**：`openai_responses` 必须用对象形式声明 `supports`，`stream` 要 `renderEvents`，`sync`/`background` 要 `renderFinal`；多导出一个没人用的钩子会被拒。
 9. **`retainResult: false` 只用于提交即完成的同步接口**；异步上游误标会丢结果。
 10. **`key` ≤ 30 字符，避开 `api`/`v1`/`v1beta`/`mj`/`pg`/`dashboard` 与其他插件前缀**；路由避开 `/v1/tasks`、`/assets`。
+11. **社区插件的 `key` 必须以作者 GitHub 用户名加下划线开头**，例如 `zidunet_sy-asr`（账号 `ZiDuNet`）。key 就是插件身份：改名等于换插件，已装的网关不会自动迁移，渠道和价格要重建。
+12. **`index.json` 里每个版本的 `kind` 只能是 `task`。** 中继插件也写 `task`，页签归属靠条目上的 `provider: true` 布尔；写成 `"provider"` 会被前端解析器整版丢弃（`SUPPORTED_PLUGIN_KIND = 'task'`）。
 11. **不要打印密钥、认证头、请求体、上游原始 payload**；`console.log` 在 DEBUG 下会转发，宿主无法脱敏。
 12. 描述文案 ≤ 80 列（CJK 算 2 列），市场列表只显示一行；开头先写厂商或产品名。
 
@@ -83,6 +86,8 @@ fixture 用例格式 `{name, hook, args, expected | expectedError}`，`hook` 支
 | 产物 404 / 打不开 | 任务是否 SUCCESS、产物钩子是否成对导出、artifact key 是否真的返回过、`TaskPublicAddress`（缺省回落 `ServerAddress`）、多节点是否共享 `CRYPTO_SECRET` |
 | 请求被拒 / 主机不允许 | `allowedHosts`、`ctx.baseUrl` 拼接、重定向是否跨主机、HTTPS→HTTP |
 | 安装报路由或渠道冲突 | 同 key 模型仅大小写不同、同路径同模型声明不同协议、通配与固定段冲突；先停旧插件再装 |
+| 市场里看不到自己的插件，或某个页签显示“未列出此类插件” | `index.json` 版本的 `kind` 是不是 `task`；`provider: true` 才进「渠道」页签；raw CDN 有几分钟缓存 |
+| 市场卡片模型数是 0 | 中继插件的模型写在 `meta.relay[].models`，`meta.models` 只有任务部分有；索引工具要回落到 relay |
 | 升级后节点行为不一致 | `GET /api/plugin/task/runtime/status` 比对数据库 revision（generation 是节点本地编号） |
 
 调试手段：`DEBUG=true` 启动后按 `task_plugin` 过滤日志；Root 在插件详情「沙盒」选钩子传 `args` JSON 数组做 dry run（只跑同步函数，不发请求）；`POST /api/plugin/task/:key/dryrun` 等价。
@@ -109,6 +114,7 @@ fixture 用例格式 `{name, hook, args, expected | expectedError}`，`hook` 支
 - `references/task-plugin.md`：manifest 全字段、生命周期、上下文、描述符、轮询与协议、产物、用量、限额。
 - `references/request-processing.md`：四个阶段、effects、结果、失败语义、reply/report、configSchema、scope。
 - `references/provider-relay.md`：relay 路由、converter、请求与凭证钩子、签名与余额。
+- `references/provider-audio.md`：接 ASR / TTS 上游的实战（表单重排、二进制回包、按次 vs 按时长计费、`next`+`delayMs` 轮询），以及实时流式为什么不能透传（源码级三处断点）。
 - `references/publishing.md`：仓库结构、CHANGELOG/README 规范、index.json 生成、PR 清单。
 - `references/community-plugins.md`：社区市场 45 个插件的清单（作者仓库地址、形态、协议、安装量），以及社区源与官方仓库源的差异。找“某厂商怎么接”的实现时先查这里，再 clone 作者仓库读源码。
 - `references/v1.d.ts`：官方 TypeScript 契约，写代码时直接对照类型。

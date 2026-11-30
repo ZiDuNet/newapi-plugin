@@ -3,6 +3,11 @@
 Official repository: `https://github.com/QuantumNous/new-api-plugins` (Apache-2.0).
 Marketplace site: `https://www.newapi.ai/zh/plugins`, docs `https://docs.newapi.pro/zh/docs/plugins`.
 
+## Two rules that bite first
+
+1. **A community plugin's `key` must start with the author's GitHub account and an underscore**, lowercase, e.g. `zidunet_sy-asr`. The marketplace checks the repository owner at publish time (`NOT_REPO_OWNER` when it does not match). Renaming a key later creates a new plugin identity: installed gateways keep the old key and its channels and prices must be rebuilt.
+2. **Every version entry in `index.json` must carry `kind: "task"`.** That is the only value the web UI accepts (`SUPPORTED_PLUGIN_KIND` in `web/src/features/task-plugins/lib/marketplace.ts`); a version whose kind is anything else is dropped, and a plugin whose versions are all dropped disappears from the market with no error. A provider or request-processing plugin is still published as `task` — the tabs come from the entry's `provider` / `transform` booleans, not from `kind`.
+
 ## Layout
 
 ```
@@ -13,6 +18,7 @@ new-api-plugins/
 ├── plugins/tasks/<key>/<version>/plugin.js
 ├── plugins/tasks/<key>/<version>/CHANGELOG.md  # required for every version
 ├── plugins/tasks/<key>/<version>/CHANGELOG.zh-CN.md
+├── plugins/providers/<key>/…                   # provider (relay) plugins; official repo has tasks/ only
 ├── index.json                                  # generated, never hand-edited
 └── tools/pluginindex/
 ```
@@ -68,6 +74,12 @@ cd tools/pluginindex
 go run . generate ../..    # rewrite index.json
 go run . check ../..       # CI gate: recompile and diff
 ```
+
+`kind` stays `"task"` for every layout directory; a repository that keeps provider plugins in
+`plugins/providers/` maps both directories to that value in the generator's `kindDirs`.
+
+For a provider plugin, `models` is collected from `meta.relay[].models`: `meta.models` exists only in
+the task part, so without that fallback the market card shows zero models.
 
 Each version entry carries `version`, `path`, `sha256`, `minApiVersion`, `kind`, display hints
 (`allowedHosts`, `baseUrl`, `auth`), plus `readme` / `changelog` objects with `path`, `sha256` and

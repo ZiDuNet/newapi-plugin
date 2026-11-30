@@ -15,7 +15,7 @@
 | `docs/marketplace.md` | index 格式规范：目录里每个字段的含义、版本怎么列、安装时怎么校验完整性。 |
 | `docs/plugin-api/` | 任务插件 API v1 规范，同步自 `new-api/pluginkit/`：正文 `v1.md`、机器可读 schema `v1.schema.json`、TypeScript 声明 `v1.d.ts`。写插件先读这里。 |
 | `tools/pluginindex/` | 生成 `index.json` 的 Go 程序。它通过 new-api 的 `pkg/jsplugin` 编译每个插件，所以目录里的展示字段全部来自编译后的 meta，而不是手写 JSON。本仓库对它有四处本地改动，见文末。 |
-| `skill/` | 开发这些插件用的技能包：`SKILL.md`、契约参考（含社区市场 45 个插件的仓库清单 `references/community-plugins.md`）、脚手架模板，以及 lint / fixture 脚本。只是开发辅助，网关不读它。 |
+| `skill/` | 开发这些插件用的技能包：`SKILL.md`、契约参考（含社区市场 45 个插件的仓库清单 `references/community-plugins.md`、音频上游实战 `references/provider-audio.md`）、脚手架模板，以及 lint / fixture 脚本。只是开发辅助，网关不读它。 |
 | `dev/fixtures/` | 已发布插件的本地 fixture 数据。故意放在 `plugins/` 之外——发布版本目录里只允许 `plugin.js` 和变更日志。 |
 | `AGENTS.md` | 仓库规则：加插件、改版本时必须遵守的约定。 |
 
