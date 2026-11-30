@@ -124,3 +124,29 @@ c, _ := gin.CreateTestContext(httptest.NewRecorder())
 c.Request = httptest.NewRequest("GET", "/api/task_plugin_options", nil)
 controller.GetTaskPluginOptions(c)
 ```
+
+
+## Synthesis (TTS): the vendor wants GET, the client sends POST
+
+`POST /v1/audio/speech` carries JSON; a vendor that only has a GET query endpoint is still reachable:
+`convertRequest` may return `{path, method: "GET"}`, where `path` is the route's `upstream_path`
+plus an optional query. State `method` explicitly — with a body absent the host would default to GET,
+but the default flips silently once a body exists.
+
+Shengyun (`/ajax/proxy_tts`) is the worked example. Parameters: `lanid` (language id), `spkid`
+(voice id), `content`, `speed` 0.2–5, `volume` 0–1.5.
+
+- **Voice and language ids are not in any document.** They sit in the demo centre's own bundle
+  (`talented.sinicloud.com/assets/index-*.js`, the `R0` array): Mandarin `lanid=0` with `spkid` 0–6,
+  Taiwan Mandarin `2`, English US `5`, English UK `6`, and the Southern Min ids that are out of scope.
+  Re-extract the same way if the vendor adds voices.
+- **The text travels in the query string, so the URL is the length limit,** not the documented
+  character cap. 900 Chinese characters (≈8.2 KB encoded) pass, 1400 (≈12.6 KB) is a bare `414`.
+  Refuse locally around 7000 characters of URL and tell the user the number you computed.
+- **Chunked synthesis is not worth it here.** Concatenating WAV needs byte slicing and `utils` only
+  exposes `base64`/`base64URL`/`base64URLDecode` (no standard base64 decode), so the pieces would have
+  to be stitched as strings. Cap the length and say so in the README instead.
+- **A wrong `spkid` is accepted.** The vendor falls back to the default voice without a word, which
+  reads as "the new voice sounds identical"; validate voices against your own table.
+- Audio comes back as `bodyBase64`; return it with `contentType: "audio/wav"`.
+- `POST /ajax/multi_tts` exists in the demo but answers `500` with an HTML page. Broken, do not use.
