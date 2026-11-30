@@ -1,0 +1,179 @@
+{
+  "plugin": "sy-asr",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "name": "convertRequest rebuilds the form for a WAV upload",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "fields": { "model": "sy-asr", "response_format": "json", "language": "zh" },
+            "files": [{ "field": "file", "filename": "a.wav", "contentType": "audio/wav", "size": 64078 }]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": { "file_type": "upload_file", "type": "asr" },
+          "files": [{ "field": "wav_file", "from": "file" }]
+        },
+        "state": { "format": "json" }
+      }
+    },
+    {
+      "name": "convertRequest defaults to json and accepts a WAV content type without an extension",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "fields": { "model": "sy-asr" },
+            "files": [{ "field": "file", "filename": "upload", "contentType": "audio/x-wav", "size": 1024 }]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": { "file_type": "upload_file", "type": "asr" },
+          "files": [{ "field": "wav_file", "from": "file" }]
+        },
+        "state": { "format": "json" }
+      }
+    },
+    {
+      "name": "convertRequest keeps response_format text",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "fields": { "model": "sy-asr", "response_format": "text" },
+            "files": [{ "field": "file", "filename": "meeting.WAV", "contentType": "audio/wav", "size": 9 }]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": { "file_type": "upload_file", "type": "asr" },
+          "files": [{ "field": "wav_file", "from": "file" }]
+        },
+        "state": { "format": "text" }
+      }
+    },
+    {
+      "name": "convertRequest rejects mp3 before the vendor sees it",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "fields": { "model": "sy-asr" },
+            "files": [{ "field": "file", "filename": "a.mp3", "contentType": "audio/mpeg", "size": 900 }]
+          }
+        }
+      ],
+      "expectedError": "WAV only"
+    },
+    {
+      "name": "convertRequest rejects response_format the route cannot fill",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "fields": { "model": "sy-asr", "response_format": "srt" },
+            "files": [{ "field": "file", "filename": "a.wav", "contentType": "audio/wav", "size": 900 }]
+          }
+        }
+      ],
+      "expectedError": "json or text only"
+    },
+    {
+      "name": "convertRequest rejects a request without the file part",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        { "model": "sy-asr", "stream": false, "form": { "fields": { "model": "sy-asr" }, "files": [] } }
+      ],
+      "expectedError": "no audio file part"
+    },
+    {
+      "name": "convertRequest rejects a JSON body on the transcription path",
+      "hook": "convertRequest",
+      "args": [{}, { "model": "sy-asr", "stream": false, "body": { "input": "hi" } }],
+      "expectedError": "multipart"
+    },
+    {
+      "name": "convertResponse returns the transcript as JSON",
+      "hook": "convertResponse",
+      "args": [
+        { "path": "/v1/audio/transcriptions", "state": { "format": "json" } },
+        { "status": 200, "headers": { "content-type": "application/json" }, "body": "{\"state\":\"Success\",\"msg\":\"今天天气不错。\"}" }
+      ],
+      "expected": { "body": { "text": "今天天气不错。" } }
+    },
+    {
+      "name": "convertResponse returns plain text when asked",
+      "hook": "convertResponse",
+      "args": [
+        { "path": "/v1/audio/transcriptions", "state": { "format": "text" } },
+        { "status": 200, "headers": { "content-type": "application/json" }, "body": "{\"state\":\"Success\",\"msg\":\"今天天气不错。\"}" }
+      ],
+      "expected": { "body": "今天天气不错。", "contentType": "text/plain; charset=utf-8" }
+    },
+    {
+      "name": "convertResponse keeps an empty transcript",
+      "hook": "convertResponse",
+      "args": [
+        { "path": "/v1/audio/transcriptions", "state": { "format": "json" } },
+        { "status": 200, "headers": { "content-type": "application/json" }, "body": "{\"state\":\"Success\",\"msg\":\"\"}" }
+      ],
+      "expected": { "body": { "text": "" } }
+    },
+    {
+      "name": "convertResponse turns a business failure on HTTP 200 into an error",
+      "hook": "convertResponse",
+      "args": [
+        { "path": "/v1/audio/transcriptions", "state": { "format": "json" } },
+        { "status": 200, "headers": { "content-type": "application/json" }, "body": "{\"state\":\"Error\",\"msg\":\"Server error.\"}" }
+      ],
+      "expected": { "error": { "status": 502, "message": "Server error.", "code": "sy_asr_failed" } }
+    },
+    {
+      "name": "convertResponse reports the HTML 400 page as an upstream error",
+      "hook": "convertResponse",
+      "args": [
+        { "path": "/v1/audio/transcriptions", "state": { "format": "json" } },
+        { "status": 400, "headers": { "content-type": "text/html" }, "body": "<!DOCTYPE html><html><title>400 Error</title></html>" }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service answered 400 without JSON; check the audio file and its fields",
+          "code": "sy_asr_bad_response"
+        }
+      }
+    },
+    {
+      "name": "convertResponse falls back to the status when the body says nothing",
+      "hook": "convertResponse",
+      "args": [
+        { "path": "/v1/audio/transcriptions", "state": null },
+        { "status": 503, "headers": {}, "body": "{\"state\":\"Error\"}" }
+      ],
+      "expected": { "error": { "status": 502, "message": "the Shengyun service failed with status 503", "code": "sy_asr_failed" } }
+    }
+  ]
+}
