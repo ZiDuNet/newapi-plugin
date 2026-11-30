@@ -74,8 +74,10 @@ const maxDocTranslations = 10
 // localeTagPattern matches the locale tags plugin metadata accepts.
 var localeTagPattern = regexp.MustCompile(`^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$`)
 
-// pluginReadmePattern matches the plugin-level usage guide and its translations.
-var pluginReadmePattern = regexp.MustCompile(`^README(\.[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*)?\.md$`)
+// pluginReadmePattern matches the plugin-level usage guide and its translations,
+// plus this fork's maintenance notes (DEVELOPMENT.md), which sit in the same
+// directory and are not part of the marketplace contract.
+var pluginReadmePattern = regexp.MustCompile(`^(README|DEVELOPMENT)(\.[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*)?\.md$`)
 
 // indexIconFile points at the sidecar logo (icon.svg / icon.png) stored once
 // per plugin key, next to the version directories. Gateways fetch it from the

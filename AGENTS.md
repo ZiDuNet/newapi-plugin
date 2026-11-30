@@ -25,6 +25,12 @@
 - Apply these requirements to new and unpublished versions. Do not modify immutable published version directories just to backfill or reformat changelogs.
 - Commit the new plugin, its changelog and translations, and the generated `index.json` together. Never edit the index by hand. Before completion, run `go run . check ../..` from `tools/pluginindex` and validate the changelog metadata and Markdown structure against the spec. The index checker only checks that listed translations exist and are named correctly.
 
+## Plugin development notes (required for a new plugin)
+
+- Every plugin carries `plugins/<kind>/<key>/DEVELOPMENT.md` and `DEVELOPMENT.zh-CN.md` beside its READMEs: the upstream contract it speaks, a hook map, the model table, the decisions a maintainer must not undo, how to lint and fixture-test it, and the release steps.
+- It is maintenance documentation, not user documentation — behaviour, constraints and rejected alternatives belong here; what a user configures or calls belongs in the READMEs.
+- Update it in the same commit as a version that changes the wire body, the status mapping or the model table.
+
 ## Plugin READMEs (required)
 
 - Every plugin has `plugins/<kind>/<key>/README.md` (English) and `README.zh-CN.md`. `README.md` lists the translation in its front matter.

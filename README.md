@@ -8,6 +8,7 @@ A task-plugin marketplace for [new-api](https://github.com/QuantumNous/new-api),
 | --- | --- |
 | `index.json` | The marketplace catalog: one entry per plugin with its display fields, its `latest` version and every installable version with a `sha256` of the source. **Generated, never edited by hand.** |
 | `plugins/tasks/<key>/README.md` | The usage guide for every version of that plugin: channel setup, models and endpoints, billing, an example, limits. English, with `README.zh-CN.md` beside it. |
+| `plugins/tasks/<key>/DEVELOPMENT.md` | Maintenance notes for that plugin: upstream contract, hook map, model table, the decisions that must not be undone, how to test and how to ship the next version. English, with `DEVELOPMENT.zh-CN.md` beside it. |
 | `plugins/tasks/<key>/<version>/plugin.js` | The plugin itself. One file, synchronous, no imports. Immutable once published — ship a change in a new version directory. |
 | `plugins/tasks/<key>/<version>/CHANGELOG.md` | Release notes for that version, with `CHANGELOG.zh-CN.md` beside it. Required for every new version. |
 | `docs/marketplace.md` | The index format: every field the catalog carries, how versions are listed, how installs verify integrity. |
