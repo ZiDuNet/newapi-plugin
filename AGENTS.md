@@ -1,5 +1,10 @@
 # AGENTS.md — Plugin Repository Rules
 
+## Plugin keys carry the author prefix
+
+- A plugin published from this repository is a community plugin, and the community marketplace identifies it by key: `<github-user>_<name>` in lowercase, for example `zidunet_sy-asr`. Use the GitHub account that owns the repository, not a person's name.
+- Renaming a key creates a new plugin: gateways that installed the old key keep it, and its channels and prices have to be rebuilt.
+
 ## Plugin directories carry no test code
 
 - A published version directory contains exactly two kinds of file: `plugin.js` and its `CHANGELOG.md` (plus changelog translations). Nothing else — no fixtures, no harnesses, no golden files.

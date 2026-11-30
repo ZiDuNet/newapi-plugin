@@ -5,7 +5,7 @@
 
 export const meta = {
   apiVersion: 1,
-  key: "sy-asr",
+  key: "zidunet_sy-asr",
   name: { en: "Shengyun Speech to Text", zh: "声云语音转文字" },
   description: {
     en: "Mandarin speech to text through the Shengyun demo service. WAV uploads only.",

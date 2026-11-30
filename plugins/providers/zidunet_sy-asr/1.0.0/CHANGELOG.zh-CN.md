@@ -1,6 +1,6 @@
 ---
 changelogVersion: 1
-plugin: "sy-asr"
+plugin: "zidunet_sy-asr"
 version: "1.0.0"
 locale: "zh-CN"
 ---
@@ -17,4 +17,4 @@ locale: "zh-CN"
 ### Migration
 
 - 渠道的 API 地址要填 `https://talented.sinicloud.com`；密钥随便填，上游不需要密钥。
-- `sy-asr` 请按次定价：上游不返回用量，按 token 计费只会记 0。
+- `zidunet_sy-asr` 请按次定价：上游不返回用量，按 token 计费只会记 0。

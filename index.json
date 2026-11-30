@@ -266,7 +266,7 @@
       ]
     },
     {
-      "key": "sy-asr",
+      "key": "zidunet_sy-asr",
       "name": "Shengyun Speech to Text",
       "description": {
         "en": "Mandarin speech to text through the Shengyun demo service. WAV uploads only.",
@@ -286,27 +286,27 @@
       "versions": [
         {
           "version": "1.0.0",
-          "path": "plugins/providers/sy-asr/1.0.0/plugin.js",
-          "sha256": "6a0e75c145bb0bbd223cca8e73e63f7167fe1df6ab6a930f68b9955664294230",
+          "path": "plugins/providers/zidunet_sy-asr/1.0.0/plugin.js",
+          "sha256": "24bb3ab722001a295c7d4f9baf5adc73f82eeaf63ea98a1b758bd304911026dc",
           "minApiVersion": 1,
           "kind": "task",
           "readme": {
-            "path": "plugins/providers/sy-asr/README.md",
+            "path": "plugins/providers/zidunet_sy-asr/README.md",
             "sha256": "ad4caffc11a53ee5d60badde67298d0be51b4dc071d705033a5d9a0a1aac0725",
             "translations": {
               "zh-CN": {
-                "path": "plugins/providers/sy-asr/README.zh-CN.md",
+                "path": "plugins/providers/zidunet_sy-asr/README.zh-CN.md",
                 "sha256": "a8ca42bda149299bf448d68dd6c87cdf6f8d5c0cbb6da34ee978baac553aaf58"
               }
             }
           },
           "changelog": {
-            "path": "plugins/providers/sy-asr/1.0.0/CHANGELOG.md",
-            "sha256": "30c5790bee06fa24893e0b4eb263bfb500ef56aed73cc9a635ad435282a6b2f4",
+            "path": "plugins/providers/zidunet_sy-asr/1.0.0/CHANGELOG.md",
+            "sha256": "3a1c16f95c912acff41bcddb0bc41ca1cf0db5e2740037ee91c8a7de931bb060",
             "translations": {
               "zh-CN": {
-                "path": "plugins/providers/sy-asr/1.0.0/CHANGELOG.zh-CN.md",
-                "sha256": "1f6ddff59f5ef785139ad519ec9d5c875c0b07032def52c5c0daab1b37a3b392"
+                "path": "plugins/providers/zidunet_sy-asr/1.0.0/CHANGELOG.zh-CN.md",
+                "sha256": "70c0d2684a68b6738bb98f2bf5491eaebbeeee43305c29fd2ae831e7cfbdd10f"
               }
             }
           }

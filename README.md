@@ -24,7 +24,7 @@
 | Key | 名称 | 做什么 |
 | --- | --- | --- |
 | `cmb-video` | CMB Video | 通过 CUMOB 调用 Seedance 2.0 / 2.5 与 MiniMax H3 生成视频。12 个 `cmb-` 前缀模型，按秒计费，轮询取任务、下载成片。 |
-| `sy-asr` | 声云语音转文字 | 中继插件。把 `POST /v1/audio/transcriptions` 的 WAV 上传接到声云 `/ajax/asrfile`，返回普通话文本。按次定价。 |
+| `zidunet_sy-asr` | 声云语音转文字 | 中继插件。把 `POST /v1/audio/transcriptions` 的 WAV 上传接到声云 `/ajax/asrfile`，返回普通话文本。按次定价。 |
 
 ## 新增插件或新增版本
 

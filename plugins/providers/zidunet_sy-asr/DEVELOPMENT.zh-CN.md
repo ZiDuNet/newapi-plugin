@@ -65,12 +65,12 @@ locale: zh-CN
 ## 发版前校验
 
 ```bash
-node skill/scripts/plugin_lint.mjs plugins/providers/sy-asr/1.0.0/plugin.js
-node skill/scripts/fixture_test.mjs plugins/providers/sy-asr/1.0.0/plugin.js dev/fixtures/sy-asr.golden.json
+node skill/scripts/plugin_lint.mjs plugins/providers/zidunet_sy-asr/1.0.0/plugin.js
+node skill/scripts/fixture_test.mjs plugins/providers/zidunet_sy-asr/1.0.0/plugin.js dev/fixtures/zidunet_sy-asr.golden.json
 cd tools/pluginindex && go run . check ../..
 ```
 
-Fixture 在 `dev/fixtures/sy-asr.golden.json`，13 个用例：表单重排、两种 MIME 形态、mp3 拒绝、不支持的格式、缺文件、JSON body、json/text/空文本、HTTP 200 上的业务失败、HTML 400、缺 message。
+Fixture 在 `dev/fixtures/zidunet_sy-asr.golden.json`，13 个用例：表单重排、两种 MIME 形态、mp3 拒绝、不支持的格式、缺文件、JSON body、json/text/空文本、HTTP 200 上的业务失败、HTML 400、缺 message。
 
 装好后跑一次真调用：
 

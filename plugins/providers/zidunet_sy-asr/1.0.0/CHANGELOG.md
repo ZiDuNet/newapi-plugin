@@ -1,6 +1,6 @@
 ---
 changelogVersion: 1
-plugin: "sy-asr"
+plugin: "zidunet_sy-asr"
 version: "1.0.0"
 locale: "en"
 translations:
@@ -19,4 +19,4 @@ translations:
 ### Migration
 
 - The channel needs Base URL `https://talented.sinicloud.com`; the key field takes any value because the upstream asks for none.
-- Price `sy-asr` per call: the upstream reports no usage, so token billing records 0.
+- Price `zidunet_sy-asr`: the upstream reports no usage, so token billing records 0.
