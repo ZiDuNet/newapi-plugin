@@ -26,6 +26,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -266,6 +267,17 @@ func collectPluginVersions(root, kindDir, kind, key string, byKey map[string]*in
 			entry.UsageProfiles = loaded.Meta.UsageProfiles
 			entry.ChannelTypes = loaded.Meta.ChannelTypes
 			entry.Models = loaded.Meta.Models
+			if len(entry.Models) == 0 {
+				// A provider plugin declares its models on the relay routes, not in
+				// meta.models, which no manifest carries outside the task part.
+				for _, route := range loaded.Meta.Relay {
+					for _, model := range route.Models {
+						if !strings.HasPrefix(model, "re:") && !slices.Contains(entry.Models, model) {
+							entry.Models = append(entry.Models, model)
+						}
+					}
+				}
+			}
 			// Task-only hosts require buildSubmitRequest during compilation.
 			// Use the host's part metadata when it exposes that interface.
 			entry.Task, entry.Provider, entry.Transform = true, false, false

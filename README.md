@@ -53,7 +53,7 @@ https://raw.githubusercontent.com/ZiDuNet/newapi-plugin/main/index.json
 
 安装后的插件在网关上拥有管理员级信任：它能读到渠道凭据、能构造上游请求。所以这里的审查标准与官方仓库一致，重点看 `allowedHosts`、凭据处理和请求构造。
 
-## 对官方工具的四点本地改动
+## 对官方工具的五点本地改动
 
 `tools/pluginindex/` 与 `skill/` 抄自官方，为了让本仓库能用，改了四处，升级工具时不要丢掉：
 
@@ -62,9 +62,10 @@ https://raw.githubusercontent.com/ZiDuNet/newapi-plugin/main/index.json
 | `tools/pluginindex/main.go` | 市场名常量改为 `"ZiDuNet Plugins"` | 索引里要显示本仓库名 |
 | `tools/pluginindex/main.go` | `pluginReadmePattern` 放宽，允许 `DEVELOPMENT.md` 这类侧车文档 | 官方正则只认 `README*.md` |
 | `tools/pluginindex/main.go` | `kindDirs` 增加 `"providers": "provider"` | 官方仓库只有 `plugins/tasks/`，没有中继插件目录 |
+| `tools/pluginindex/main.go` | 中继插件的 `models` 从 `meta.relay[].models` 收集 | `meta.models` 只属于任务插件，不改的话市场卡片上模型数是 0 |
 | `skill/scripts/plugin_lint.mjs` | 增加宿主扫描门禁：裸 `async` / `await` / `import` 直接报错 | 宿主按裸词扫描，命中即拒绝加载 |
 
-注意 `providers/` 目录下的插件在 `index.json` 里没有 `models` 字段：中继插件的模型写在 `meta.relay[].models` 上，官方索引工具只从 `meta.models` 取（那是任务插件字段）。安装时管理员按 README 手动把模型填进渠道即可。
+市场页面按插件部分分了「任务 / 中继 / 请求处理」三个页签，`plugins/providers/` 下的插件在中继页签里，默认停在任务页签时看不到它们。
 
 ## 许可证
 

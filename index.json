@@ -276,6 +276,9 @@
       "usageSchema": null,
       "usageExamples": null,
       "usageProfiles": null,
+      "models": [
+        "sy-asr"
+      ],
       "task": false,
       "provider": true,
       "transform": false,

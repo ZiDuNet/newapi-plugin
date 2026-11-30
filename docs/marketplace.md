@@ -64,7 +64,7 @@ A marketplace source is any HTTP(S)-reachable repository that serves a root `ind
 
 The index is a **derived cache, never a trust anchor**:
 
-- Display fields (`name`, `channelTypes`, `models`) are generated from the compiled plugin meta by `tools/pluginindex`; hand-edited indexes will fail the official repository's CI.
+- Display fields (`name`, `channelTypes`, `models`) are generated from the compiled plugin meta by `tools/pluginindex`; hand-edited indexes will fail the official repository's CI. A provider plugin carries its models on `relay[].models` instead of `meta.models`, and this repository's generator collects them from there.
 - Installation fetches the plugin source, verifies `sha256`, and then submits it through the standard upload pipeline — compile, `ValidateV1Meta`, pre-flight conflict check. Whatever the index claimed, the compiled meta decides.
 - The index carries the three things a single plugin file cannot: the catalog (raw hosting has no directory listing), the cross-version table, and the integrity hash (a hash cannot live inside the file it hashes).
 
