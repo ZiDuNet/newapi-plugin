@@ -314,6 +314,48 @@
       ]
     },
     {
+      "key": "zidunet_sy-transcribe",
+      "name": "Shengyun Transcription",
+      "description": {
+        "en": "Long audio and video transcription with timings via the Shengyun demo service.",
+        "zh": "接入声云长音频与视频转写，返回带时间轴的分段文本。"
+      },
+      "routes": [],
+      "usageSchema": null,
+      "usageExamples": null,
+      "usageProfiles": null,
+      "models": [
+        "sy-transcribe"
+      ],
+      "task": false,
+      "provider": true,
+      "transform": false,
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "plugins/providers/zidunet_sy-transcribe/1.0.0/plugin.js",
+          "sha256": "bb9f7746e4378d8974373b1dbcef3c26aabe68a497fb81f065cd1311d3cb7844",
+          "minApiVersion": 1,
+          "kind": "task",
+          "readme": {
+            "path": "plugins/providers/zidunet_sy-transcribe/README.md",
+            "sha256": "c3f5ecf61fc529d2c0f7d519cf223d470598c6e5cf8606215f004fd14a172e99"
+          },
+          "changelog": {
+            "path": "plugins/providers/zidunet_sy-transcribe/1.0.0/CHANGELOG.md",
+            "sha256": "391dc1250bae39aef4c7aae5b06137e1c00a9c53b1a883f80c824d62e22973cf",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_sy-transcribe/1.0.0/CHANGELOG.zh-CN.md",
+                "sha256": "9804e1d0b56e0c8fa6e1b93267b031cd5eb6808fbb39eda13d4fe4d50c43a4ad"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "key": "zidunet_sy-tts",
       "name": "Shengyun Text to Speech",
       "description": {

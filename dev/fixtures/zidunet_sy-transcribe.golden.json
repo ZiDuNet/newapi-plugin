@@ -1,0 +1,576 @@
+{
+  "plugin": "zidunet_sy-transcribe",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "name": "convertRequest submits the media and defaults to json",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "talk.mp4",
+                "contentType": "video/mp4",
+                "size": 2302697
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "input_type": "file"
+          },
+          "files": [
+            {
+              "field": "file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "format": "json",
+          "polls": 0
+        }
+      }
+    },
+    {
+      "name": "convertRequest accepts verbose_json and a WAV",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe",
+              "response_format": "verbose_json"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 64078
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "input_type": "file"
+          },
+          "files": [
+            {
+              "field": "file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "format": "verbose_json",
+          "polls": 0
+        }
+      }
+    },
+    {
+      "name": "convertRequest accepts a file known only by its MIME type",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe",
+              "response_format": "srt"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "recording",
+                "contentType": "audio/mpeg",
+                "size": 1234
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "input_type": "file"
+          },
+          "files": [
+            {
+              "field": "file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "format": "srt",
+          "polls": 0
+        }
+      }
+    },
+    {
+      "name": "convertRequest refuses a JSON request",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "body": {
+            "model": "sy-transcribe"
+          }
+        }
+      ],
+      "expectedError": "multipart"
+    },
+    {
+      "name": "convertRequest refuses a request without a file",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe"
+            },
+            "files": []
+          }
+        }
+      ],
+      "expectedError": "no media part"
+    },
+    {
+      "name": "convertRequest refuses an unknown media type",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "report.pdf",
+                "contentType": "application/pdf",
+                "size": 10
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "audio and video"
+    },
+    {
+      "name": "convertRequest refuses diarized_json",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe",
+              "response_format": "diarized_json"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "talk.mp4",
+                "contentType": "video/mp4",
+                "size": 2302697
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "srt or vtt"
+    },
+    {
+      "name": "convertResponse polls once the vendor hands back a task id",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 0
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"success\":true,\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"result_path\":\"202612/01/05/testtc_0247.46132.txt\",\"message\":\"转录任务已提交，正在处理中...\"}}"
+        }
+      ],
+      "expected": {
+        "next": {
+          "path": "/ajax/check_transcription_result",
+          "method": "POST",
+          "body": "task_id=202612%2F01%2F05%2Ftesttc_0247.46132.txt",
+          "contentType": "application/x-www-form-urlencoded",
+          "delayMs": 6000
+        },
+        "state": {
+          "format": "json",
+          "polls": 1
+        }
+      }
+    },
+    {
+      "name": "convertResponse keeps polling while the job runs",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 3
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"Processing\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\"}}"
+        }
+      ],
+      "expected": {
+        "next": {
+          "path": "/ajax/check_transcription_result",
+          "method": "POST",
+          "body": "task_id=202612%2F01%2F05%2Ftesttc_0247.46132.txt",
+          "contentType": "application/x-www-form-urlencoded",
+          "delayMs": 6000
+        },
+        "state": {
+          "format": "json",
+          "polls": 4
+        }
+      }
+    },
+    {
+      "name": "convertResponse renders json",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 1
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": "今天下午三点开会,请大家提前准备材料。"
+        }
+      }
+    },
+    {
+      "name": "convertResponse renders text",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "text",
+            "polls": 1
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "contentType": "text/plain",
+        "body": "今天下午三点开会,请大家提前准备材料。"
+      }
+    },
+    {
+      "name": "convertResponse renders verbose_json",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "verbose_json",
+            "polls": 1
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task": "transcribe",
+          "language": "zh",
+          "duration": 4.219,
+          "text": "今天下午三点开会,请大家提前准备材料。",
+          "segments": [
+            {
+              "id": 0,
+              "start": 0,
+              "end": 2.1,
+              "text": "今天下午三点开会,"
+            },
+            {
+              "id": 1,
+              "start": 2.1,
+              "end": 4.219,
+              "text": "请大家提前准备材料。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "convertResponse renders srt",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "srt",
+            "polls": 1
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "contentType": "application/x-subrip",
+        "body": "1\n00:00:00,000 --> 00:00:02,100\n今天下午三点开会,\n\n2\n00:00:02,100 --> 00:00:04,219\n请大家提前准备材料。\n"
+      }
+    },
+    {
+      "name": "convertResponse renders vtt",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "vtt",
+            "polls": 1
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "contentType": "text/vtt",
+        "body": "WEBVTT\n\n00:00:00.000 --> 00:00:02.100\n今天下午三点开会,\n\n00:00:02.100 --> 00:00:04.219\n请大家提前准备材料。\n"
+      }
+    },
+    {
+      "name": "convertResponse falls back to the whole text when no segment is spoken",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "verbose_json",
+            "polls": 1
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":5184,\"text\":\"只有一句。\",\"segments\":[{\"s\":0,\"e\":5184,\"text\":\"\"}]}}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task": "transcribe",
+          "language": "zh",
+          "duration": 5.184,
+          "text": "只有一句。",
+          "segments": [
+            {
+              "id": 0,
+              "start": 0,
+              "end": 5.184,
+              "text": "只有一句。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "convertResponse reports a rejected job",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 0
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Error\",\"msg\":\"Server error.\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "Server error.",
+          "code": "sy_transcribe_failed"
+        }
+      }
+    },
+    {
+      "name": "convertResponse reports a failed job",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 2
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"failed\",\"task_id\":\"x.txt\"}}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun transcription job failed: failed",
+          "code": "sy_transcribe_failed"
+        }
+      }
+    },
+    {
+      "name": "convertResponse reports a non-200",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 1
+          }
+        },
+        {
+          "status": 502,
+          "headers": {},
+          "body": "<html>bad gateway</html>"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service failed with status 502",
+          "code": "sy_transcribe_failed"
+        }
+      }
+    },
+    {
+      "name": "convertResponse gives up after the poll budget",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 28
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"processing\",\"task_id\":\"202612/01/05/x.txt\"}}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 504,
+          "message": "the Shengyun job 202612/01/05/x.txt is still running after 28 polls; see the plug-in notes on long jobs",
+          "code": "sy_transcribe_timeout"
+        }
+      }
+    },
+    {
+      "name": "convertResponse rejects a completion without a transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 1
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"x.txt\"}}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service reported completion without a transcript",
+          "code": "sy_transcribe_bad_response"
+        }
+      }
+    },
+    {
+      "name": "convertResponse rejects a 200 without JSON",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 1
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": ""
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service answered 200 without JSON; check the media file and its fields",
+          "code": "sy_transcribe_bad_response"
+        }
+      }
+    }
+  ]
+}

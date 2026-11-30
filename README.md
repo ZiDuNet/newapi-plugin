@@ -26,6 +26,7 @@
 | `cmb-video` | CMB Video | 通过 CUMOB 调用 Seedance 2.0 / 2.5 与 MiniMax H3 生成视频。12 个 `cmb-` 前缀模型，按秒计费，轮询取任务、下载成片。 |
 | `zidunet_sy-asr` | 声云语音转文字 | 中继插件。把 `POST /v1/audio/transcriptions` 的 WAV 上传接到声云 `/ajax/asrfile`，返回普通话文本。按次定价。 |
 | `zidunet_sy-tts` | 声云语音合成 | 中继插件。把 `POST /v1/audio/speech` 接到声云 `/ajax/proxy_tts`，返回 16 kHz WAV。10 个音色（普通话 7 个 + 台湾普通话 + 英语美式/英式），一次 1000 字。 |
+| `zidunet_sy-transcribe` | 声云长音频转写 | 中继插件。把 `POST /v1/audio/transcriptions` 接到声云 `video_transcription` + 轮询，音频和视频都能转，返回 `json`/`text`/`verbose_json`/`srt`/`vtt`，带毫秒时间轴。与 `sy-asr` 共用入口，按模型名分流。 |
 
 ## 新增插件或新增版本
 
