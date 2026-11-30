@@ -16,7 +16,6 @@
 | `tools/pluginindex/` | 生成 `index.json` 的 Go 程序。它通过 new-api 的 `pkg/jsplugin` 编译每个插件，所以目录里的展示字段全部来自编译后的 meta，而不是手写 JSON。 |
 | `skill/` | 开发这些插件用的技能包：`SKILL.md`、契约参考、脚手架模板，以及 lint / fixture 脚本。只是开发辅助，网关不读它。 |
 | `dev/fixtures/` | 已发布插件的本地 fixture 数据。故意放在 `plugins/` 之外——发布版本目录里只允许 `plugin.js` 和变更日志。 |
-| `.github/workflows/validate.yml` | CI：把 new-api 拉到旁边一起编译，`index.json` 过期或已发布版本被改动就失败。 |
 | `AGENTS.md` | 仓库规则：加插件、改版本时必须遵守的约定。 |
 
 ## 本仓库的插件
