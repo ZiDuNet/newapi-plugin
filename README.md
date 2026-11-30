@@ -7,7 +7,7 @@
 | 路径 | 内容 |
 | --- | --- |
 | `index.json` | 市场目录：每个插件一条，含展示字段、`latest` 版本，以及所有可安装版本和它们的 `sha256`。**由工具生成，禁止手工修改。** |
-| `plugins/tasks/<key>/`、`plugins/providers/<key>/` | 插件的两种形态：异步任务插件走 `tasks/`，中继（provider，即同步接口接入）插件走 `providers/`。官方仓库目前只有 `tasks/`，`providers/` 是本仓库对索引工具的扩展。 |
+| `plugins/tasks/<key>/`、`plugins/providers/<key>/` | 插件的两种形态：异步任务插件走 `tasks/`，中继（provider，即同步接口接入）插件走 `providers/`。官方仓库目前只有 `tasks/`，`providers/` 是本仓库对索引工具的扩展；两者在 `index.json` 里都声明 `kind: "task"`。 |
 | `plugins/tasks/<key>/README.md` | 该插件所有版本共用的使用指南：渠道设置、模型与接口、计费、示例、限制。英文版旁边配 `README.zh-CN.md`。 |
 | `plugins/tasks/<key>/DEVELOPMENT.md` | 该插件的开发文档：上游契约、钩子对照、模型表、不能推翻的设计决定、怎么测试、怎么发版。旁边配 `DEVELOPMENT.zh-CN.md`。 |
 | `plugins/tasks/<key>/<version>/plugin.js` | 插件本体。单文件、同步、无 import；**发布后不可修改**，要改就开新版本目录。 |
@@ -61,11 +61,11 @@ https://raw.githubusercontent.com/ZiDuNet/newapi-plugin/main/index.json
 | --- | --- | --- |
 | `tools/pluginindex/main.go` | 市场名常量改为 `"ZiDuNet Plugins"` | 索引里要显示本仓库名 |
 | `tools/pluginindex/main.go` | `pluginReadmePattern` 放宽，允许 `DEVELOPMENT.md` 这类侧车文档 | 官方正则只认 `README*.md` |
-| `tools/pluginindex/main.go` | `kindDirs` 增加 `"providers": "provider"` | 官方仓库只有 `plugins/tasks/`，没有中继插件目录 |
+| `tools/pluginindex/main.go` | `kindDirs` 增加 `"providers": "task"` | 官方仓库只有 `plugins/tasks/`，没有中继插件目录；kind 仍必须是 `task`，否则网关的索引解析器会把该版本丢掉 |
 | `tools/pluginindex/main.go` | 中继插件的 `models` 从 `meta.relay[].models` 收集 | `meta.models` 只属于任务插件，不改的话市场卡片上模型数是 0 |
 | `skill/scripts/plugin_lint.mjs` | 增加宿主扫描门禁：裸 `async` / `await` / `import` 直接报错 | 宿主按裸词扫描，命中即拒绝加载 |
 
-市场页面按插件部分分了「任务 / 中继 / 请求处理」三个页签，`plugins/providers/` 下的插件在中继页签里，默认停在任务页签时看不到它们。
+市场页面按插件部分分了「任务 / 渠道 / 请求处理」三个页签，`plugins/providers/` 下的插件在「渠道」页签里，默认停在任务页签时看不到它们。注意 `kind` 字段只能是 `task`：网关的索引解析器（`web/src/features/task-plugins/lib/marketplace.ts` 里的 `SUPPORTED_PLUGIN_KIND`）会直接丢弃其它取值，页签归属只看 `provider` 这个布尔。
 
 ## 许可证
 

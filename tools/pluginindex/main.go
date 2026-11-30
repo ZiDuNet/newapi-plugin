@@ -40,7 +40,12 @@ import (
 // kindDirs maps a repository layout directory to the plugin kind it declares.
 // The directory is organization, the compiled meta is the declaration; task
 // plugins never write meta.kind, which is exactly the "tasks" directory.
-var kindDirs = map[string]string{"tasks": "task", "providers": "provider"}
+//
+// A provider plugin lives in "providers" for readers of the repository, but it
+// still declares kind "task": the gateway's index parser drops every version
+// whose kind is not "task" (SUPPORTED_PLUGIN_KIND in the web UI), and tells the
+// parts apart from the entry's task/provider/transform flags instead.
+var kindDirs = map[string]string{"tasks": "task", "providers": "task"}
 
 type indexVersion struct {
 	Version       string        `json:"version"`

@@ -289,7 +289,7 @@
           "path": "plugins/providers/sy-asr/1.0.0/plugin.js",
           "sha256": "6a0e75c145bb0bbd223cca8e73e63f7167fe1df6ab6a930f68b9955664294230",
           "minApiVersion": 1,
-          "kind": "provider",
+          "kind": "task",
           "readme": {
             "path": "plugins/providers/sy-asr/README.md",
             "sha256": "ad4caffc11a53ee5d60badde67298d0be51b4dc071d705033a5d9a0a1aac0725",
