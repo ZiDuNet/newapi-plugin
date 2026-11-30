@@ -1,14 +1,19 @@
 ---
 changelogVersion: 1
 plugin: "zidunet_sy-asr"
-version: "1.0.1"
+version: "1.0.2"
 locale: "en"
 translations:
   zh-CN: "CHANGELOG.zh-CN.md"
 ---
 # Changelog
 
-## [1.0.1]
+## [1.0.2]
+
+### Fixed
+
+- Declare `models: ["sy-asr"]` in `meta` as well. A provider-only plugin may omit it, but then `GET /api/task_plugin_options` serialises `models` as `null`,
+  and the console's channel pages read `plugin.models.length`, so the whole page failed with a TypeError as soon as the plugin was listed.
 
 ### Added
 

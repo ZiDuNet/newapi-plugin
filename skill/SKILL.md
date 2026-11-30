@@ -75,6 +75,7 @@ fixture 用例格式 `{name, hook, args, expected | expectedError}`，`hook` 支
 13. **不要打印密钥、认证头、请求体、上游原始 payload**；`console.log` 在 DEBUG 下会转发，宿主无法脱敏。
 14. 描述文案 ≤ 80 列（CJK 算 2 列），市场列表只显示一行；开头先写厂商或产品名。
 15. **`<version>/` 目录里的任何文件（`plugin.js`、`CHANGELOG*.md`）一改就得开新版本目录**，哪怕只改了 `meta.key`、一句文案或 changelog 的 front matter。`README*.md` / `DEVELOPMENT*.md` 属于插件级文档，原地改即可。历史版本是给还在跑旧版的网关留的，改它等于让签名对不上。
+16. **纯中继（provider-only）插件必须在 `meta` 里显式写 `models: [...]`**，哪怕契约说它 optional。不写的话 `GET /api/task_plugin_options` 会把 `models` 序列化成 `null`，而控制台渠道页到处读 `plugin.models.length`，插件一进列表整页 TypeError 白屏。插件路由的模型名要和这里保持一致。
 
 ## 常见故障定位
 

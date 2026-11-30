@@ -105,3 +105,22 @@ curl -sS -X POST "$BASE/vendor/asr" -F "file=@/tmp/t.wav" -F "type=asr" -w '\n[%
 ```
 
 逐项确认：错误是 4xx 还是 200+业务字段；非 JSON 响应长什么样；支持哪些容器格式（别信文档，mp3/wav/m4a 各试一次）；静音会不会返回幻觉文本（有 VAD 才能把空结果当"没说话"）；有没有 usage/时长字段。
+
+
+## Self-check: what the host actually returns for the plugin
+
+`meta.relay` alone leaves `meta.models` empty, and `GET /api/task_plugin_options` then answers
+`"models": null` (`controller/task_plugin.go:998`). The console's channel pages read
+`plugin.models.length` without a guard (`web/src/features/channels/components/channel-plugin-extensions.tsx:34`,
+`dialogs/configure-models-dialog.tsx:50`, `drawers/channel-mutate-drawer.tsx:928`), so the page dies with
+a TypeError the moment the plugin is listed. Always declare `models` in `meta` too.
+
+To see the real payload without a browser, compile the plugin with the host's own loader and run the
+handler in a throwaway Go test:
+
+```go
+plugin, err := jsplugin.DefaultRegistry.RegisterFactory(string(src), jsplugin.Options{})
+c, _ := gin.CreateTestContext(httptest.NewRecorder())
+c.Request = httptest.NewRequest("GET", "/api/task_plugin_options", nil)
+controller.GetTaskPluginOptions(c)
+```

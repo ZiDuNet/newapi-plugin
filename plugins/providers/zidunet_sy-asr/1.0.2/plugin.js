@@ -11,7 +11,11 @@ export const meta = {
     en: "Mandarin speech to text through the Shengyun demo service. WAV uploads only.",
     zh: "接入声云普通话语音转文字，只接受 WAV 上传。",
   },
-  version: "1.0.1",
+  version: "1.0.2",
+  // The provider part needs no meta.models, but the host's plugin options then
+  // serialise models as null and the console's channel pages read .length on
+  // it, so declare the relay models here as well.
+  models: ["sy-asr"],
   author: { name: "ZiDuNet", url: "https://github.com/ZiDuNet" },
   keyHint: {
     en: "Any value: the upstream asks for no key",

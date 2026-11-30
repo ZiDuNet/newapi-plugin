@@ -282,12 +282,12 @@
       "task": false,
       "provider": true,
       "transform": false,
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": [
         {
-          "version": "1.0.1",
-          "path": "plugins/providers/zidunet_sy-asr/1.0.1/plugin.js",
-          "sha256": "a750fe6d956d205b2dce4ad56f86f546585d0ba53e65c9c59cb2a365ba2c607e",
+          "version": "1.0.2",
+          "path": "plugins/providers/zidunet_sy-asr/1.0.2/plugin.js",
+          "sha256": "13014bcabdf5ae3dbd621ec8fb72dd33687a1936daccf1b438927f91b2c1fb08",
           "minApiVersion": 1,
           "kind": "task",
           "readme": {
@@ -301,12 +301,12 @@
             }
           },
           "changelog": {
-            "path": "plugins/providers/zidunet_sy-asr/1.0.1/CHANGELOG.md",
-            "sha256": "6431f9b1263568787ac2241579007e4cfecfb4021c3f812b9e2dd135ebcaab96",
+            "path": "plugins/providers/zidunet_sy-asr/1.0.2/CHANGELOG.md",
+            "sha256": "763b09a696200b4e2fffbc9fa4c6e916e0fdb794b884bc57814f5f6ed893a86e",
             "translations": {
               "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-asr/1.0.1/CHANGELOG.zh-CN.md",
-                "sha256": "15fd8d83d33ce3e2e106bd5bc8e5a1ea35db59a86e28eb9abfe0c778ab736c00"
+                "path": "plugins/providers/zidunet_sy-asr/1.0.2/CHANGELOG.zh-CN.md",
+                "sha256": "1290a0edc0450e3ba29c63a5a5119980a02e757199ef24c2b51bd0df2bd2718b"
               }
             }
           }

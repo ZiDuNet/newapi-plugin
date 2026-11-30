@@ -1,12 +1,17 @@
 ---
 changelogVersion: 1
 plugin: "zidunet_sy-asr"
-version: "1.0.1"
+version: "1.0.2"
 locale: "zh-CN"
 ---
 # Changelog
 
-## [1.0.1]
+## [1.0.2]
+
+### Fixed
+
+- `meta` 里同时声明 `models: ["sy-asr"]`。纯中继插件可以不写，但那样 `GET /api/task_plugin_options` 会把 `models` 序列化成 `null`，
+  而控制台的渠道页会读 `plugin.models.length`，插件一进列表整页就抛 TypeError 崩掉。
 
 ### Added
 

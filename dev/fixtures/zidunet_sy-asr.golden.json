@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_sy-asr",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "cases": [
     {
       "name": "convertRequest rebuilds the form for a WAV upload",
