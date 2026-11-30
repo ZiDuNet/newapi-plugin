@@ -11,6 +11,11 @@
 - Fixture data for the plugins in this repository lives in `dev/fixtures/`, outside `plugins/`, so an artifact can never be mistaken for a published file. Nothing automated runs it.
 - Plugin test code of any other kind stays out of this repository entirely.
 
+## Anything inside a version directory needs a new version
+
+- `plugins/<kind>/<key>/<version>/` is immutable once committed: `plugin.js`, `CHANGELOG.md`, `CHANGELOG.<locale>.md`. A key rename, a wording fix, a front-matter field — all of them ship as a new version directory.
+- Only `README*.md` and `DEVELOPMENT*.md` (one level up, plugin-wide) are edited in place.
+
 ## Changelogs for new versions (required)
 
 - Every new plugin or version, including a version synchronized from another repository, MUST include `CHANGELOG.md` beside that version's `plugin.js`:

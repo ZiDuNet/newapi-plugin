@@ -66,8 +66,8 @@ Behavior verified against the live service on 2026-12-01 (this is the part worth
 ## Verify before a release
 
 ```bash
-node skill/scripts/plugin_lint.mjs plugins/providers/zidunet_sy-asr/1.0.0/plugin.js
-node skill/scripts/fixture_test.mjs plugins/providers/zidunet_sy-asr/1.0.0/plugin.js dev/fixtures/zidunet_sy-asr.golden.json
+node skill/scripts/plugin_lint.mjs plugins/providers/zidunet_sy-asr/1.0.1/plugin.js
+node skill/scripts/fixture_test.mjs plugins/providers/zidunet_sy-asr/1.0.1/plugin.js dev/fixtures/zidunet_sy-asr.golden.json
 cd tools/pluginindex && go run . check ../..
 ```
 

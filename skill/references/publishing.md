@@ -26,6 +26,12 @@ new-api-plugins/
 `<key>` and `<version>` must equal the compiled `meta.key` / `meta.version`. **Published version
 directories are immutable**: ship a change as a new version directory.
 
+What counts as a change: anything inside `<version>/` — `plugin.js`, `CHANGELOG.md`,
+`CHANGELOG.<locale>.md`. Even a key rename, a wording fix or a front-matter field needs a new version
+directory, because the index pins a `sha256` per version and gateways still running the old version
+must keep matching bytes. `README*.md` and `DEVELOPMENT*.md` live one level up and are edited in
+place.
+
 ## CHANGELOG.md
 
 UTF-8 Markdown with YAML front matter on the first line:
