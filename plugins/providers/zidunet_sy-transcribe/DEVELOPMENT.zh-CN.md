@@ -60,7 +60,7 @@ locale: zh-CN
 
 1. **提交与轮询只能靠 `state.polls` 区分。** 两者的 JSON 都是 `{"state":"Success","result":{…}}`，轮询的第一次回应也可能没有 `transcription` 字段，用"有没有 transcription"判断会把"处理中"误当成提交成功、把 `polls` 清零，永远等不到结果。
 2. **时间单位是毫秒。** `s`/`e` 都是毫秒；`verbose_json` 与字幕都除 1000 变成秒，别再把 `e=4219` 当成 4.2 秒的另一种写法。
-3. **续请求有硬上限。** 宿主最多允许 32 次 `next`，单次 `delayMs` 最多 10000。这里取 6 秒 × 28 次 ≈ 3 分钟，留 4 次余量；超时返回 504 并带上游 task id，不要改成无限轮询。
+3. **续请求有硬上限。** 宿主最多允许 32 次 `next`，单次 `delayMs` 最多 10000。这里第一次 1.5 秒、之后 6 秒 × 28 次 ≈ 3 分钟，留 4 次余量；超时返回 504 并带上游 task id，不要改成无限轮询。
 4. **字幕宁可少也不要空。** 上游会给 `text: ""` 的段（无台词视频整段为空），生成 srt/vtt 时丢弃空段；如果所有段都空而整段 `text` 非空，用整段生成一条字幕。
 5. **提交侧的字段名不能想当然。** 是 `input_type=file`，文件字段就叫 `file`；换名字上游直接 400 一整页 HTML。
 6. **不报用量。** 上游没有 token、没有时长计费字段；`verbose_json` 里的 `duration` 只是给人看的，不要把 `usage` 编出来。
@@ -81,8 +81,8 @@ locale: zh-CN
 ## 发版前校验
 
 ```bash
-node skill/scripts/plugin_lint.mjs plugins/providers/zidunet_sy-transcribe/1.0.0/plugin.js
-node skill/scripts/fixture_test.mjs plugins/providers/zidunet_sy-transcribe/1.0.0/plugin.js dev/fixtures/zidunet_sy-transcribe.golden.json
+node skill/scripts/plugin_lint.mjs plugins/providers/zidunet_sy-transcribe/1.0.1/plugin.js
+node skill/scripts/fixture_test.mjs plugins/providers/zidunet_sy-transcribe/1.0.1/plugin.js dev/fixtures/zidunet_sy-transcribe.golden.json
 cd tools/pluginindex && go run . check ../..
 ```
 

@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_sy-transcribe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "cases": [
     {
       "name": "convertRequest submits the media and defaults to json",
@@ -233,7 +233,7 @@
           "method": "POST",
           "body": "task_id=202612%2F01%2F05%2Ftesttc_0247.46132.txt",
           "contentType": "application/x-www-form-urlencoded",
-          "delayMs": 6000
+          "delayMs": 1500
         },
         "state": {
           "format": "json",

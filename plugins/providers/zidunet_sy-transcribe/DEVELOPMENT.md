@@ -60,7 +60,7 @@ Measured on 2026-12-01:
 
 1. **Only `state.polls` tells a submit answer from a poll answer.** Both come back as `{"state":"Success","result":{…}}`, and the first poll answer may carry no `transcription` either, so "has transcription?" misreads a running job as a fresh submit, resets the counter and never finishes.
 2. **Timings are milliseconds.** `s` and `e` are milliseconds; `verbose_json` and the subtitles divide by 1000, so `e=4219` is 4.219 s and nothing else.
-3. **The continuation budget is finite.** The host allows at most 32 `next` requests and 10000 ms per `delayMs`. This plugin spends 6 s × 28 ≈ 3 minutes and keeps four in reserve; the timeout answers 504 with the vendor task id. Do not turn it into an endless poll.
+3. **The continuation budget is finite.** The host allows at most 32 `next` requests and 10000 ms per `delayMs`. This plugin spends 1.5 s on the first poll, then 6 s × 28 ≈ 3 minutes and keeps four in reserve; the timeout answers 504 with the vendor task id. Do not turn it into an endless poll.
 4. **Subtitles prefer fewer cues over empty ones.** The vendor emits `text: ""` segments (a silent video is one such segment); srt/vtt drop them, and when every segment is empty but the whole `text` is not, that text becomes a single cue.
 5. **The submit field names are not guessable.** It is `input_type=file` and the part is `file`; anything else is a 400 with an HTML page.
 6. **No usage.** There is no token or billed-duration field; `duration` in `verbose_json` is for humans only. Never invent `usage`.
@@ -81,8 +81,8 @@ Both plugins declare `/v1/audio/transcriptions`, but each type-61 channel binds 
 ## Before shipping
 
 ```bash
-node skill/scripts/plugin_lint.mjs plugins/providers/zidunet_sy-transcribe/1.0.0/plugin.js
-node skill/scripts/fixture_test.mjs plugins/providers/zidunet_sy-transcribe/1.0.0/plugin.js dev/fixtures/zidunet_sy-transcribe.golden.json
+node skill/scripts/plugin_lint.mjs plugins/providers/zidunet_sy-transcribe/1.0.1/plugin.js
+node skill/scripts/fixture_test.mjs plugins/providers/zidunet_sy-transcribe/1.0.1/plugin.js dev/fixtures/zidunet_sy-transcribe.golden.json
 cd tools/pluginindex && go run . check ../..
 ```
 

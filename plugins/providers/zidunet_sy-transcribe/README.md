@@ -55,7 +55,7 @@ curl https://your-gateway/v1/audio/transcriptions \
 
 ## Limits
 
-- **One call waits about three minutes at most.** The job is asynchronous upstream, so the plugin polls for you: every 6 s, at most 28 times (the host allows 32 `next` requests). A timeout answers 504 with the vendor's task id — cut long media into smaller pieces.
+- **One call waits about three minutes at most.** The job is asynchronous upstream, so the plugin polls for you: 1.5 s first, then every 6 s, at most 28 times (the host allows 32 `next` requests). A timeout answers 504 with the vendor's task id — cut long media into smaller pieces.
 - **Mandarin only.** The demo centre has other languages and dialects; this plugin does not claim them.
 - **Cue boundaries come from the vendor's own segments,** not from re-splitting on punctuation; when the vendor collapses a whole file into one segment, the subtitle has one cue.
 - A container the vendor cannot decode does not raise an error: it returns an **empty transcript** (a video without an audio track, for instance).
