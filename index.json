@@ -312,6 +312,48 @@
           }
         }
       ]
+    },
+    {
+      "key": "zidunet_sy-tts",
+      "name": "Shengyun Text to Speech",
+      "description": {
+        "en": "Mandarin and English speech synthesis via the Shengyun demo service, as WAV.",
+        "zh": "接入声云普通话与英语语音合成，返回 WAV 音频。"
+      },
+      "routes": [],
+      "usageSchema": null,
+      "usageExamples": null,
+      "usageProfiles": null,
+      "models": [
+        "sy-tts"
+      ],
+      "task": false,
+      "provider": true,
+      "transform": false,
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "plugins/providers/zidunet_sy-tts/1.0.0/plugin.js",
+          "sha256": "a8b0688acd9a37e8173b3dd8b9b6066c9c77f8c78de0b35a4ffc215ffba5d03e",
+          "minApiVersion": 1,
+          "kind": "task",
+          "readme": {
+            "path": "plugins/providers/zidunet_sy-tts/README.md",
+            "sha256": "4582147ce93aa57cb42768c5769237f62377ad9dc2224891da98e244074ee696"
+          },
+          "changelog": {
+            "path": "plugins/providers/zidunet_sy-tts/1.0.0/CHANGELOG.md",
+            "sha256": "39f23fd60fd27cf9823e6a8c2e3962504e0e307e3309632d0e156a00366e07a7",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_sy-tts/1.0.0/CHANGELOG.zh-CN.md",
+                "sha256": "91cd9fc524902674d249b50f4130e4f225bcc51aa08bc297e8c9f29dae301aa9"
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,396 @@
+{
+  "plugin": "zidunet_sy-tts",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "name": "convertRequest defaults to the Mandarin voice at speed 1",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好，世界。"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=0&content=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E4%B8%96%E7%95%8C%E3%80%82&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "xiaoying",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1
+        }
+      }
+    },
+    {
+      "name": "convertRequest accepts en-us with explicit speed and volume",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "Hello there.",
+            "voice": "en-us",
+            "speed": 1.2,
+            "volume": 0.9
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=5&content=Hello%20there.&spkid=0&speed=1.2&volume=0.9",
+        "method": "GET",
+        "state": {
+          "voice": "en-us",
+          "format": "wav",
+          "speed": 1.2,
+          "volume": 0.9
+        }
+      }
+    },
+    {
+      "name": "convertRequest accepts wave as a format alias",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "测试一下",
+            "response_format": "wave"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=0&content=%E6%B5%8B%E8%AF%95%E4%B8%80%E4%B8%8B&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "xiaoying",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1
+        }
+      }
+    },
+    {
+      "name": "convertRequest trims the text",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "  测试  "
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=0&content=%E6%B5%8B%E8%AF%95&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "xiaoying",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1
+        }
+      }
+    },
+    {
+      "name": "convertRequest refuses a multipart request",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-tts"
+            },
+            "files": []
+          }
+        }
+      ],
+      "expectedError": "JSON"
+    },
+    {
+      "name": "convertRequest refuses an empty input",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "   "
+          }
+        }
+      ],
+      "expectedError": "non-empty"
+    },
+    {
+      "name": "convertRequest refuses text past 1000 characters",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+          }
+        }
+      ],
+      "expectedError": "at most 1000"
+    },
+    {
+      "name": "convertRequest refuses a URL past the vendor limit",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+          }
+        }
+      ],
+      "expectedError": "vendor accepts"
+    },
+    {
+      "name": "convertRequest refuses an unknown voice",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "voice": "alloy"
+          }
+        }
+      ],
+      "expectedError": "no voice"
+    },
+    {
+      "name": "convertRequest refuses mp3",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "response_format": "mp3"
+          }
+        }
+      ],
+      "expectedError": "response_format must be wav"
+    },
+    {
+      "name": "convertRequest refuses speed past the range",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "speed": 9
+          }
+        }
+      ],
+      "expectedError": "speed must be between"
+    },
+    {
+      "name": "convertRequest refuses volume past the range",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "volume": -1
+          }
+        }
+      ],
+      "expectedError": "volume must be between"
+    },
+    {
+      "name": "convertRequest refuses a non-numeric speed",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "speed": "fast"
+          }
+        }
+      ],
+      "expectedError": "speed must be between"
+    },
+    {
+      "name": "convertRequest refuses a dialect voice",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "voice": "nanjing"
+          }
+        }
+      ],
+      "expectedError": "no voice"
+    },
+    {
+      "name": "convertResponse returns the WAV bytes",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "audio/wav"
+          },
+          "bodyBase64": "UklGRiQAAABXQVZF"
+        }
+      ],
+      "expected": {
+        "bodyBase64": "UklGRiQAAABXQVZF",
+        "contentType": "audio/wav"
+      }
+    },
+    {
+      "name": "convertResponse maps a 200 business failure",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Error\",\"msg\":\"TTS服务请求失败: 没有正常返回音频流\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "TTS服务请求失败: 没有正常返回音频流",
+          "code": "sy_tts_failed"
+        }
+      }
+    },
+    {
+      "name": "convertResponse reports the status of a non-200",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 414,
+          "headers": {},
+          "body": "<html>URI Too Long</html>"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service failed with status 414",
+          "code": "sy_tts_failed"
+        }
+      }
+    },
+    {
+      "name": "convertResponse adds the message of a JSON error body",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 500,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Error\",\"msg\":\"TTS服务请求失败\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service failed with status 500: TTS服务请求失败",
+          "code": "sy_tts_failed"
+        }
+      }
+    },
+    {
+      "name": "convertResponse rejects a 200 without audio",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": ""
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service answered 200 without audio; check the text and the voice",
+          "code": "sy_tts_bad_response"
+        }
+      }
+    }
+  ]
+}
