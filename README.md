@@ -1,61 +1,55 @@
-# New API Plugins · CMB Video
+# ZiDuNet Plugins
 
-A task-plugin marketplace for [new-api](https://github.com/QuantumNous/new-api), laid out the same way as the official [`QuantumNous/new-api-plugins`](https://github.com/QuantumNous/new-api-plugins) repository. Each plugin is a single self-contained JavaScript module consumed by the new-api JS task-plugin runtime.
+A task-plugin marketplace for [new-api](https://github.com/QuantumNous/new-api), laid out exactly like the official [`QuantumNous/new-api-plugins`](https://github.com/QuantumNous/new-api-plugins) repository. Each plugin is a single self-contained JavaScript module consumed by the new-api JS task-plugin runtime; the marketplace is a plain Git repository serving a root `index.json`.
 
-## Layout
+## What each directory holds
 
-```
-plugins/<kind>/<key>/README.md               # usage guide for every version, plus README.zh-CN.md
-plugins/<kind>/<key>/<version>/plugin.js     # immutable once published
-plugins/<kind>/<key>/<version>/CHANGELOG.md  # required for every new version
-index.json                                   # generated — never edit by hand
-tools/pluginindex/                           # the generator, from the official repository
-```
-
-- `<kind>` — plugin kind directory. Currently only `tasks` (async task plugins: video / music generation).
-- `<key>` — the plugin's `meta.key`, matching the directory name.
-- `<version>` — the plugin's `meta.version`, matching the directory name. Published version directories are immutable: to ship a change, add a new version directory.
+| Path | What goes in it |
+| --- | --- |
+| `index.json` | The marketplace catalog: one entry per plugin with its display fields, its `latest` version and every installable version with a `sha256` of the source. **Generated, never edited by hand.** |
+| `plugins/tasks/<key>/README.md` | The usage guide for every version of that plugin: channel setup, models and endpoints, billing, an example, limits. English, with `README.zh-CN.md` beside it. |
+| `plugins/tasks/<key>/<version>/plugin.js` | The plugin itself. One file, synchronous, no imports. Immutable once published — ship a change in a new version directory. |
+| `plugins/tasks/<key>/<version>/CHANGELOG.md` | Release notes for that version, with `CHANGELOG.zh-CN.md` beside it. Required for every new version. |
+| `docs/marketplace.md` | The index format: every field the catalog carries, how versions are listed, how installs verify integrity. |
+| `docs/plugin-api/` | The task-plugin API v1 contract, synchronized from `new-api/pluginkit/`: prose (`v1.md`), machine-readable schema (`v1.schema.json`) and TypeScript declarations (`v1.d.ts`). This is what a plugin author reads. |
+| `tools/pluginindex/` | The generator behind `index.json`. It compiles every plugin through new-api's `pkg/jsplugin`, so every display field in the catalog comes from the compiled meta instead of from hand-written JSON. |
+| `skill/` | The plugin-authoring skill used to build the plugins here: `SKILL.md`, the contract references, starter templates and the lint / fixture scripts. Development aid only — the gateway never reads it. |
+| `dev/fixtures/` | Local fixture data for the published plugins. Kept outside `plugins/` on purpose: a published version directory carries only `plugin.js` and its changelog. |
+| `.github/workflows/validate.yml` | CI: checks out new-api beside this repo, compiles every plugin, and fails when `index.json` is stale or a published version was modified. |
+| `AGENTS.md` | The repository rules an agent or a contributor must follow when adding a plugin or a version. |
 
 ## Plugins
 
 | Key | Name | What it does |
 | --- | --- | --- |
-| `cmb-video` | CMB Video | Seedance 2.0 / 2.5 and MiniMax H3 video generation through CUMOB, per-second billing, twelve `cmb-` prefixed models |
+| `cmb-video` | CMB Video | Seedance 2.0 / 2.5 and MiniMax H3 video generation through CUMOB. Twelve `cmb-` prefixed models, per-second billing, polling and artifact download. |
 
-## index.json is a derived artifact
+## Adding a plugin or a version
 
-`index.json` is produced by `tools/pluginindex`, the Go program from the official repository, which compiles each plugin through new-api's `pkg/jsplugin` and reads every display field from the compiled meta. The index carries the three things a single plugin file cannot: the repository catalog (raw hosting has no directory listing), the cross-version table, and the source `sha256` used for the integrity check at install time.
-
-Regenerate after adding a plugin:
+1. Create `plugins/tasks/<key>/<version>/plugin.js` with `meta.key` and `meta.version` matching the directory names.
+2. Write `CHANGELOG.md` beside it — required for a first release too — and list its translations in the front matter.
+3. Write or update `plugins/tasks/<key>/README.md` and `README.zh-CN.md` whenever channel setup, models, endpoints or billing change.
+4. Regenerate the catalog and verify it:
 
 ```bash
 # needs a new-api checkout as a sibling directory (../new-api)
 cd tools/pluginindex && go run . generate ../..
-```
-
-Verify before committing — `check` recompiles everything and fails if the committed index differs byte-for-byte:
-
-```bash
 cd tools/pluginindex && go run . check ../..
 ```
 
-## Installing
+5. Commit the plugin, its changelog, the README changes and `index.json` together.
 
-From the new-api admin panel: 任务插件 → 插件市场, add this repository's raw `index.json` address as a third-party source, or paste a raw `plugin.js` URL into the upload dialog. The gateway pre-flights conflicts (routes, protocol model bindings, model names across plugins) against the live plugin generation before saving.
+## Installing from this repository
 
-## Documentation
+In the new-api admin panel open 任务插件 → 插件市场, add this repository's raw index address as a third-party source:
 
-- Task plugin API v1 — [`docs/v1.d.ts`](docs/v1.d.ts), synchronized from `new-api/pluginkit/`.
-- Contract and review notes — [`https://github.com/QuantumNous/new-api/blob/main/pluginkit/v1.md`](https://github.com/QuantumNous/new-api/blob/main/pluginkit/v1.md).
+```
+https://raw.githubusercontent.com/ZiDuNet/newapi-plugin/main/index.json
+```
 
-## Contributing
+The gateway verifies each source file against the `sha256` in the index, then re-validates everything from the compiled meta before saving. A raw `plugin.js` URL can also be pasted into the upload dialog for a one-off install.
 
-1. Add `plugins/tasks/<key>/<version>/plugin.js` — a single file, synchronous, no imports.
-2. Write `CHANGELOG.md` beside that version's `plugin.js`, English with an optional `CHANGELOG.zh-CN.md`.
-3. Write or update `plugins/tasks/<key>/README.md` and `README.zh-CN.md`.
-4. Regenerate `index.json`, run `check`, and commit the plugin with its changelog and the index together.
-
-Installed plugins run with administrator-level trust on the gateway: they can see channel credentials and construct upstream requests. Reviews here are strict about `allowedHosts`, credential handling and request construction.
+Installed plugins run with administrator-level trust on the gateway — they can see channel credentials and construct upstream requests. Reviews here are as strict as the official repository about `allowedHosts`, credential handling and request construction.
 
 ## License
 
