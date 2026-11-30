@@ -1,0 +1,269 @@
+{
+  "indexVersion": 1,
+  "name": "ZiDuNet Plugins",
+  "plugins": [
+    {
+      "key": "cmb-video",
+      "name": "CMB Video",
+      "icon": "text:CMB",
+      "description": {
+        "en": "Video generation through CMB from text, images, video and audio",
+        "zh": "通过 CMB 生成视频，支持文生与多模态参考"
+      },
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/v1/cmb/videos",
+          "type": "submit",
+          "decode": "videoSubmit",
+          "render": "videoCreated",
+          "models": [
+            "cmb-seedance-2.0",
+            "cmb-seedance-2.0-mini",
+            "cmb-seedance-2.0-fast",
+            "cmb-seedance-2.0-enterprise",
+            "cmb-seedance-2.0-mini-enterprise",
+            "cmb-seedance-2.0-fast-enterprise",
+            "cmb-seedance-2.5",
+            "cmb-seedance-2.5-enterprise",
+            "cmb-minimax-h3",
+            "cmb-minimax-h3-enterprise",
+            "cmb-minimax-h3-2k",
+            "cmb-minimax-h3-2k-enterprise"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/v1/cmb/videos/:task_id",
+          "type": "query",
+          "render": "videoStatus",
+          "taskIdParam": "task_id"
+        }
+      ],
+      "protocols": [
+        {
+          "name": "openai_video",
+          "models": [
+            "cmb-seedance-2.0",
+            "cmb-seedance-2.0-mini",
+            "cmb-seedance-2.0-fast",
+            "cmb-seedance-2.0-enterprise",
+            "cmb-seedance-2.0-mini-enterprise",
+            "cmb-seedance-2.0-fast-enterprise",
+            "cmb-seedance-2.5",
+            "cmb-seedance-2.5-enterprise",
+            "cmb-minimax-h3",
+            "cmb-minimax-h3-enterprise",
+            "cmb-minimax-h3-2k",
+            "cmb-minimax-h3-2k-enterprise"
+          ]
+        }
+      ],
+      "usageSchema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video duration unit price",
+            "zh": "视频时长单价"
+          }
+        }
+      },
+      "usageExamples": [
+        {
+          "label": "10 秒",
+          "facts": {
+            "seconds": 10
+          }
+        }
+      ],
+      "usageProfiles": [
+        {
+          "models": [
+            "cmb-seedance-2.0",
+            "cmb-seedance-2.0-mini",
+            "cmb-seedance-2.0-fast",
+            "cmb-seedance-2.0-enterprise",
+            "cmb-seedance-2.0-mini-enterprise",
+            "cmb-seedance-2.0-fast-enterprise"
+          ],
+          "schema": {
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Video duration unit price",
+                "zh": "视频时长单价"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "cmb-seedance-2.0 · 5s",
+              "facts": {
+                "seconds": 5
+              }
+            },
+            {
+              "label": "cmb-seedance-2.0 · 10s",
+              "facts": {
+                "seconds": 10
+              }
+            },
+            {
+              "label": "cmb-seedance-2.0 · 15s",
+              "facts": {
+                "seconds": 15
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "cmb-seedance-2.5",
+            "cmb-seedance-2.5-enterprise"
+          ],
+          "schema": {
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Video duration unit price",
+                "zh": "视频时长单价"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "cmb-seedance-2.5 · 10s",
+              "facts": {
+                "seconds": 10
+              }
+            },
+            {
+              "label": "cmb-seedance-2.5 · 30s",
+              "facts": {
+                "seconds": 30
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "cmb-minimax-h3",
+            "cmb-minimax-h3-enterprise"
+          ],
+          "schema": {
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Video duration unit price",
+                "zh": "视频时长单价"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "cmb-minimax-h3 · 5s",
+              "facts": {
+                "seconds": 5
+              }
+            },
+            {
+              "label": "cmb-minimax-h3 · 10s",
+              "facts": {
+                "seconds": 10
+              }
+            },
+            {
+              "label": "cmb-minimax-h3 · 15s",
+              "facts": {
+                "seconds": 15
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "cmb-minimax-h3-2k",
+            "cmb-minimax-h3-2k-enterprise"
+          ],
+          "schema": {
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Video duration unit price",
+                "zh": "视频时长单价"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "cmb-minimax-h3-2k · 10s",
+              "facts": {
+                "seconds": 10
+              }
+            },
+            {
+              "label": "cmb-minimax-h3-2k · 15s",
+              "facts": {
+                "seconds": 15
+              }
+            }
+          ]
+        }
+      ],
+      "models": [
+        "cmb-seedance-2.0",
+        "cmb-seedance-2.0-mini",
+        "cmb-seedance-2.0-fast",
+        "cmb-seedance-2.0-enterprise",
+        "cmb-seedance-2.0-mini-enterprise",
+        "cmb-seedance-2.0-fast-enterprise",
+        "cmb-seedance-2.5",
+        "cmb-seedance-2.5-enterprise",
+        "cmb-minimax-h3",
+        "cmb-minimax-h3-enterprise",
+        "cmb-minimax-h3-2k",
+        "cmb-minimax-h3-2k-enterprise"
+      ],
+      "task": true,
+      "provider": false,
+      "transform": false,
+      "latest": "1.6.0",
+      "versions": [
+        {
+          "version": "1.6.0",
+          "path": "plugins/tasks/cmb-video/1.6.0/plugin.js",
+          "sha256": "f088660e831a72f572df29fa04d97b5c4be4c35f50ade87eb0d49542ad053a6f",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://api.cumob.com",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/cmb-video/README.md",
+            "sha256": "79b0cac46571978c30e1842b8158878ee539a3cd9bb09649624e3bfc4d606225",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/cmb-video/README.zh-CN.md",
+                "sha256": "5d3e1db58c9d226e87a98b87d0cc2fd3827dbe5ec9bcf441fd7640cb5f7cb1c6"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/cmb-video/1.6.0/CHANGELOG.md",
+            "sha256": "5c3eea4b4cd7c53d655f83ed926c3053cf8da0efaa219d9347b5e2f068bdf3db",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/cmb-video/1.6.0/CHANGELOG.zh-CN.md",
+                "sha256": "0d83760189cb134eacf648ab451c6059ea8609c3507281b42714fa18851096a8"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

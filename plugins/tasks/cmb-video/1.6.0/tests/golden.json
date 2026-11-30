@@ -1,0 +1,1243 @@
+{
+  "cases": [
+    {
+      "name": "submit: text to video, defaults filled",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "a cat playing with a ball",
+            "duration": 10
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "seedance-2.0",
+          "prompt": "a cat playing with a ball",
+          "async": true,
+          "duration": 10,
+          "aspect_ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: upstreamModel wins over model",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com/",
+          "apiKey": "sk-raw",
+          "model": "my-alias",
+          "upstreamModel": "minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 12,
+            "resolution": "1080p"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-raw"
+        },
+        "body": {
+          "model": "minimax-h3",
+          "prompt": "p",
+          "async": true,
+          "duration": 12,
+          "aspect_ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: seedance-2.5 accepts 30 seconds",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.5",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 30
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "seedance-2.5",
+          "prompt": "p",
+          "async": true,
+          "duration": 30,
+          "aspect_ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: seedance-2.0 rejects 21 seconds",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 16
+          }
+        }
+      ],
+      "expectedError": "between 4 and 15 seconds"
+    },
+    {
+      "name": "submit: minimax-h3 forwards 5 seconds to the vendor",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 5
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "minimax-h3",
+          "prompt": "p",
+          "async": true,
+          "duration": 5,
+          "aspect_ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: minimax-h3 keeps 21:9 and reference inputs",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-unknown",
+          "upstreamModel": "minimax-h3-2k",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "aspect_ratio": "21:9",
+            "images": [
+              "https://example.com/a.jpg"
+            ],
+            "videos": [
+              "https://example.com/b.mp4"
+            ],
+            "audios": [
+              "https://example.com/c.mp3"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "minimax-h3-2k",
+          "prompt": "p",
+          "async": true,
+          "duration": 10,
+          "aspect_ratio": "21:9",
+          "images": [
+            "https://example.com/a.jpg"
+          ],
+          "videos": [
+            "https://example.com/b.mp4"
+          ],
+          "audios": [
+            "https://example.com/c.mp3"
+          ]
+        },
+        "action": "reference_to_video"
+      }
+    },
+    {
+      "name": "submit: size maps to the nearest ratio",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0-fast",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 5,
+            "size": "720x1280"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "seedance-2.0-fast",
+          "prompt": "p",
+          "async": true,
+          "duration": 5,
+          "aspect_ratio": "9:16"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: first_frame conflicts with images",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "first_frame": "https://example.com/f.jpg",
+            "images": [
+              "https://example.com/a.jpg"
+            ]
+          }
+        }
+      ],
+      "expectedError": "cannot be combined with images"
+    },
+    {
+      "name": "submit: seedance has no first/last frame input",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "first_frame": "https://example.com/f.jpg"
+          }
+        }
+      ],
+      "expectedError": "no first/last frame input"
+    },
+    {
+      "name": "submit: too many reference images",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "images": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10"
+            ]
+          }
+        }
+      ],
+      "expectedError": "at most 9 images"
+    },
+    {
+      "name": "submit: channel archive default applies",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0",
+          "config": {
+            "archive": true
+          },
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "metadata": {
+              "order_id": "V1"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "seedance-2.0",
+          "prompt": "p",
+          "async": true,
+          "duration": 10,
+          "aspect_ratio": "16:9",
+          "metadata": {
+            "order_id": "V1"
+          },
+          "archive": true
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: new_api upstream goes through the plugin route",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://gw.example.com",
+          "authHeader": "Bearer sk-gw",
+          "model": "cmb-seedance-2.0",
+          "upstream": {
+            "kind": "new_api"
+          },
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://gw.example.com/cmb-video/v1/cmb/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-gw"
+        },
+        "body": {
+          "model": "seedance-2.0",
+          "prompt": "p",
+          "async": true,
+          "duration": 10,
+          "aspect_ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: empty key is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p"
+          }
+        }
+      ],
+      "expectedError": "api_key is empty"
+    },
+    {
+      "name": "submit response: task id",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {},
+        {
+          "statusCode": 200,
+          "body": {
+            "id": "task_abc",
+            "status": "queued",
+            "created": "1774295115"
+          }
+        }
+      ],
+      "expected": {
+        "taskId": "task_abc",
+        "taskData": {
+          "id": "task_abc",
+          "status": "queued",
+          "created": "1774295115"
+        }
+      }
+    },
+    {
+      "name": "submit response: no id",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {},
+        {
+          "statusCode": 200,
+          "body": {
+            "error": "bad key"
+          }
+        }
+      ],
+      "expectedError": "bad key"
+    },
+    {
+      "name": "query request: per task",
+      "hook": "buildQueryRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "taskId": "task_abc"
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/status/task_abc",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer sk-test"
+        }
+      }
+    },
+    {
+      "name": "task result: running with progress",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_abc"
+        },
+        {
+          "id": "task_abc",
+          "status": "running",
+          "progress": 42
+        }
+      ],
+      "expected": {
+        "taskId": "task_abc",
+        "status": "IN_PROGRESS",
+        "progress": "42%"
+      }
+    },
+    {
+      "name": "task result: succeeded keeps the result url",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_abc"
+        },
+        {
+          "id": "task_abc",
+          "status": "succeeded",
+          "progress": 100,
+          "results": [
+            {
+              "url": "https://cdn.example.com/v.mp4"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "taskId": "task_abc",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "url": "https://cdn.example.com/v.mp4"
+      }
+    },
+    {
+      "name": "task result: failed carries the vendor reason",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_abc"
+        },
+        {
+          "id": "task_abc",
+          "status": "failed",
+          "failure_reason": "content blocked",
+          "error": "upstream 400"
+        }
+      ],
+      "expected": {
+        "taskId": "task_abc",
+        "status": "FAILURE",
+        "progress": "100%",
+        "reason": "content blocked: upstream 400"
+      }
+    },
+    {
+      "name": "task result: timeout is a failure",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_abc"
+        },
+        {
+          "id": "task_abc",
+          "status": "timeout"
+        }
+      ],
+      "expected": {
+        "taskId": "task_abc",
+        "status": "FAILURE",
+        "progress": "100%",
+        "reason": "CMB reported the task as timeout"
+      }
+    },
+    {
+      "name": "task result: unknown status never becomes IN_PROGRESS",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_abc"
+        },
+        {
+          "id": "task_abc",
+          "status": "paused"
+        }
+      ],
+      "expected": {
+        "taskId": "task_abc",
+        "status": "UNKNOWN",
+        "reason": "unrecognized upstream status: paused"
+      }
+    },
+    {
+      "name": "usage: seconds reserved at submission",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 12
+          }
+        }
+      ],
+      "expected": {
+        "seconds": 12
+      }
+    },
+    {
+      "name": "usage: billing ratios reports nothing",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "model": "cmb-seedance-2.0",
+          "usagePurpose": "billing_ratios",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 12
+          }
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "usage: completion settles on the reported duration",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {},
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "status": "succeeded",
+          "duration": "8"
+        }
+      ],
+      "expected": {
+        "seconds": 8
+      }
+    },
+    {
+      "name": "usage: failed task reports nothing",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {},
+        {
+          "status": "FAILURE"
+        },
+        {
+          "status": "failed"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "artifacts: success lists the video",
+      "hook": "listArtifacts",
+      "args": [
+        {
+          "status": "SUCCESS",
+          "data": {
+            "results": [
+              {
+                "url": "https://cdn.example.com/v.mp4"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "key": "video",
+          "type": "video",
+          "mimeType": "video/mp4"
+        }
+      ]
+    },
+    {
+      "name": "artifacts: running lists nothing",
+      "hook": "listArtifacts",
+      "args": [
+        {
+          "status": "IN_PROGRESS",
+          "data": {}
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "content: foreign CDN is fetched without credentials",
+      "hook": "buildContentRequest",
+      "args": [
+        {
+          "artifactKey": "video",
+          "baseUrl": "https://api.cumob.com",
+          "apiKey": "sk-raw",
+          "data": {
+            "results": [
+              {
+                "url": "https://cdn.other.com/v.mp4"
+              }
+            ]
+          },
+          "clientRequest": {
+            "method": "GET"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://cdn.other.com/v.mp4",
+        "method": "GET",
+        "credentialless": true
+      }
+    },
+    {
+      "name": "content: vendor host keeps the credential",
+      "hook": "buildContentRequest",
+      "args": [
+        {
+          "artifactKey": "video",
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "data": {
+            "results": [
+              {
+                "url": "https://api.cumob.com/files/v.mp4"
+              }
+            ]
+          },
+          "clientRequest": {
+            "method": "HEAD"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/files/v.mp4",
+        "method": "HEAD",
+        "headers": {
+          "Authorization": "Bearer sk-test"
+        }
+      }
+    },
+    {
+      "name": "protocol: openai video json request",
+      "hook": "protocols.openai_video.decodeRequest",
+      "args": [
+        {
+          "model": "cmb-seedance-2.0",
+          "body": {
+            "kind": "json",
+            "value": {
+              "prompt": "p",
+              "seconds": "10",
+              "size": "1280x720"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "cmb-seedance-2.0",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "cmb-seedance-2.0",
+          "prompt": "p",
+          "duration": "10",
+          "size": "1280x720"
+        }
+      }
+    },
+    {
+      "name": "protocol: openai video input_reference becomes a reference image",
+      "hook": "protocols.openai_video.decodeRequest",
+      "args": [
+        {
+          "model": "minimax-h3",
+          "body": {
+            "kind": "json",
+            "value": {
+              "prompt": "p",
+              "seconds": 10,
+              "input_reference": "https://example.com/a.jpg"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "cmb-minimax-h3",
+        "action": "reference_to_video",
+        "requestBody": {
+          "model": "cmb-minimax-h3",
+          "prompt": "p",
+          "duration": 10,
+          "images": [
+            "https://example.com/a.jpg"
+          ]
+        }
+      }
+    },
+    {
+      "name": "protocol: missing prompt",
+      "hook": "protocols.openai_video.decodeRequest",
+      "args": [
+        {
+          "model": "cmb-seedance-2.0",
+          "body": {
+            "kind": "json",
+            "value": {}
+          }
+        }
+      ],
+      "expectedError": "prompt is required"
+    },
+    {
+      "name": "protocol: render maps host status to the video vocabulary",
+      "hook": "protocols.openai_video.render",
+      "args": [
+        {
+          "artifacts": {
+            "video": {
+              "url": "https://gw.example.com/v1/videos/t/content"
+            }
+          }
+        },
+        {
+          "task_id": "t",
+          "status": "SUCCESS",
+          "data": {
+            "model": "seedance-2.0",
+            "duration": 10
+          },
+          "created_at": 1700000000,
+          "finished_at": 1700000100
+        }
+      ],
+      "expected": {
+        "id": "t",
+        "object": "video",
+        "model": "seedance-2.0",
+        "status": "completed",
+        "created_at": 1700000000,
+        "completed_at": 1700000100,
+        "seconds": 10,
+        "url": "https://gw.example.com/v1/videos/t/content"
+      }
+    },
+    {
+      "name": "native: async and webhook are dropped, metadata kept",
+      "hook": "native.videoSubmit",
+      "args": [
+        {
+          "model": "minimax-h3",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "minimax-h3",
+              "prompt": "p",
+              "async": false,
+              "webhook": "https://example.com/cb",
+              "metadata": {
+                "order_id": "V1"
+              }
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "cmb-minimax-h3",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "cmb-minimax-h3",
+          "prompt": "p",
+          "metadata": {
+            "order_id": "V1"
+          }
+        }
+      }
+    },
+    {
+      "name": "native: created presenter",
+      "hook": "native.videoCreated",
+      "args": [
+        {},
+        {
+          "task_id": "t",
+          "created_at": 1700000000,
+          "data": {
+            "id": "t",
+            "status": "queued",
+            "model": "seedance-2.0"
+          }
+        }
+      ],
+      "expected": {
+        "id": "t",
+        "object": "video",
+        "model": "seedance-2.0",
+        "status": "queued",
+        "created_at": 1700000000,
+        "progress": 0
+      }
+    },
+    {
+      "name": "native: failed status exposes the reason",
+      "hook": "native.videoStatus",
+      "args": [
+        {},
+        {
+          "task_id": "t",
+          "status": "FAILURE",
+          "fail_reason": "content blocked",
+          "created_at": 1700000000,
+          "data": {
+            "model": "seedance-2.0"
+          }
+        }
+      ],
+      "expected": {
+        "id": "t",
+        "object": "video",
+        "model": "seedance-2.0",
+        "status": "failed",
+        "created_at": 1700000000,
+        "progress": 100,
+        "error": "content blocked"
+      }
+    },
+    {
+      "name": "submit: seedance-2.5 caps reference assets in total",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.5",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "images": [
+              "https://e.com/0.jpg",
+              "https://e.com/1.jpg",
+              "https://e.com/2.jpg",
+              "https://e.com/3.jpg",
+              "https://e.com/4.jpg",
+              "https://e.com/5.jpg",
+              "https://e.com/6.jpg",
+              "https://e.com/7.jpg",
+              "https://e.com/8.jpg",
+              "https://e.com/9.jpg",
+              "https://e.com/10.jpg",
+              "https://e.com/11.jpg",
+              "https://e.com/12.jpg",
+              "https://e.com/13.jpg",
+              "https://e.com/14.jpg",
+              "https://e.com/15.jpg",
+              "https://e.com/16.jpg",
+              "https://e.com/17.jpg",
+              "https://e.com/18.jpg",
+              "https://e.com/19.jpg",
+              "https://e.com/20.jpg",
+              "https://e.com/21.jpg",
+              "https://e.com/22.jpg",
+              "https://e.com/23.jpg",
+              "https://e.com/24.jpg",
+              "https://e.com/25.jpg"
+            ],
+            "videos": [
+              "https://e.com/0.mp4",
+              "https://e.com/1.mp4",
+              "https://e.com/2.mp4",
+              "https://e.com/3.mp4",
+              "https://e.com/4.mp4",
+              "https://e.com/5.mp4",
+              "https://e.com/6.mp4",
+              "https://e.com/7.mp4",
+              "https://e.com/8.mp4",
+              "https://e.com/9.mp4",
+              "https://e.com/10.mp4",
+              "https://e.com/11.mp4",
+              "https://e.com/12.mp4",
+              "https://e.com/13.mp4",
+              "https://e.com/14.mp4",
+              "https://e.com/15.mp4",
+              "https://e.com/16.mp4",
+              "https://e.com/17.mp4",
+              "https://e.com/18.mp4",
+              "https://e.com/19.mp4",
+              "https://e.com/20.mp4",
+              "https://e.com/21.mp4",
+              "https://e.com/22.mp4",
+              "https://e.com/23.mp4",
+              "https://e.com/24.mp4"
+            ]
+          }
+        }
+      ],
+      "expectedError": "at most 50 reference assets are allowed in total"
+    },
+    {
+      "name": "submit: generate_audio is forwarded for H3 too",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "generate_audio": false
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "minimax-h3",
+          "prompt": "p",
+          "async": true,
+          "duration": 10,
+          "aspect_ratio": "16:9",
+          "generate_audio": false
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: last_frame alone is forwarded",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "last_frame": "https://e.com/last.jpg"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "minimax-h3",
+          "prompt": "p",
+          "async": true,
+          "duration": 10,
+          "aspect_ratio": "16:9",
+          "last_frame": "https://e.com/last.jpg"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: declared minimax name is translated to CMB's id",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-minimax-h3-2k",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 12,
+            "aspect_ratio": "21:9"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "minimax-h3-2k",
+          "prompt": "p",
+          "async": true,
+          "duration": 12,
+          "aspect_ratio": "21:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: raw CMB id from a channel mapping still resolves",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-minimax-h3",
+          "upstreamModel": "minimax-h3-enterprise",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "minimax-h3-enterprise",
+          "prompt": "p",
+          "async": true,
+          "duration": 10,
+          "aspect_ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: raw seedance id from a channel mapping still resolves",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0",
+          "upstreamModel": "seedance-2.0-fast",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 8
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "seedance-2.0-fast",
+          "prompt": "p",
+          "async": true,
+          "duration": 8,
+          "aspect_ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "protocol: render reads the persisted poll body when no artifacts are injected",
+      "hook": "protocols.openai_video.render",
+      "args": [
+        {
+          "protocol": "openai_video",
+          "operation": "retrieve"
+        },
+        {
+          "task_id": "t",
+          "status": "SUCCESS",
+          "created_at": 1700000000,
+          "data": {
+            "id": "t",
+            "status": "succeeded",
+            "progress": 100,
+            "duration": "10",
+            "results": [
+              {
+                "url": "https://cdn.cumob.com/v.mp4"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "id": "t",
+        "object": "video",
+        "model": "",
+        "status": "completed",
+        "created_at": 1700000000,
+        "seconds": 10,
+        "url": "https://cdn.cumob.com/v.mp4"
+      }
+    },
+    {
+      "name": "usage: completion hook tolerates the two-argument call shape",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "status": "succeeded",
+          "duration": "10"
+        }
+      ],
+      "expected": {
+        "seconds": 10
+      }
+    },
+    {
+      "name": "submit: a duration below the published range is still refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 3
+          }
+        }
+      ],
+      "expectedError": "between 4 and 15 seconds"
+    },
+    {
+      "name": "submit: minimax-h3 stops at 15 seconds",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 16
+          }
+        }
+      ],
+      "expectedError": "between 4 and 15 seconds"
+    },
+    {
+      "name": "submit: seedance 2.5 passes -1 through as model-chosen length",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.5",
+          "requestBody": {
+            "prompt": "p",
+            "duration": -1
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "seedance-2.5",
+          "prompt": "p",
+          "async": true,
+          "duration": -1,
+          "aspect_ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: minimax-h3 refuses a model-chosen length",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": -1
+          }
+        }
+      ],
+      "expectedError": "cannot be left to the model"
+    }
+  ]
+}
