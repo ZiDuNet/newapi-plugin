@@ -26,6 +26,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -39,7 +40,12 @@ import (
 // kindDirs maps a repository layout directory to the plugin kind it declares.
 // The directory is organization, the compiled meta is the declaration; task
 // plugins never write meta.kind, which is exactly the "tasks" directory.
-var kindDirs = map[string]string{"tasks": "task", "providers": "provider"}
+//
+// A provider plugin lives in "providers" for readers of the repository, but it
+// still declares kind "task": the gateway's index parser drops every version
+// whose kind is not "task" (SUPPORTED_PLUGIN_KIND in the web UI), and tells the
+// parts apart from the entry's task/provider/transform flags instead.
+var kindDirs = map[string]string{"tasks": "task", "providers": "task"}
 
 type indexVersion struct {
 	Version       string        `json:"version"`
@@ -266,6 +272,17 @@ func collectPluginVersions(root, kindDir, kind, key string, byKey map[string]*in
 			entry.UsageProfiles = loaded.Meta.UsageProfiles
 			entry.ChannelTypes = loaded.Meta.ChannelTypes
 			entry.Models = loaded.Meta.Models
+			if len(entry.Models) == 0 {
+				// A provider plugin declares its models on the relay routes, not in
+				// meta.models, which no manifest carries outside the task part.
+				for _, route := range loaded.Meta.Relay {
+					for _, model := range route.Models {
+						if !strings.HasPrefix(model, "re:") && !slices.Contains(entry.Models, model) {
+							entry.Models = append(entry.Models, model)
+						}
+					}
+				}
+			}
 			// Task-only hosts require buildSubmitRequest during compilation.
 			// Use the host's part metadata when it exposes that interface.
 			entry.Task, entry.Provider, entry.Transform = true, false, false

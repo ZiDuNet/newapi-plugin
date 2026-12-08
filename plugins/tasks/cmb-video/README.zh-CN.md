@@ -72,5 +72,7 @@ curl -o video.mp4 https://your-gateway.example.com/v1/videos/{task_id}/content \
 - 参考素材：Seedance 2.0 与 MiniMax H3 最多 9 张图片、3 段视频（单段 15 秒）、3 段音频；Seedance 2.5 三类合计最多 50 个。
 - `first_frame` 与 `last_frame` 仅 MiniMax H3 支持，且不能与 `images` 同时出现 —— 有图片时 CMB 会丢弃首尾帧，所以插件直接拒绝这种有歧义的请求，而不是丢掉一个输入。
 - MiniMax H3 的成片尺寸由模型 id 决定：`cmb-minimax-h3`、`cmb-minimax-h3-enterprise` 为 768p，`-2k` 系列为 2K。该家族忽略 `resolution`。
+- `hd` 会作为 CMB 的 1080p 开关原样透传，高清输出不再需要另选模型 id。模型是否真正采纳由上游决定；MiniMax H3 的成片尺寸本来就由模型 id 决定。
+- `first_frame` 与 `last_frame` 同时接受单元素数组，与 CMB 文档给出的示例一致；元素多于一个的数组会被拒绝，不会拼成上游无法识别的逗号串。
 - `generate_audio` 对所有模型原样透传。MiniMax H3 本身就会生成音轨；上游若不使用该字段，会用自己的错误响应说明。
 - 没有 webhook 或推送通道。`webhook` 会被丢弃，`async` 由网关接管，请轮询 `GET /v1/videos/{id}`。

@@ -73,6 +73,8 @@ CUMOB 以后新增的模型会按 `seedance-2.5`、`seedance-2.0`、`minimax-h3`
 - **`async` 不能以裸词出现。** 宿主会扫源码（去掉注释和字符串）里的 `async`、`await`、`import`，命中就报 `unsupported plugin syntax`。必须用字符串键赋值：`wire["async"] = true`。
 - **不声明 `allowedHosts`。** 这个字段是**放宽**宿主可拨号的域名；请求本来就会按渠道 baseUrl 校验。写上只会多放开几个域名，起不到收紧作用。
 - **MiniMax H3 丢弃 `resolution`。** 它的成片尺寸由模型 id 固定（768p，或 `-2k` 的 2K），转发这个字段等于承诺一件上游不会做的事。
+- **`hd` 原样透传。** CUMOB 把它当成 1080p 开关，但没写明哪些模型生效，所以插件放行、由上游回答。插件不在本地把 `hd` 合并进 `resolution`：两者谁优先属于上游规则。
+- **`first_frame` / `last_frame` 接受单元素数组。** CUMOB 类型标字符串、示例却是数组。单元素拆开，两个以上直接拒绝，因为 `String(["a","b"])` 会变成 `a,b`，上游会用一个不相关的错误拒绝整个请求。
 - **`generate_audio` 对全部模型透传。** 上游不用这个字段就用自己的错误回，比插件替它拒绝更接近事实。H3 本身就带音轨。
 - **失败任务不预扣。** 没有终态成功标记时 `extractUsageOnComplete` 返回 `null`。
 

@@ -74,6 +74,8 @@ A model CUMOB adds later still routes on `FALLBACK`, matched by `seedance-2.5`, 
 - **`async` must never appear as a bare token.** The host scans the source (comments and strings excluded) for `async`, `await` and `import`, and rejects a plugin with `unsupported plugin syntax`. Assign it through a string key: `wire["async"] = true`.
 - **No `allowedHosts`.** The field *widens* what the host will dial; requests are already checked against the channel base URL. Declaring it would only add hosts, never restrict them.
 - **`resolution` is dropped for MiniMax H3.** Its output size is fixed by the model id (768p, or 2K for the `-2k` ids), so forwarding the field would promise something the vendor ignores.
+- **`hd` is forwarded unfiltered.** CUMOB documents it as the 1080p switch and does not say which models honour it, so the plugin passes it through and lets the vendor answer. It is never merged into `resolution` here: the two fields stay separate because their precedence is the upstream's rule, not ours.
+- **`first_frame` / `last_frame` accept one-element arrays.** CUMOB declares these as strings but its example sends an array. A single element is unwrapped; two or more are refused, because `String(["a","b"])` becomes `a,b` and the vendor rejects the whole request with an unrelated error.
 - **`generate_audio` is forwarded to every model.** A vendor that does not use the field answers with its own error, which is more truthful than a plugin-side refusal that hides the real behaviour. H3 already renders an audio track.
 - **A failed task reserves nothing.** `extractUsageOnComplete` returns `null` unless a terminal success marker is present.
 

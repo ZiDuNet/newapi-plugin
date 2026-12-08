@@ -73,5 +73,7 @@ curl -o video.mp4 https://your-gateway.example.com/v1/videos/{task_id}/content \
 - Reference media: Seedance 2.0 and MiniMax H3 take up to 9 images, 3 videos (15 seconds each) and 3 audio clips. Seedance 2.5 takes up to 50 references in total.
 - `first_frame` and `last_frame` are MiniMax H3 only, and cannot be combined with `images` in one request — CMB drops the frames whenever images are present, so the plugin refuses the ambiguous request instead of losing an input.
 - MiniMax H3 output size is fixed by the model id: 768p for `cmb-minimax-h3` and `cmb-minimax-h3-enterprise`, 2K for the `-2k` ids. `resolution` is ignored for this family.
+- `hd` is forwarded as CMB's 1080p switch, so high-definition output no longer needs a separate model id. Whether a model honours it is decided upstream; for MiniMax H3 the model id already fixes the output size.
+- `first_frame` and `last_frame` also accept a one-element array, matching the example CMB publishes. An array holding more than one URL is refused rather than stringified into a value the vendor rejects.
 - `generate_audio` is forwarded whatever the model. MiniMax H3 already renders an audio track; a vendor that does not use the field answers with its own error.
 - There is no webhook or push channel. `webhook` is dropped and `async` is owned by the gateway; poll `GET /v1/videos/{id}`.

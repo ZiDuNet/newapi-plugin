@@ -1238,6 +1238,177 @@
         }
       ],
       "expectedError": "cannot be left to the model"
+    },
+    {
+      "name": "submit: hd flag forwarded",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0-fast",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 5,
+            "hd": true
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "seedance-2.0-fast",
+          "prompt": "p",
+          "async": true,
+          "duration": 5,
+          "aspect_ratio": "16:9",
+          "hd": true
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: hd accepts \"false\" string",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 5,
+            "hd": "false"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "seedance-2.0",
+          "prompt": "p",
+          "async": true,
+          "duration": 5,
+          "aspect_ratio": "16:9",
+          "hd": false
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: hd rejects a non-boolean",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 5,
+            "hd": "yes"
+          }
+        }
+      ],
+      "expectedError": "hd must be true or false"
+    },
+    {
+      "name": "submit: single-element first_frame array unwrapped",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "first_frame": [
+              "https://a.example/f.png"
+            ],
+            "last_frame": "https://a.example/l.png"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "minimax-h3",
+          "prompt": "p",
+          "async": true,
+          "duration": 10,
+          "aspect_ratio": "16:9",
+          "first_frame": "https://a.example/f.png",
+          "last_frame": "https://a.example/l.png"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: multi-element first_frame array rejected",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "first_frame": [
+              "https://a.example/1.png",
+              "https://a.example/2.png"
+            ]
+          }
+        }
+      ],
+      "expectedError": "first_frame accepts exactly one URL"
+    },
+    {
+      "name": "native: hd and resolution both survive the whitelist",
+      "hook": "native.videoSubmit",
+      "args": [
+        {
+          "model": "cmb-seedance-2.0",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "cmb-seedance-2.0",
+              "prompt": "p",
+              "duration": 5,
+              "hd": true,
+              "resolution": "1080p"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "cmb-seedance-2.0",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "cmb-seedance-2.0",
+          "prompt": "p",
+          "duration": 5,
+          "hd": true,
+          "resolution": "1080p"
+        }
+      }
     }
   ]
 }

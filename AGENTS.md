@@ -1,10 +1,20 @@
 # AGENTS.md — Plugin Repository Rules
 
+## Plugin keys carry the author prefix
+
+- A plugin published from this repository is a community plugin, and the community marketplace identifies it by key: `<github-user>_<name>` in lowercase, for example `zidunet_sy-asr`. Use the GitHub account that owns the repository, not a person's name.
+- Renaming a key creates a new plugin: gateways that installed the old key keep it, and its channels and prices have to be rebuilt.
+
 ## Plugin directories carry no test code
 
 - A published version directory contains exactly two kinds of file: `plugin.js` and its `CHANGELOG.md` (plus changelog translations). Nothing else — no fixtures, no harnesses, no golden files.
 - Fixture data for the plugins in this repository lives in `dev/fixtures/`, outside `plugins/`, so an artifact can never be mistaken for a published file. Nothing automated runs it.
 - Plugin test code of any other kind stays out of this repository entirely.
+
+## Anything inside a version directory needs a new version
+
+- `plugins/<kind>/<key>/<version>/` is immutable once committed: `plugin.js`, `CHANGELOG.md`, `CHANGELOG.<locale>.md`. A key rename, a wording fix, a front-matter field — all of them ship as a new version directory.
+- Only `README*.md` and `DEVELOPMENT*.md` (one level up, plugin-wide) are edited in place.
 
 ## Changelogs for new versions (required)
 

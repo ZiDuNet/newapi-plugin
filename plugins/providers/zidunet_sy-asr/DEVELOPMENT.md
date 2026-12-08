@@ -66,12 +66,12 @@ Behavior verified against the live service on 2026-12-01 (this is the part worth
 ## Verify before a release
 
 ```bash
-node skill/scripts/plugin_lint.mjs plugins/providers/sy-asr/1.0.0/plugin.js
-node skill/scripts/fixture_test.mjs plugins/providers/sy-asr/1.0.0/plugin.js dev/fixtures/sy-asr.golden.json
+node skill/scripts/plugin_lint.mjs plugins/providers/zidunet_sy-asr/1.0.1/plugin.js
+node skill/scripts/fixture_test.mjs plugins/providers/zidunet_sy-asr/1.0.1/plugin.js dev/fixtures/zidunet_sy-asr.golden.json
 cd tools/pluginindex && go run . check ../..
 ```
 
-Fixtures live in `dev/fixtures/sy-asr.golden.json` (13 cases: form rebuild, two content-type shapes, mp3 refusal, unsupported format, missing file, JSON body, json/text/empty transcripts, business failure on 200, HTML 400, missing message).
+Fixtures live in `dev/fixtures/zidunet_sy-asr.golden.json` (13 cases: form rebuild, two content-type shapes, mp3 refusal, unsupported format, missing file, JSON body, json/text/empty transcripts, business failure on 200, HTML 400, missing message).
 
 Then one live call against the installed channel:
 

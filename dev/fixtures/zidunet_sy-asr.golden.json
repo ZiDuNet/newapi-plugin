@@ -1,0 +1,825 @@
+{
+  "plugin": "zidunet_sy-asr",
+  "version": "1.0.3",
+  "cases": [
+    {
+      "name": "convertRequest defaults sy-asr to the Mandarin one-shot endpoint",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "asr_type": "putonghua"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "oneshot",
+          "language": "putonghua",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest accepts a WAV MIME without an extension",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "clip",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "response_format": "json"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "asr_type": "putonghua"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "oneshot",
+          "language": "putonghua",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest routes the Southern Min one-shot voice",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "minnanyu"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "asr_type": "minnanyu"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "oneshot",
+          "language": "minnanyu",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest keeps response_format text",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "response_format": "text"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "asr_type": "putonghua"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "oneshot",
+          "language": "putonghua",
+          "format": "text"
+        }
+      }
+    },
+    {
+      "name": "convertRequest rejects an unknown one-shot language",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "english"
+            }
+          }
+        }
+      ],
+      "expectedError": "takes language \"putonghua\" or \"minnanyu\""
+    },
+    {
+      "name": "convertRequest builds the Mandarin type for zh-en-yue",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-zh-en-yue",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "zh"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "file_type": "upload_file",
+            "type": "asr"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "zhey",
+          "language": "asr",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest builds the English type for zh-en-yue",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-zh-en-yue",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "en"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "file_type": "upload_file",
+            "type": "mn-asr"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "zhey",
+          "language": "mn-asr",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest builds the Cantonese type for zh-en-yue",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-zh-en-yue",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "yue"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "file_type": "upload_file",
+            "type": "sex-asr"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "zhey",
+          "language": "sex-asr",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest rejects a language zh-en-yue does not serve",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-zh-en-yue",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "putonghua"
+            }
+          }
+        }
+      ],
+      "expectedError": "takes language \"zh\", \"en\" or \"yue\""
+    },
+    {
+      "name": "convertRequest maps an id for multilingual",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "0"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "path": "/multilingual_asr/api/recognize",
+        "form": {
+          "fields": {
+            "language_id": "0"
+          },
+          "files": [
+            {
+              "field": "audio_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "multilingual-recognize",
+          "language": "0",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest maps an ISO alias for multilingual",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "ja"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "path": "/multilingual_asr/api/recognize",
+        "form": {
+          "fields": {
+            "language_id": "2"
+          },
+          "files": [
+            {
+              "field": "audio_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "multilingual-recognize",
+          "language": "2",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest maps a dialect name for multilingual",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "四川话"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "path": "/multilingual_asr/api/recognize",
+        "form": {
+          "fields": {
+            "language_id": "102"
+          },
+          "files": [
+            {
+              "field": "audio_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "multilingual-recognize",
+          "language": "102",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest sends auto to language detection",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "auto"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "path": "/multilingual_asr/api/detect_language",
+        "form": {
+          "files": [
+            {
+              "field": "audio_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "multilingual-detect",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "convertRequest refuses a language outside the table",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "klingon"
+            }
+          }
+        }
+      ],
+      "expectedError": "has no language \"klingon\""
+    },
+    {
+      "name": "convertRequest rejects mp3 before the vendor sees it",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.mp3",
+                "contentType": "audio/mpeg",
+                "size": 9000
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "expectedError": "decode WAV only"
+    },
+    {
+      "name": "convertRequest rejects response_format the routes cannot fill",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "response_format": "verbose_json"
+            }
+          }
+        }
+      ],
+      "expectedError": "answers json or text only"
+    },
+    {
+      "name": "convertRequest rejects a request without the file part",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "other",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "expectedError": "no audio part named \"file\""
+    },
+    {
+      "name": "convertResponse returns the one-shot transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "oneshot",
+            "language": "putonghua",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Success\",\"msg\":\"今天下午三点开会。\"}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": "今天下午三点开会。"
+        }
+      }
+    },
+    {
+      "name": "convertResponse returns plain text for the one-shot path",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "oneshot",
+            "language": "putonghua",
+            "format": "text"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Success\",\"msg\":\"你好。\"}"
+        }
+      ],
+      "expected": {
+        "body": "你好。",
+        "contentType": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "name": "convertResponse keeps an empty transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "oneshot",
+            "language": "putonghua",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Success\",\"msg\":\"\"}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": ""
+        }
+      }
+    },
+    {
+      "name": "convertResponse turns a business failure on HTTP 200 into an error",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "zhey",
+            "language": "asr",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Error\",\"msg\":\"音频解码失败。\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "音频解码失败。",
+          "code": "sy_asr_failed"
+        }
+      }
+    },
+    {
+      "name": "convertResponse reports the HTML 400 page as an upstream error",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "oneshot",
+            "language": "putonghua",
+            "format": "json"
+          }
+        },
+        {
+          "status": 400,
+          "headers": {
+            "Content-Type": "text/html"
+          },
+          "body": "<html>bad</html>"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service failed with status 400",
+          "code": "sy_asr_failed"
+        }
+      }
+    },
+    {
+      "name": "convertResponse returns the multilingual transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "multilingual-recognize",
+            "language": "0",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"error_code\":\"0\",\"language_id\":\"0\",\"result\":\"今天下午三点开会。\",\"success\":true}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": "今天下午三点开会。",
+          "language_id": "0"
+        }
+      }
+    },
+    {
+      "name": "convertResponse returns the detected language",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "multilingual-detect",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"confidence_score\":\"1\",\"detected_language_code\":\"zh\",\"detected_language_info\":{\"code\":\"zh\",\"id\":0,\"name\":\"Chinese 汉语\"},\"error_code\":\"0\",\"success\":true}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "language": {
+            "id": "0",
+            "code": "zh",
+            "name": "Chinese 汉语"
+          },
+          "confidence": 1
+        }
+      }
+    },
+    {
+      "name": "convertResponse fails a multilingual rejection",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "multilingual-recognize",
+            "language": "0",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"success\":false,\"msg\":\"服务异常\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "服务异常",
+          "code": "sy_asr_failed"
+        }
+      }
+    }
+  ]
+}

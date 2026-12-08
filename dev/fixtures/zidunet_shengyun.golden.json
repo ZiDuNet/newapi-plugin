@@ -1,0 +1,2658 @@
+{
+  "plugin": "zidunet_shengyun",
+  "version": "1.2.0",
+  "cases": [
+    {
+      "name": "tts: convertRequest defaults to the Mandarin voice at speed 1",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好，世界。"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=0&content=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E4%B8%96%E7%95%8C%E3%80%82&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "xiaoying",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1,
+          "mode": "tts"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest accepts en-us with explicit speed and volume",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "Hello there.",
+            "voice": "en-us",
+            "speed": 1.2,
+            "volume": 0.9
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=5&content=Hello%20there.&spkid=0&speed=1.2&volume=0.9",
+        "method": "GET",
+        "state": {
+          "voice": "en-us",
+          "format": "wav",
+          "speed": 1.2,
+          "volume": 0.9,
+          "mode": "tts"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest accepts wave as a format alias",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "测试一下",
+            "response_format": "wave"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=0&content=%E6%B5%8B%E8%AF%95%E4%B8%80%E4%B8%8B&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "xiaoying",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1,
+          "mode": "tts"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest trims the text",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "  测试  "
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=0&content=%E6%B5%8B%E8%AF%95&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "xiaoying",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1,
+          "mode": "tts"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest refuses an empty input",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "   "
+          }
+        }
+      ],
+      "expectedError": "non-empty"
+    },
+    {
+      "name": "tts: convertRequest refuses text past 1000 characters",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+          }
+        }
+      ],
+      "expectedError": "at most 1000"
+    },
+    {
+      "name": "tts: convertRequest refuses a URL past the vendor limit",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+          }
+        }
+      ],
+      "expectedError": "vendor accepts"
+    },
+    {
+      "name": "tts: convertRequest refuses an unknown voice",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "voice": "alloy"
+          }
+        }
+      ],
+      "expectedError": "no voice"
+    },
+    {
+      "name": "tts: convertRequest refuses mp3",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "response_format": "mp3"
+          }
+        }
+      ],
+      "expectedError": "response_format must be wav"
+    },
+    {
+      "name": "tts: convertRequest refuses speed past the range",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "speed": 9
+          }
+        }
+      ],
+      "expectedError": "speed must be between"
+    },
+    {
+      "name": "tts: convertRequest refuses volume past the range",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "volume": -1
+          }
+        }
+      ],
+      "expectedError": "volume must be between"
+    },
+    {
+      "name": "tts: convertRequest refuses a non-numeric speed",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "speed": "fast"
+          }
+        }
+      ],
+      "expectedError": "speed must be between"
+    },
+    {
+      "name": "tts: convertResponse returns the WAV bytes",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "audio/wav"
+          },
+          "bodyBase64": "UklGRiQAAABXQVZF",
+          "model": "sy-tts"
+        }
+      ],
+      "expected": {
+        "bodyBase64": "UklGRiQAAABXQVZF",
+        "contentType": "audio/wav"
+      }
+    },
+    {
+      "name": "tts: convertResponse maps a 200 business failure",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Error\",\"msg\":\"TTS服务请求失败: 没有正常返回音频流\"}",
+          "model": "sy-tts"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "TTS服务请求失败: 没有正常返回音频流",
+          "code": "sy_tts_failed"
+        }
+      }
+    },
+    {
+      "name": "tts: convertResponse reports the status of a non-200",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 414,
+          "headers": {},
+          "body": "<html>URI Too Long</html>",
+          "model": "sy-tts"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service failed with status 414",
+          "code": "sy_tts_failed"
+        }
+      }
+    },
+    {
+      "name": "tts: convertResponse adds the message of a JSON error body",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 500,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Error\",\"msg\":\"TTS服务请求失败\"}",
+          "model": "sy-tts"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service failed with status 500: TTS服务请求失败",
+          "code": "sy_tts_failed"
+        }
+      }
+    },
+    {
+      "name": "tts: convertResponse rejects a 200 without audio",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "wav"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "",
+          "model": "sy-tts"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service answered 200 without audio; check the text and the voice",
+          "code": "sy_tts_bad_response"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest accepts the Xiamen Southern Min female voice by alias",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好。",
+            "voice": "nan-xm-f"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=3&content=%E4%BD%A0%E5%A5%BD%E3%80%82&spkid=10&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "nan-xm-f",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1,
+          "mode": "tts"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest accepts a raw lanid-spkid pair",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "Hello.",
+            "voice": "5-0"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=5&content=Hello.&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "5-0",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1,
+          "mode": "tts"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest refuses an lanid-spkid pair the vendor does not have",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好。",
+            "voice": "9-9"
+          }
+        }
+      ],
+      "expectedError": "no voice \"9-9\""
+    },
+    {
+      "name": "tts: convertRequest builds the reference upload for the clone endpoint",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts-clone",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "ref.wav",
+                "contentType": "audio/wav",
+                "size": 12000
+              }
+            ],
+            "fields": {
+              "prompt": "克隆测试文本。",
+              "model": "sy-tts-clone"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "file_type": "upload_file"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "clone",
+          "text": "克隆测试文本。",
+          "stage": "upload"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest refuses a clone request without the file part",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts-clone",
+          "stream": false,
+          "form": {
+            "files": [],
+            "fields": {
+              "prompt": "克隆测试文本。",
+              "model": "sy-tts-clone"
+            }
+          }
+        }
+      ],
+      "expectedError": "multipart part named \"file\""
+    },
+    {
+      "name": "tts: convertRequest refuses an mp3 reference recording",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts-clone",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "ref.mp3",
+                "contentType": "audio/mpeg",
+                "size": 12000
+              }
+            ],
+            "fields": {
+              "prompt": "克隆测试文本。",
+              "model": "sy-tts-clone"
+            }
+          }
+        }
+      ],
+      "expectedError": "WAV reference audio only"
+    },
+    {
+      "name": "tts: convertRequest refuses a clone request without prompt",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts-clone",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "ref.wav",
+                "contentType": "audio/wav",
+                "size": 12000
+              }
+            ],
+            "fields": {
+              "model": "sy-tts-clone"
+            }
+          }
+        }
+      ],
+      "expectedError": "non-empty \"prompt\""
+    },
+    {
+      "name": "tts: convertResponse issues the clone synthesis after the reference upload",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "clone",
+            "text": "克隆测试文本。",
+            "stage": "upload"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"code\":0,\"msg\":\"上传成功\",\"path\":\"/work/voxcpm/uploads/vc_wavs/ref.wav\"}",
+          "model": "sy-tts-clone"
+        }
+      ],
+      "expected": {
+        "state": {
+          "mode": "clone",
+          "text": "克隆测试文本。",
+          "stage": "synthesise",
+          "refPath": "/work/voxcpm/uploads/vc_wavs/ref.wav"
+        },
+        "next": {
+          "path": "/ajax/voice_clone",
+          "method": "POST",
+          "form": {
+            "fields": {
+              "text": "克隆测试文本。",
+              "wav_file": "/work/voxcpm/uploads/vc_wavs/ref.wav"
+            }
+          },
+          "delayMs": 0
+        }
+      }
+    },
+    {
+      "name": "tts: convertResponse returns the cloned WAV",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "clone",
+            "text": "克隆测试文本。",
+            "stage": "synthesise"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "audio/wav"
+          },
+          "bodyBase64": "UklGRiQAAABXQVZF",
+          "model": "sy-tts-clone"
+        }
+      ],
+      "expected": {
+        "bodyBase64": "UklGRiQAAABXQVZF",
+        "contentType": "audio/wav"
+      }
+    },
+    {
+      "name": "tts: convertResponse reports a rejected reference recording",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "clone",
+            "text": "克隆测试文本。",
+            "stage": "upload"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"code\":1,\"msg\":\"缺少文本或音频\"}",
+          "model": "sy-tts"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the reference recording was rejected: 缺少文本或音频",
+          "code": "sy_tts_clone_rejected"
+        }
+      }
+    },
+    {
+      "name": "tts: convertResponse reports an HTML answer from the clone upload",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "clone",
+            "text": "克隆测试文本。",
+            "stage": "upload"
+          }
+        },
+        {
+          "status": 502,
+          "headers": {
+            "Content-Type": "text/html"
+          },
+          "body": "<html>oops</html>",
+          "model": "sy-tts-clone"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun clone service failed with status 502",
+          "code": "sy_tts_clone_failed"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest picks the English voice from language",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "Hello.",
+            "language": "en"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=5&content=Hello.&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "en-us",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1,
+          "mode": "tts"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest picks the Xiamen voice from the Southern Min language",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好。",
+            "language": "闽南语"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=3&content=%E4%BD%A0%E5%A5%BD%E3%80%82&spkid=10&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "nan-xm-f",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1,
+          "mode": "tts"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest lets voice win over language",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "Hello.",
+            "language": "en",
+            "voice": "xiaotong"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=0&content=Hello.&spkid=6&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "voice": "xiaotong",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1,
+          "mode": "tts"
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest refuses an unknown language",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好。",
+            "language": "fr"
+          }
+        }
+      ],
+      "expectedError": "no language \"fr\""
+    },
+    {
+      "name": "asr: convertRequest defaults sy-asr to the Mandarin one-shot endpoint",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "model": "sy-asr"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "asr_type": "putonghua"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-oneshot",
+          "language": "putonghua",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest accepts a WAV MIME without an extension",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "clip",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "response_format": "json",
+              "model": "sy-asr"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "asr_type": "putonghua"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-oneshot",
+          "language": "putonghua",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest routes the Southern Min one-shot voice",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "minnanyu",
+              "model": "sy-asr"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "asr_type": "minnanyu"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-oneshot",
+          "language": "minnanyu",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest keeps response_format text",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "response_format": "text",
+              "model": "sy-asr"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "asr_type": "putonghua"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-oneshot",
+          "language": "putonghua",
+          "format": "text"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest rejects an unknown one-shot language",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "english",
+              "model": "sy-asr"
+            }
+          }
+        }
+      ],
+      "expectedError": "takes language \"putonghua\" or \"minnanyu\""
+    },
+    {
+      "name": "asr: convertRequest builds the Mandarin type for zh-en-yue",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-zh-en-yue",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "zh",
+              "model": "sy-asr-zh-en-yue"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "file_type": "upload_file",
+            "type": "asr"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-zhey",
+          "language": "asr",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest builds the English type for zh-en-yue",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-zh-en-yue",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "en",
+              "model": "sy-asr-zh-en-yue"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "file_type": "upload_file",
+            "type": "mn-asr"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-zhey",
+          "language": "mn-asr",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest builds the Cantonese type for zh-en-yue",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-zh-en-yue",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "yue",
+              "model": "sy-asr-zh-en-yue"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "file_type": "upload_file",
+            "type": "sex-asr"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-zhey",
+          "language": "sex-asr",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest rejects a language zh-en-yue does not serve",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-zh-en-yue",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "putonghua",
+              "model": "sy-asr-zh-en-yue"
+            }
+          }
+        }
+      ],
+      "expectedError": "takes language \"zh\", \"en\" or \"yue\""
+    },
+    {
+      "name": "asr: convertRequest maps an id for multilingual",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "0",
+              "model": "sy-asr-multilingual"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "path": "/multilingual_asr/api/recognize",
+        "form": {
+          "fields": {
+            "language_id": "0"
+          },
+          "files": [
+            {
+              "field": "audio_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-recognize",
+          "language": "0",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest maps an ISO alias for multilingual",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "ja",
+              "model": "sy-asr-multilingual"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "path": "/multilingual_asr/api/recognize",
+        "form": {
+          "fields": {
+            "language_id": "2"
+          },
+          "files": [
+            {
+              "field": "audio_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-recognize",
+          "language": "2",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest maps a dialect name for multilingual",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "四川话",
+              "model": "sy-asr-multilingual"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "path": "/multilingual_asr/api/recognize",
+        "form": {
+          "fields": {
+            "language_id": "102"
+          },
+          "files": [
+            {
+              "field": "audio_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-recognize",
+          "language": "102",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest sends auto to language detection",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "auto",
+              "model": "sy-asr-multilingual"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "path": "/multilingual_asr/api/detect_language",
+        "form": {
+          "files": [
+            {
+              "field": "audio_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "asr-detect",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "name": "asr: convertRequest refuses a language outside the table",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr-multilingual",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "language": "klingon",
+              "model": "sy-asr-multilingual"
+            }
+          }
+        }
+      ],
+      "expectedError": "has no language \"klingon\""
+    },
+    {
+      "name": "asr: convertRequest rejects mp3 before the vendor sees it",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.mp3",
+                "contentType": "audio/mpeg",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "model": "sy-asr"
+            }
+          }
+        }
+      ],
+      "expectedError": "decode WAV only"
+    },
+    {
+      "name": "asr: convertRequest rejects response_format the routes cannot fill",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "response_format": "verbose_json",
+              "model": "sy-asr"
+            }
+          }
+        }
+      ],
+      "expectedError": "answer json or text only"
+    },
+    {
+      "name": "asr: convertRequest rejects a request without the file part",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-asr",
+          "stream": false,
+          "form": {
+            "files": [
+              {
+                "field": "other",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 9000
+              }
+            ],
+            "fields": {
+              "model": "sy-asr"
+            }
+          }
+        }
+      ],
+      "expectedError": "no audio part named \"file\""
+    },
+    {
+      "name": "asr: convertResponse returns the one-shot transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-oneshot",
+            "language": "putonghua",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Success\",\"msg\":\"今天下午三点开会。\"}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": "今天下午三点开会。"
+        }
+      }
+    },
+    {
+      "name": "asr: convertResponse returns plain text for the one-shot path",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-oneshot",
+            "language": "putonghua",
+            "format": "text"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Success\",\"msg\":\"你好。\"}"
+        }
+      ],
+      "expected": {
+        "body": "你好。",
+        "contentType": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "name": "asr: convertResponse keeps an empty transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-oneshot",
+            "language": "putonghua",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Success\",\"msg\":\"\"}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": ""
+        }
+      }
+    },
+    {
+      "name": "asr: convertResponse turns a business failure on HTTP 200 into an error",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-zhey",
+            "language": "asr",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"state\":\"Error\",\"msg\":\"音频解码失败。\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "音频解码失败。",
+          "code": "sy_asr_failed"
+        }
+      }
+    },
+    {
+      "name": "asr: convertResponse reports the HTML 400 page as an upstream error",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-oneshot",
+            "language": "putonghua",
+            "format": "json"
+          }
+        },
+        {
+          "status": 400,
+          "headers": {
+            "Content-Type": "text/html"
+          },
+          "body": "<html>bad</html>"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service failed with status 400",
+          "code": "sy_asr_failed"
+        }
+      }
+    },
+    {
+      "name": "asr: convertResponse returns the multilingual transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-recognize",
+            "language": "0",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"error_code\":\"0\",\"language_id\":\"0\",\"result\":\"今天下午三点开会。\",\"success\":true}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": "今天下午三点开会。",
+          "language_id": "0"
+        }
+      }
+    },
+    {
+      "name": "asr: convertResponse returns the detected language",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-detect",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"confidence_score\":\"1\",\"detected_language_code\":\"zh\",\"detected_language_info\":{\"code\":\"zh\",\"id\":0,\"name\":\"Chinese 汉语\"},\"error_code\":\"0\",\"success\":true}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "language": {
+            "id": "0",
+            "code": "zh",
+            "name": "Chinese 汉语"
+          },
+          "confidence": 1
+        }
+      }
+    },
+    {
+      "name": "asr: convertResponse fails a multilingual rejection",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-recognize",
+            "language": "0",
+            "format": "json"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"success\":false,\"msg\":\"服务异常\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "服务异常",
+          "code": "sy_asr_failed"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertRequest submits the media and defaults to json",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "talk.mp4",
+                "contentType": "video/mp4",
+                "size": 2302697
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "input_type": "file"
+          },
+          "files": [
+            {
+              "field": "file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "format": "json",
+          "polls": 0,
+          "mode": "transcribe"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertRequest accepts verbose_json and a WAV",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe",
+              "response_format": "verbose_json"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "a.wav",
+                "contentType": "audio/wav",
+                "size": 64078
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "input_type": "file"
+          },
+          "files": [
+            {
+              "field": "file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "format": "verbose_json",
+          "polls": 0,
+          "mode": "transcribe"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertRequest accepts a file known only by its MIME type",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe",
+              "response_format": "srt"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "recording",
+                "contentType": "audio/mpeg",
+                "size": 1234
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "input_type": "file"
+          },
+          "files": [
+            {
+              "field": "file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "format": "srt",
+          "polls": 0,
+          "mode": "transcribe"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertRequest refuses a JSON request",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "body": {
+            "model": "sy-transcribe"
+          }
+        }
+      ],
+      "expectedError": "multipart"
+    },
+    {
+      "name": "transcribe: convertRequest refuses a request without a file",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe"
+            },
+            "files": []
+          }
+        }
+      ],
+      "expectedError": "no media part"
+    },
+    {
+      "name": "transcribe: convertRequest refuses an unknown media type",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "report.pdf",
+                "contentType": "application/pdf",
+                "size": 10
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "audio and video"
+    },
+    {
+      "name": "transcribe: convertRequest refuses diarized_json",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe",
+              "response_format": "diarized_json"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "talk.mp4",
+                "contentType": "video/mp4",
+                "size": 2302697
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "srt or vtt"
+    },
+    {
+      "name": "transcribe: convertResponse polls once the vendor hands back a task id",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 0,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"success\":true,\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"result_path\":\"202612/01/05/testtc_0247.46132.txt\",\"message\":\"转录任务已提交，正在处理中...\"}}"
+        }
+      ],
+      "expected": {
+        "next": {
+          "path": "/ajax/check_transcription_result",
+          "method": "POST",
+          "body": "task_id=202612%2F01%2F05%2Ftesttc_0247.46132.txt",
+          "contentType": "application/x-www-form-urlencoded",
+          "delayMs": 1500
+        },
+        "state": {
+          "format": "json",
+          "polls": 1,
+          "mode": "transcribe"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse keeps polling while the job runs",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 3,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"Processing\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\"}}"
+        }
+      ],
+      "expected": {
+        "next": {
+          "path": "/ajax/check_transcription_result",
+          "method": "POST",
+          "body": "task_id=202612%2F01%2F05%2Ftesttc_0247.46132.txt",
+          "contentType": "application/x-www-form-urlencoded",
+          "delayMs": 6000
+        },
+        "state": {
+          "format": "json",
+          "polls": 4,
+          "mode": "transcribe"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse renders json",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 1,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": "今天下午三点开会,请大家提前准备材料。"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse renders text",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "text",
+            "polls": 1,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "contentType": "text/plain",
+        "body": "今天下午三点开会,请大家提前准备材料。"
+      }
+    },
+    {
+      "name": "transcribe: convertResponse renders verbose_json",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "verbose_json",
+            "polls": 1,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task": "transcribe",
+          "language": "zh",
+          "duration": 4.219,
+          "text": "今天下午三点开会,请大家提前准备材料。",
+          "segments": [
+            {
+              "id": 0,
+              "start": 0,
+              "end": 2.1,
+              "text": "今天下午三点开会,"
+            },
+            {
+              "id": 1,
+              "start": 2.1,
+              "end": 4.219,
+              "text": "请大家提前准备材料。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse renders srt",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "srt",
+            "polls": 1,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "contentType": "application/x-subrip",
+        "body": "1\n00:00:00,000 --> 00:00:02,100\n今天下午三点开会,\n\n2\n00:00:02,100 --> 00:00:04,219\n请大家提前准备材料。\n"
+      }
+    },
+    {
+      "name": "transcribe: convertResponse renders vtt",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "vtt",
+            "polls": 1,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":4219,\"text\":\"今天下午三点开会,请大家提前准备材料。\",\"segments\":[{\"s\":0,\"e\":2100,\"text\":\"今天下午三点开会,\"},{\"s\":2100,\"e\":4219,\"text\":\"请大家提前准备材料。\"}]}}}"
+        }
+      ],
+      "expected": {
+        "contentType": "text/vtt",
+        "body": "WEBVTT\n\n00:00:00.000 --> 00:00:02.100\n今天下午三点开会,\n\n00:00:02.100 --> 00:00:04.219\n请大家提前准备材料。\n"
+      }
+    },
+    {
+      "name": "transcribe: convertResponse falls back to the whole text when no segment is spoken",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "verbose_json",
+            "polls": 1,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"202612/01/05/testtc_0247.46132.txt\",\"transcription\":{\"s\":0,\"e\":5184,\"text\":\"只有一句。\",\"segments\":[{\"s\":0,\"e\":5184,\"text\":\"\"}]}}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task": "transcribe",
+          "language": "zh",
+          "duration": 5.184,
+          "text": "只有一句。",
+          "segments": [
+            {
+              "id": 0,
+              "start": 0,
+              "end": 5.184,
+              "text": "只有一句。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse reports a rejected job",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 0,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Error\",\"msg\":\"Server error.\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "Server error.",
+          "code": "sy_transcribe_failed"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse reports a failed job",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 2,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"failed\",\"task_id\":\"x.txt\"}}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun transcription job failed: failed",
+          "code": "sy_transcribe_failed"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse reports a non-200",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 1,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 502,
+          "headers": {},
+          "body": "<html>bad gateway</html>"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service failed with status 502",
+          "code": "sy_transcribe_failed"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse gives up after the poll budget",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 28,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"processing\",\"task_id\":\"202612/01/05/x.txt\"}}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 504,
+          "message": "the Shengyun job 202612/01/05/x.txt is still running after 28 polls; see the plug-in notes on long jobs",
+          "code": "sy_transcribe_timeout"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse rejects a completion without a transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 1,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\":\"Success\",\"result\":{\"status\":\"completed\",\"task_id\":\"x.txt\"}}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service reported completion without a transcript",
+          "code": "sy_transcribe_bad_response"
+        }
+      }
+    },
+    {
+      "name": "transcribe: convertResponse rejects a 200 without JSON",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "format": "json",
+            "polls": 1,
+            "mode": "transcribe"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": ""
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service answered 200 without JSON; check the media file and its fields",
+          "code": "sy_transcribe_bad_response"
+        }
+      }
+    },
+    {
+      "name": "summary: convertRequest sends the user transcript",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-summary",
+          "stream": false,
+          "body": {
+            "model": "sy-summary",
+            "messages": [
+              {
+                "role": "user",
+                "content": "  今天下午三点开产品评审会  "
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/generate_video_summary",
+        "method": "POST",
+        "body": {
+          "transcription_text": "今天下午三点开产品评审会"
+        },
+        "contentType": "application/json",
+        "state": {
+          "mode": "summary",
+          "chars": 12
+        }
+      }
+    },
+    {
+      "name": "summary: convertRequest joins user messages and reads text parts",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-summary",
+          "stream": false,
+          "body": {
+            "messages": [
+              {
+                "role": "system",
+                "content": "ignore"
+              },
+              {
+                "role": "user",
+                "content": "第一段"
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "第二段"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/generate_video_summary",
+        "method": "POST",
+        "body": {
+          "transcription_text": "第一段\n第二段"
+        },
+        "contentType": "application/json",
+        "state": {
+          "mode": "summary",
+          "chars": 7
+        }
+      }
+    },
+    {
+      "name": "summary: convertRequest refuses a stream request",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-summary",
+          "stream": true,
+          "body": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "会议"
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "answers in one piece"
+    },
+    {
+      "name": "summary: convertRequest refuses a multipart request",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-summary",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-summary"
+            },
+            "files": []
+          }
+        }
+      ],
+      "expectedError": "not a multipart request"
+    },
+    {
+      "name": "summary: convertRequest refuses an empty message list",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-summary",
+          "stream": false,
+          "body": {
+            "messages": []
+          }
+        }
+      ],
+      "expectedError": "OpenAI chat messages"
+    },
+    {
+      "name": "summary: convertRequest refuses a transcript past the limit",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-summary",
+          "stream": false,
+          "body": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会会"
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "at most 20000"
+    },
+    {
+      "name": "summary: convertRequest refuses a message without content",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-summary",
+          "stream": false,
+          "body": {
+            "messages": [
+              {
+                "role": "user"
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "string \"content\""
+    },
+    {
+      "name": "summary: convertResponse wraps the summary as a chat completion",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "summary",
+            "chars": 12
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\": \"Success\", \"summary\": \"【产品评审会通知】\\n时间：15:00\"}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "id": "chatcmpl-sy-summary",
+          "object": "chat.completion",
+          "model": "sy-summary",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "【产品评审会通知】\n时间：15:00"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 6,
+            "completion_tokens": 9,
+            "total_tokens": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "summary: convertResponse maps a business failure",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "summary",
+            "chars": 12
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\": \"Error\", \"msg\": \"文本过长\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "文本过长",
+          "code": "sy_summary_failed"
+        }
+      }
+    },
+    {
+      "name": "summary: convertResponse reports a non-200",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "summary",
+            "chars": 12
+          }
+        },
+        {
+          "status": 500,
+          "headers": {},
+          "body": "{\"msg\": \"Server error.\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun service failed with status 500: Server error.",
+          "code": "sy_summary_failed"
+        }
+      }
+    },
+    {
+      "name": "denoise: convertRequest uploads the audio",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-denoise",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-denoise"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "meeting.mp3",
+                "contentType": "audio/mpeg",
+                "size": 1048576
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/denoise",
+        "method": "POST",
+        "form": {
+          "fields": {
+            "file_type": "upload_file"
+          },
+          "files": [
+            {
+              "field": "wav_file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "denoise",
+          "stage": "upload"
+        }
+      }
+    },
+    {
+      "name": "denoise: convertRequest refuses a request without the file part",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-denoise",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-denoise"
+            },
+            "files": []
+          }
+        }
+      ],
+      "expectedError": "multipart part named"
+    },
+    {
+      "name": "denoise: convertRequest refuses a non-audio file",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-denoise",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-denoise"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "notes.txt",
+                "contentType": "text/plain",
+                "size": 20
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "reads audio files"
+    },
+    {
+      "name": "denoise: convertRequest refuses a JSON body",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-denoise",
+          "stream": false,
+          "body": {
+            "model": "sy-denoise",
+            "input": "x"
+          }
+        }
+      ],
+      "expectedError": "multipart request"
+    },
+    {
+      "name": "denoise: convertResponse fetches the denoised file",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "denoise",
+            "stage": "upload"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"msg\": \"202612/09/04/padDemo_1336.82824.wav\", \"state\": \"Success\"}"
+        }
+      ],
+      "expected": {
+        "next": {
+          "path": "/ajax/denoise/wav?wavfile=202612%2F09%2F04%2FpadDemo_1336.82824.wav",
+          "method": "GET",
+          "delayMs": 0
+        },
+        "state": {
+          "mode": "denoise",
+          "stage": "fetch"
+        }
+      }
+    },
+    {
+      "name": "denoise: convertResponse returns the WAV bytes",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "denoise",
+            "stage": "fetch"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "audio/wav"
+          },
+          "bodyBase64": "UklGRg=="
+        }
+      ],
+      "expected": {
+        "bodyBase64": "UklGRg==",
+        "contentType": "audio/wav"
+      }
+    },
+    {
+      "name": "denoise: convertResponse maps a business failure",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "denoise",
+            "stage": "upload"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"msg\": \"降噪服务请求失败\", \"state\": \"Error\"}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "降噪服务请求失败",
+          "code": "sy_denoise_failed"
+        }
+      }
+    },
+    {
+      "name": "denoise: convertResponse reports a non-200",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "denoise",
+            "stage": "upload"
+          }
+        },
+        {
+          "status": 500,
+          "headers": {},
+          "body": "<html>oops</html>"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun denoise service failed with status 500",
+          "code": "sy_denoise_failed"
+        }
+      }
+    }
+  ]
+}

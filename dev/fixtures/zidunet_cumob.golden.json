@@ -1,0 +1,613 @@
+[
+  {
+    "name": "text to image keeps OpenAI ratio and strips cmb prefix",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "baseUrl": "https://api.cumob.com",
+        "apiKey": "sk-test",
+        "requestBody": {
+          "prompt": "a yellow cube",
+          "size": "1024x1024"
+        }
+      }
+    ],
+    "expected": {
+      "url": "https://api.cumob.com/v1/images/generations",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer sk-test"
+      },
+      "body": {
+        "model": "gpt-image-2-lite",
+        "prompt": "a yellow cube",
+        "n": 1,
+        "async": true,
+        "aspect_ratio": "1:1"
+      },
+      "action": "image_generate"
+    }
+  },
+  {
+    "name": "stream flag from the client is dropped, not rejected",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2",
+        "baseUrl": "https://api.cumob.com",
+        "requestBody": {
+          "prompt": "a cube",
+          "stream": true,
+          "partial_images": 2,
+          "size": "1024x1024"
+        }
+      }
+    ],
+    "expected": {
+      "url": "https://api.cumob.com/v1/images/generations",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body": {
+        "model": "gpt-image-2",
+        "prompt": "a cube",
+        "n": 1,
+        "async": true,
+        "aspect_ratio": "1:1"
+      },
+      "action": "image_generate"
+    }
+  },
+  {
+    "name": "gemini family gets 1K/2K/4K tier plus aspect",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gemini-3-pro-image-preview",
+        "baseUrl": "https://api.cumob.com",
+        "requestBody": {
+          "prompt": "a cat",
+          "size": "3840x2160"
+        }
+      }
+    ],
+    "expected": {
+      "url": "https://api.cumob.com/v1/images/generations",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body": {
+        "model": "gemini-3-pro-image-preview",
+        "prompt": "a cat",
+        "n": 1,
+        "async": true,
+        "aspect_ratio": "16:9",
+        "size": "4K"
+      },
+      "action": "image_generate"
+    }
+  },
+  {
+    "name": "gpt-image family ignores size and has no tier field",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-pro",
+        "baseUrl": "https://api.cumob.com",
+        "requestBody": {
+          "prompt": "a tower",
+          "size": "3840x2160",
+          "n": 2
+        }
+      }
+    ],
+    "expected": {
+      "url": "https://api.cumob.com/v1/images/generations",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body": {
+        "model": "gpt-image-2-pro",
+        "prompt": "a tower",
+        "n": 2,
+        "async": true,
+        "aspect_ratio": "16:9"
+      },
+      "action": "image_generate"
+    }
+  },
+  {
+    "name": "public reference URLs go through images array",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "baseUrl": "https://api.cumob.com",
+        "requestBody": {
+          "prompt": "make it watercolor",
+          "images": [
+            "https://img.example.com/a.png"
+          ]
+        }
+      }
+    ],
+    "expected": {
+      "url": "https://api.cumob.com/v1/images/generations",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body": {
+        "model": "gpt-image-2-lite",
+        "prompt": "make it watercolor",
+        "n": 1,
+        "async": true,
+        "images": [
+          "https://img.example.com/a.png"
+        ]
+      },
+      "action": "image_edit"
+    }
+  },
+  {
+    "name": "base64 reference is rejected before spending quota",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "baseUrl": "https://api.cumob.com",
+        "requestBody": {
+          "prompt": "x",
+          "image": "data:image/png;base64,AAAA"
+        }
+      }
+    ],
+    "expectedError": "images must be public http(s) URLs; CUMOB cannot read base64 or local files"
+  },
+  {
+    "name": "prompt is required",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "baseUrl": "https://api.cumob.com",
+        "requestBody": {
+          "size": "1024x1024"
+        }
+      }
+    ],
+    "expectedError": "prompt is required"
+  },
+  {
+    "name": "n above 3 is rejected",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "baseUrl": "https://api.cumob.com",
+        "requestBody": {
+          "prompt": "x",
+          "n": 4
+        }
+      }
+    ],
+    "expectedError": "n must be at most 3; CUMOB returns at most three images per request"
+  },
+  {
+    "name": "non standard size without aspect_ratio is rejected",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "baseUrl": "https://api.cumob.com",
+        "requestBody": {
+          "prompt": "x",
+          "size": "1024x300"
+        }
+      }
+    ],
+    "expectedError": "size 1024x300 has no supported aspect ratio, pass aspect_ratio instead"
+  },
+  {
+    "name": "channel config overrides upstream base url",
+    "hook": "buildSubmitRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "baseUrl": "https://api.cumob.com",
+        "config": {
+          "base_url": "https://mirror.example.com/"
+        },
+        "requestBody": {
+          "prompt": "x"
+        }
+      }
+    ],
+    "expected": {
+      "url": "https://mirror.example.com/v1/images/generations",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body": {
+        "model": "gpt-image-2-lite",
+        "prompt": "x",
+        "n": 1,
+        "async": true
+      },
+      "action": "image_generate"
+    }
+  },
+  {
+    "name": "submit returns queued task id",
+    "hook": "parseSubmitResponse",
+    "args": [
+      {},
+      {
+        "statusCode": 200,
+        "body": {
+          "id": "1101M9ABC",
+          "object": "task",
+          "progress": 0,
+          "status": "queued",
+          "type": "image"
+        }
+      }
+    ],
+    "expected": {
+      "taskId": "1101M9ABC",
+      "taskData": {
+        "id": "1101M9ABC",
+        "object": "task",
+        "progress": 0,
+        "status": "queued",
+        "type": "image"
+      }
+    }
+  },
+  {
+    "name": "submit fails instead of passing an empty image through",
+    "hook": "parseSubmitResponse",
+    "args": [
+      {},
+      {
+        "statusCode": 200,
+        "body": {
+          "id": "1101M9ABC",
+          "status": "failed",
+          "error": "",
+          "failure_reason": ""
+        }
+      }
+    ],
+    "expectedError": "submit failed (1101M9ABC)"
+  },
+  {
+    "name": "string error body is surfaced",
+    "hook": "parseSubmitResponse",
+    "args": [
+      {},
+      {
+        "statusCode": 500,
+        "body": {
+          "error": "model not found"
+        }
+      }
+    ],
+    "expectedError": "model not found"
+  },
+  {
+    "name": "missing task id is rejected",
+    "hook": "parseSubmitResponse",
+    "args": [
+      {},
+      {
+        "statusCode": 200,
+        "body": {
+          "status": "queued"
+        }
+      }
+    ],
+    "expectedError": "missing task id"
+  },
+  {
+    "name": "status query hits the vendor path",
+    "hook": "buildQueryRequest",
+    "args": [
+      {
+        "taskId": "1101M9ABC",
+        "baseUrl": "https://api.cumob.com",
+        "apiKey": "sk-test"
+      }
+    ],
+    "expected": {
+      "url": "https://api.cumob.com/v1/status/1101M9ABC",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer sk-test"
+      }
+    }
+  },
+  {
+    "name": "succeeded with two images",
+    "hook": "parseTaskResult",
+    "args": [
+      {},
+      {
+        "created": 1796406943,
+        "data": [
+          {
+            "revised_prompt": "a【1:1】",
+            "url": "https://img.example.com/a.png"
+          },
+          {
+            "revised_prompt": "b【1:1】",
+            "url": "https://img.example.com/b.png"
+          }
+        ],
+        "error": "",
+        "failure_reason": "",
+        "id": "1101M9ABC",
+        "status": "succeeded"
+      }
+    ],
+    "expected": {
+      "status": "SUCCESS",
+      "url": "https://img.example.com/a.png"
+    }
+  },
+  {
+    "name": "failed with empty reason still fails with task id",
+    "hook": "parseTaskResult",
+    "args": [
+      {},
+      {
+        "created": 1,
+        "error": "",
+        "failure_reason": "",
+        "id": "1101M9XYZ",
+        "progress": -1,
+        "status": "failed"
+      }
+    ],
+    "expected": {
+      "status": "FAILURE",
+      "reason": "image generation failed (1101M9XYZ)"
+    }
+  },
+  {
+    "name": "succeeded without data is a failure",
+    "hook": "parseTaskResult",
+    "args": [
+      {},
+      {
+        "id": "1101M9XYZ",
+        "status": "succeeded",
+        "data": []
+      }
+    ],
+    "expected": {
+      "status": "FAILURE",
+      "reason": "upstream succeeded without image (1101M9XYZ)"
+    }
+  },
+  {
+    "name": "running reports progress",
+    "hook": "parseTaskResult",
+    "args": [
+      {},
+      {
+        "id": "1101M9ABC",
+        "object": "image",
+        "progress": 50,
+        "status": "running"
+      }
+    ],
+    "expected": {
+      "status": "IN_PROGRESS",
+      "progress": "50%"
+    }
+  },
+  {
+    "name": "queued stays queued",
+    "hook": "parseTaskResult",
+    "args": [
+      {},
+      {
+        "id": "1101M9ABC",
+        "status": "queued",
+        "progress": 0
+      }
+    ],
+    "expected": {
+      "status": "QUEUED"
+    }
+  },
+  {
+    "name": "unknown status never counts as progress",
+    "hook": "parseTaskResult",
+    "args": [
+      {},
+      {
+        "id": "1101M9ABC",
+        "status": "weird"
+      }
+    ],
+    "expected": {
+      "status": "UNKNOWN",
+      "reason": "unknown status: weird"
+    }
+  },
+  {
+    "name": "artifacts list every image",
+    "hook": "listArtifacts",
+    "args": [
+      {
+        "taskId": "1101M9ABC",
+        "status": "SUCCESS",
+        "action": "image_generate",
+        "data": {
+          "data": [
+            {
+              "url": "https://img.example.com/a.png"
+            },
+            {
+              "url": "https://img.example.com/b.png"
+            }
+          ]
+        },
+        "producerVersion": "1.0.0"
+      }
+    ],
+    "expected": [
+      {
+        "key": "image-0",
+        "type": "image"
+      },
+      {
+        "key": "image-1",
+        "type": "image"
+      }
+    ]
+  },
+  {
+    "name": "second artifact resolves to its own url",
+    "hook": "buildContentRequest",
+    "args": [
+      {
+        "artifactKey": "image-1",
+        "baseUrl": "https://api.cumob.com",
+        "data": {
+          "data": [
+            {
+              "url": "https://img.example.com/a.png"
+            },
+            {
+              "url": "https://img.example.com/b.png"
+            }
+          ]
+        },
+        "clientRequest": {
+          "method": "GET",
+          "headers": {}
+        }
+      }
+    ],
+    "expected": {
+      "url": "https://img.example.com/b.png",
+      "method": "GET",
+      "credentialless": true
+    }
+  },
+  {
+    "name": "missing artifact is a 404",
+    "hook": "buildContentRequest",
+    "args": [
+      {
+        "artifactKey": "image-5",
+        "data": {
+          "data": [
+            {
+              "url": "https://img.example.com/a.png"
+            }
+          ]
+        },
+        "clientRequest": {
+          "method": "GET",
+          "headers": {}
+        }
+      }
+    ],
+    "expectedError": "artifact_not_found"
+  },
+  {
+    "name": "usage reserves requested image count",
+    "hook": "extractUsage",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "requestBody": {
+          "prompt": "x",
+          "n": 2
+        }
+      }
+    ],
+    "expected": {
+      "count": 2
+    }
+  },
+  {
+    "name": "settlement follows delivered images",
+    "hook": "extractUsageOnComplete",
+    "args": [
+      {},
+      {
+        "status": "SUCCESS"
+      },
+      {
+        "data": [
+          {
+            "url": "https://img.example.com/a.png"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "count": 1
+    }
+  },
+  {
+    "name": "openai_image protocol decodes a JSON body",
+    "hook": "protocols.openai_image.decodeRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "body": {
+          "kind": "json",
+          "value": {
+            "prompt": "a cube",
+            "size": "1:1",
+            "n": "2"
+          }
+        }
+      }
+    ],
+    "expected": {
+      "kind": "submit",
+      "model": "cmb-gpt-image-2-lite",
+      "action": "image_generate",
+      "requestBody": {
+        "prompt": "a cube",
+        "size": "1:1",
+        "n": "2"
+      }
+    }
+  },
+  {
+    "name": "openai_image protocol rejects multipart",
+    "hook": "protocols.openai_image.decodeRequest",
+    "args": [
+      {
+        "model": "cmb-gpt-image-2-lite",
+        "body": {
+          "kind": "multipart",
+          "fields": {}
+        }
+      }
+    ],
+    "expectedError": "JSON body required"
+  }
+]
