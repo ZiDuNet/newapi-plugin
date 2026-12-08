@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_shengyun",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "cases": [
     {
       "name": "tts: convertRequest defaults to the Mandarin voice at speed 1",
@@ -2575,7 +2575,7 @@
         "next": {
           "path": "/ajax/denoise/wav?wavfile=202612/09/04/padDemo_1336.82824.wav",
           "method": "GET",
-          "delayMs": 0
+          "delayMs": 1500
         },
         "state": {
           "mode": "denoise",
