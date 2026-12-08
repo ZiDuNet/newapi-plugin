@@ -1,0 +1,1000 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CMB 视频 · 接口文档",
+    "version": "1.0.0",
+    "description": "CUMOB（CMB）线路的图像与视频能力，经由 Shuo AI API 网关（New API v1.0.0-rc.52）对外提供。\n\n- 生图：`POST /v1/images/generations`，OpenAI Images 协议，**同步**返回 `data[].url`，建议客户端超时 ≥ 120 秒。\n- 生视频：`POST /v1/cmb/videos`（CMB 原生路由，推荐）或 `POST /v1/videos`（OpenAI Videos 兼容），**异步**返回 task_id，之后轮询查询。\n- 所有素材（参考图 / 参考视频 / 首尾帧）**只接受公网可访问的 http(s) URL**，不支持 base64、不吃 multipart。\n- 计费：图片按张（`count`），视频按秒（`seconds`）；任务失败自动退款。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 选择本 JSON 文件或直接粘贴。导入后在环境变量里设置 `baseUrl` 与 `apiKey`。\n\n插件 cmb-video@1.7.0；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
+    "contact": {
+      "name": "Shuo AI API",
+      "url": "https://aiapi.leefun.top"
+    },
+    "x-plugin": "cmb-video",
+    "x-plugin-version": "1.7.0",
+    "x-plugin-kind": "task"
+  },
+  "servers": [
+    {
+      "url": "https://aiapi.leefun.top",
+      "description": "主站"
+    },
+    {
+      "url": "https://aiapi2.leefun.top",
+      "description": "备用站"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "00 模型",
+      "description": "查询当前 Key 可用的模型"
+    },
+    {
+      "name": "01 图像",
+      "description": "CMB 生图：文生图 / 参考图改造，同步返回"
+    },
+    {
+      "name": "02 视频",
+      "description": "CMB 生视频：创建任务 + 轮询 + 下载成片"
+    }
+  ],
+  "paths": {
+    "/v1/models": {
+      "get": {
+        "tags": [
+          "00 模型"
+        ],
+        "summary": "列出当前 Key 可用模型",
+        "description": "返回令牌分组授权到的模型列表。看不到 `cmb-*` 说明令牌分组没有 CMB 线路的权限。",
+        "operationId": "listModels",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "example": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "example": "cmb-gpt-image-2"
+                          },
+                          "object": {
+                            "type": "string",
+                            "example": "model"
+                          },
+                          "created": {
+                            "type": "integer",
+                            "example": 1796409627
+                          },
+                          "owned_by": {
+                            "type": "string",
+                            "example": "cumob"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/images/generations": {
+      "post": {
+        "tags": [
+          "01 图像"
+        ],
+        "summary": "CMB 生图（同步）",
+        "description": "OpenAI Images 协议，同步返回。`size` 只用来推算比例，实际尺寸由上游按「比例 + 档位」决定：`1:1` 出 1254×1254，`16:9` 出约 1672×941。要控构图请用 `aspect_ratio`。\n\n参考图只能传公网 URL；`stream` / `partial_images` 会被静默忽略，不会报错。`n` 上限 3，传 4 直接报错。",
+        "operationId": "cmbImageGenerate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageRequest"
+              },
+              "examples": {
+                "文生图": {
+                  "summary": "最简：一张 16:9 的图",
+                  "value": {
+                    "model": "cmb-gpt-image-2",
+                    "prompt": "一只橘猫坐在木质窗台上，午后阳光，写实摄影",
+                    "aspect_ratio": "16:9",
+                    "n": 1
+                  }
+                },
+                "一次两张": {
+                  "summary": "n=2，返回 data 里两个 url",
+                  "value": {
+                    "model": "cmb-gpt-image-2-lite",
+                    "prompt": "赛博朋克风格的重庆夜景，霓虹倒影",
+                    "aspect_ratio": "9:16",
+                    "n": 2
+                  }
+                },
+                "参考图改造": {
+                  "summary": "用公网 URL 参考图改风格",
+                  "value": {
+                    "model": "cmb-gpt-image-2-lite",
+                    "prompt": "把这张海报改成水彩风格，保留构图与文字位置",
+                    "images": [
+                      "https://your-cdn.com/poster.png"
+                    ]
+                  }
+                },
+                "Gemini 档位": {
+                  "summary": "Gemini 系支持 4K",
+                  "value": {
+                    "model": "cmb-gemini-3-pro-image-preview",
+                    "prompt": "水墨风格的长江三峡，留白构图",
+                    "aspect_ratio": "3:2",
+                    "resolution": "4K"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功。注意：上游失败时也可能回 HTTP 200，必须判 `status`。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageResponse"
+                },
+                "examples": {
+                  "成功": {
+                    "value": {
+                      "created": 1796409627,
+                      "data": [
+                        {
+                          "url": "https://img.jdus2.xyz/amg/images/2026/12/04/1796409627_29fd6eeb.png"
+                        }
+                      ],
+                      "status": "succeeded",
+                      "id": "img_1796409627_29fd6eeb"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/NoChannel"
+          }
+        }
+      }
+    },
+    "/v1/cmb/videos": {
+      "post": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "CMB 生视频 · 创建任务（原生路由，推荐）",
+        "description": "只接受 JSON body，multipart 会被拒。字段支持得最全（首尾帧、多参考图 / 视频 / 音频、负向提示词、音频轨、归档）。\n\n各模型时长区间：`cmb-seedance-2.0*` 4–15 秒（默认 5，传 `-1` 让模型自选）；`cmb-seedance-2.5*` 4–30 秒（默认 10）；`cmb-minimax-h3*` 4–15 秒（默认 10）。\n\n`first_frame` / `last_frame` 仅 MiniMax H3 系支持，且不能与 `images` 同时出现。",
+        "operationId": "cmbVideoCreate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoRequest"
+              },
+              "examples": {
+                "文生视频": {
+                  "summary": "Seedance 2.0，5 秒 16:9",
+                  "value": {
+                    "model": "cmb-seedance-2.0",
+                    "prompt": "低角度缓慢推镜，晨光斜打玻璃幕墙，云影滑移",
+                    "seconds": 5,
+                    "aspect_ratio": "16:9"
+                  }
+                },
+                "图生视频": {
+                  "summary": "用公网图做首帧",
+                  "value": {
+                    "model": "cmb-seedance-2.0-fast",
+                    "prompt": "镜头缓慢推进，人物微微一笑",
+                    "seconds": 5,
+                    "aspect_ratio": "9:16",
+                    "images": [
+                      "https://your-cdn.com/first.jpg"
+                    ]
+                  }
+                },
+                "首尾帧": {
+                  "summary": "仅 MiniMax H3 系，首图过渡到尾图",
+                  "value": {
+                    "model": "cmb-minimax-h3",
+                    "prompt": "平滑过渡，镜头不切",
+                    "seconds": 5,
+                    "first_frame": "https://your-cdn.com/a.jpg",
+                    "last_frame": "https://your-cdn.com/b.jpg"
+                  }
+                },
+                "参考视频": {
+                  "summary": "让模型模仿镜头运动",
+                  "value": {
+                    "model": "cmb-seedance-2.5",
+                    "prompt": "模仿参考视频的运镜与节奏，主体换成跑车",
+                    "seconds": 10,
+                    "videos": [
+                      "https://your-cdn.com/ref.mp4"
+                    ]
+                  }
+                },
+                "2K 版 MiniMax": {
+                  "summary": "固定 2K 输出，21:9 也支持",
+                  "value": {
+                    "model": "cmb-minimax-h3-2k",
+                    "prompt": "航拍海岸线，电影感",
+                    "seconds": 10,
+                    "aspect_ratio": "21:9"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCreated"
+                },
+                "examples": {
+                  "已排队": {
+                    "value": {
+                      "id": "task_5c1f9a0b7e2d",
+                      "object": "video",
+                      "model": "cmb-seedance-2.0",
+                      "status": "queued",
+                      "progress": 0,
+                      "created_at": 1796423536,
+                      "seconds": 5
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/NoChannel"
+          }
+        }
+      }
+    },
+    "/v1/cmb/videos/{task_id}": {
+      "get": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "CMB 生视频 · 查询进度",
+        "description": "轮询间隔建议 ≥ 5 秒。5 秒 720p 成片约 2 分钟。\n\n状态：`queued` 排队 / `in_progress` 生成中 / `completed` 成功 / `failed` 失败（会自动退款）。成片地址在 `data[].video_url`，部分情况出现在 `results[].url`。",
+        "operationId": "cmbVideoQuery",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TaskId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskStatus"
+                },
+                "examples": {
+                  "生成中": {
+                    "value": {
+                      "id": "task_5c1f9a0b7e2d",
+                      "object": "video",
+                      "model": "cmb-seedance-2.0",
+                      "status": "in_progress",
+                      "progress": 50,
+                      "seconds": 5,
+                      "created_at": 1796423536
+                    }
+                  },
+                  "完成": {
+                    "value": {
+                      "id": "task_5c1f9a0b7e2d",
+                      "object": "video",
+                      "model": "cmb-seedance-2.0",
+                      "status": "completed",
+                      "progress": 100,
+                      "seconds": 5,
+                      "created_at": 1796423536,
+                      "completed_at": 1796423890,
+                      "data": [
+                        {
+                          "video_url": "https://ivd.bjstlx.com/v/5c1f9a0b7e2d.mp4"
+                        }
+                      ]
+                    }
+                  },
+                  "失败": {
+                    "value": {
+                      "id": "task_5c1f9a0b7e2d",
+                      "status": "failed",
+                      "progress": 0,
+                      "error": {
+                        "message": "prompt violated content policy"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/TaskNotFound"
+          }
+        }
+      }
+    },
+    "/v1/videos": {
+      "post": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "CMB 生视频 · OpenAI Videos 兼容入口",
+        "description": "与 `/v1/cmb/videos` 能力等价，适合直接用 OpenAI SDK 的客户端。**rc.52 只解析 JSON**，用 FormData 提交会收到 `JSON body required`；OpenAI 官方 SDK 的 `videos.create` 默认发 multipart，需改成自己拼 JSON。",
+        "operationId": "openaiVideoCreate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoRequest"
+              },
+              "examples": {
+                "最简": {
+                  "value": {
+                    "model": "cmb-minimax-h3",
+                    "prompt": "雨夜霓虹街道，镜头横移",
+                    "seconds": 5,
+                    "aspect_ratio": "16:9"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/videos/{task_id}": {
+      "get": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "查询视频任务（OpenAI 形态）",
+        "operationId": "openaiVideoQuery",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TaskId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/TaskNotFound"
+          }
+        }
+      }
+    },
+    "/v1/videos/{task_id}/content": {
+      "get": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "下载成片",
+        "description": "302 跳转到 CDN 或直接返回视频流。建议拿到地址后立即转存，上游临时链接会失效。",
+        "operationId": "openaiVideoContent",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TaskId"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "重定向到视频文件地址"
+          },
+          "200": {
+            "description": "视频流",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/TaskNotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "sk-...",
+        "description": "Authorization: Bearer sk-…（网关令牌）"
+      }
+    },
+    "parameters": {
+      "TaskId": {
+        "name": "task_id",
+        "in": "path",
+        "required": true,
+        "description": "创建任务时返回的任务 ID",
+        "schema": {
+          "type": "string",
+          "example": "task_5c1f9a0b7e2d"
+        }
+      }
+    },
+    "schemas": {
+      "ImageRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "图像模型",
+            "enum": [
+              "cmb-gpt-image-2",
+              "cmb-gpt-image-2-lite",
+              "cmb-gpt-image-2-pro",
+              "cmb-gpt-image-2-vip",
+              "cmb-gpt-image-2.5",
+              "cmb-gpt-image-2.5-lite",
+              "cmb-gpt-image-2.5-pro",
+              "cmb-gpt-image-2.5-flare-vip",
+              "cmb-gpt-image-2.5-sunburst-vip",
+              "cmb-gpt-image-2.6",
+              "cmb-gpt-image-2.6-lite",
+              "cmb-gpt-image-2.6-pro",
+              "cmb-gpt-image-2.6-flare-vip",
+              "cmb-gpt-image-2.6-sunburst-vip"
+            ],
+            "example": "cmb-gpt-image-2"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，支持中文与长文本",
+            "example": "一只橘猫坐在木质窗台上，午后阳光，写实摄影"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "default": 1,
+            "description": "生成张数，上限 3。传 4 会报错（上游会静默只给 2 张）。按张计费。"
+          },
+          "size": {
+            "type": "string",
+            "description": "如 1024x1024 / 1536x1024 / 3840x2160。**只用于推算比例**，不会按像素出图；与 aspect_ratio 同时传时以 aspect_ratio 为准。",
+            "example": "1024x1024"
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "1:1",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "21:9"
+            ],
+            "description": "真正控制构图的参数，优先级高于 size",
+            "example": "16:9"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "参考图，必须是公网可访问的 http(s) URL；不支持 base64 与本地文件。也接受 image / input_reference 字段名。",
+            "example": [
+              "https://your-cdn.com/poster.png"
+            ]
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "1K",
+              "2K",
+              "4K"
+            ],
+            "description": "清晰度档位（即 quality）。Gemini / nano-banana 系有效；gpt-image 系忽略。"
+          },
+          "quality": {
+            "type": "string",
+            "description": "同 resolution 的别名（standard / hd / high 会被映射到档位）"
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "url"
+            ],
+            "default": "url",
+            "description": "只支持 url"
+          },
+          "stream": {
+            "type": "boolean",
+            "description": "会被静默忽略，不影响出图。上游不支持流式。"
+          }
+        }
+      },
+      "ImageResponse": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "example": 1796409627
+          },
+          "id": {
+            "type": "string",
+            "example": "img_1796409627_29fd6eeb"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "succeeded",
+              "failed"
+            ],
+            "description": "上游真实状态。HTTP 200 + status=failed 表示生成失败（已退款），此时 data 为空。"
+          },
+          "data": {
+            "type": "array",
+            "description": "生成的图片，通常长度等于请求的 n（上游可能少给）",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "b64_json": {
+                  "type": "string",
+                  "description": "本线路不返回"
+                }
+              }
+            }
+          },
+          "error": {
+            "type": "string",
+            "description": "失败原因（可能为空字符串）"
+          },
+          "failure_reason": {
+            "type": "string",
+            "description": "失败原因，与 error 二选一出现"
+          }
+        }
+      },
+      "VideoRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "视频模型。Seedance 2.0 系 4–15 秒；Seedance 2.5 系 4–30 秒；MiniMax H3 系 4–15 秒且支持首尾帧。",
+            "enum": [
+              "cmb-seedance-2.0",
+              "cmb-seedance-2.0-fast",
+              "cmb-seedance-2.0-mini",
+              "cmb-seedance-2.0-enterprise",
+              "cmb-seedance-2.0-fast-enterprise",
+              "cmb-seedance-2.0-mini-enterprise",
+              "cmb-seedance-2.5",
+              "cmb-seedance-2.5-enterprise",
+              "cmb-minimax-h3",
+              "cmb-minimax-h3-2k",
+              "cmb-minimax-h3-enterprise",
+              "cmb-minimax-h3-2k-enterprise"
+            ],
+            "example": "cmb-seedance-2.0"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，支持分镜脚本式长文本",
+            "example": "低角度缓慢推镜，晨光斜打玻璃幕墙，云影滑移"
+          },
+          "seconds": {
+            "type": "integer",
+            "description": "时长（秒）。Seedance 2.0 系 4–15（默认 5），传 -1 由模型自选；Seedance 2.5 系 4–30（默认 10）；MiniMax H3 系 4–15（默认 10）。按秒计费。",
+            "example": 5
+          },
+          "duration": {
+            "type": "integer",
+            "description": "seconds 的别名，两者都传时 duration 优先"
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "2:3",
+              "3:2",
+              "21:9"
+            ],
+            "default": "16:9",
+            "description": "画面比例。21:9 仅 MiniMax H3 系支持"
+          },
+          "size": {
+            "type": "string",
+            "description": "如 1280x720 / 854x480，仅用于推算比例",
+            "example": "1280x720"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "清晰度档位（如 720p / 1080p）。MiniMax H3 系由模型 ID 固定 768p / 2K，此参数被忽略。"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "参考图 URL 数组（图生视频 / 多图参考）。Seedance 最多 9 张，MiniMax H3 最多 9 张。必须是公网 URL。"
+          },
+          "videos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "参考视频 URL 数组。Seedance 最多 3 个，MiniMax H3 最多 3 个（每个 ≤ 15 秒）。"
+          },
+          "audios": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "参考音频 URL 数组，用于配音 / 节奏参考。Seedance 最多 3 个，MiniMax H3 最多 3 个。"
+          },
+          "first_frame": {
+            "type": "string",
+            "format": "uri",
+            "description": "首帧图 URL，仅 MiniMax H3 系，且不能与 images 同时出现"
+          },
+          "last_frame": {
+            "type": "string",
+            "format": "uri",
+            "description": "尾帧图 URL，与 first_frame 配对使用，仅 MiniMax H3 系"
+          },
+          "negative_prompt": {
+            "type": "string",
+            "description": "负向提示词，描述不希望出现的元素"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "description": "是否生成音轨。MiniMax H3 默认带音轨；上游不支持的模型会返回它自己的 400。"
+          },
+          "archive": {
+            "type": "boolean",
+            "description": "是否让上游长期归档成片。不传时跟随渠道配置。"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "自定义元数据，原样透传给上游",
+            "additionalProperties": true
+          }
+        }
+      },
+      "TaskCreated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "task_5c1f9a0b7e2d",
+            "description": "任务 ID，用于后续查询"
+          },
+          "task_id": {
+            "type": "string",
+            "example": "task_5c1f9a0b7e2d"
+          },
+          "object": {
+            "type": "string",
+            "example": "video"
+          },
+          "model": {
+            "type": "string",
+            "example": "cmb-seedance-2.0"
+          },
+          "status": {
+            "type": "string",
+            "example": "queued"
+          },
+          "progress": {
+            "type": "integer",
+            "example": 0
+          },
+          "seconds": {
+            "type": "integer",
+            "example": 5
+          },
+          "created_at": {
+            "type": "integer",
+            "example": 1796423536
+          }
+        }
+      },
+      "TaskStatus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "task_5c1f9a0b7e2d"
+          },
+          "object": {
+            "type": "string",
+            "example": "video"
+          },
+          "model": {
+            "type": "string",
+            "example": "cmb-seedance-2.0"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "in_progress",
+              "completed",
+              "failed"
+            ],
+            "description": "queued 排队 / in_progress 生成中 / completed 成功 / failed 失败（自动退款）"
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 100
+          },
+          "seconds": {
+            "type": "integer",
+            "description": "实际时长（秒），按此计费",
+            "example": 5
+          },
+          "created_at": {
+            "type": "integer",
+            "example": 1796423536
+          },
+          "completed_at": {
+            "type": "integer",
+            "example": 1796423890
+          },
+          "data": {
+            "type": "array",
+            "description": "成片列表，成功时出现",
+            "items": {
+              "type": "object",
+              "properties": {
+                "video_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "results": {
+            "type": "array",
+            "description": "上游原始结果（部分情况只有这个字段）",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "example": "prompt violated content policy"
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "example": "prompt is required"
+              },
+              "type": {
+                "type": "string",
+                "example": "invalid_request_error"
+              },
+              "code": {
+                "type": "string",
+                "example": "plugin_request_invalid"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "参数不合法。常见：`JSON body required`（用了 multipart 提交视频）、`plugin_request_invalid`（n 超限 / 时长越界 / 参考图不是 URL / first_frame 与 images 并用）、`size ... has no supported aspect ratio`（该像素比不在支持比例内，改用 aspect_ratio）。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "plugin_request_invalid: at most 3 images are allowed",
+                "type": "invalid_request_error",
+                "code": "plugin_request_invalid"
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "401 invalid token：Key 错误、被禁用或额度耗尽。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "invalid token",
+                "type": "new_api_error"
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "403：令牌分组没有该模型权限（`No permission to access group`），或额度不足（`insufficient_user_quota`）。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "No permission to access group cmb",
+                "type": "new_api_error"
+              }
+            }
+          }
+        }
+      },
+      "NoChannel": {
+        "description": "503：该分组没有可用渠道承载此模型（`model_not_found`）。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "model cmb-gpt-image-2 not found",
+                "type": "model_not_found"
+              }
+            }
+          }
+        }
+      },
+      "TaskNotFound": {
+        "description": "404：task_id 不存在，或不属于当前令牌。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "task not found",
+                "type": "invalid_request_error"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,963 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "蝉镜 AI 创作 · 接口文档",
+    "version": "1.0.4",
+    "description": "蝉镜 AI 创作能力，经 Cloudflare Worker 中转层接入 New API 网关（插件 `zidunet_chanjing` 1.0.4）。\n\n- 生图：`POST /v1/images/generations`，OpenAI Images 协议，**同步**返回，实测 14–20 秒/张（清晰度越低越快）。\n- 生视频：`POST /v1/videos`，OpenAI Videos 协议，**异步**返回 task_id，再轮询 `/v1/videos/{task_id}`，完成后 `/content` 下载。\n- 稳定通道：任务总是可以先落到 `POST /v1/tasks/zidunet_chanjing`，不受同步接口 30 秒超时影响，n>1 或长视频推荐走这条。\n- 素材只接受**公网 http(s) URL**，不吃 base64、不吃 multipart。\n\n**两个必读的坑**\n1. 视频清晰度只能用 `clarity: \"1080p\"`（带 p）。传 `720` / `720p` / `480` / `2K` / `2048` 一律 `参数无效`；不传则默认 480p（854×480）。`size` 对视频**完全无效**，只用于推比例。\n2. 本网关为自签或非标准端口（`https://aiproxy.4dbim.cc:4443`），Apifox / Postman 里要关闭「SSL 证书校验」，否则报连接失败。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。\n\n插件 zidunet_chanjing@1.0.5；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
+    "contact": {
+      "name": "Shuo AI API",
+      "url": "https://aiapi.leefun.top"
+    },
+    "x-plugin": "zidunet_chanjing",
+    "x-plugin-version": "1.0.5",
+    "x-plugin-kind": "task"
+  },
+  "servers": [
+    {
+      "url": "https://aiapi.leefun.top",
+      "description": "主站"
+    },
+    {
+      "url": "https://aiapi2.leefun.top",
+      "description": "备用站"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "00 模型",
+      "description": "查询当前 Key 可用模型"
+    },
+    {
+      "name": "01 图像",
+      "description": "蝉镜生图：Seedream / Wan，同步返回"
+    },
+    {
+      "name": "02 视频",
+      "description": "蝉镜生视频：创建 + 轮询 + 下载"
+    },
+    {
+      "name": "03 任务接口",
+      "description": "原生任务接口，绕过同步超时"
+    }
+  ],
+  "paths": {
+    "/v1/models": {
+      "get": {
+        "tags": [
+          "00 模型"
+        ],
+        "summary": "列出当前 Key 可用模型",
+        "description": "蝉镜渠道正常时返回 7 个：4 个视频 + 3 个图片，`owned_by` 为 `task plugin`。",
+        "operationId": "listChanjingModels",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "example": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "example": "wan3.0-video"
+                          },
+                          "object": {
+                            "type": "string",
+                            "example": "model"
+                          },
+                          "owned_by": {
+                            "type": "string",
+                            "example": "task plugin"
+                          },
+                          "created": {
+                            "type": "integer",
+                            "example": 1626777600
+                          },
+                          "supported_endpoint_types": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "example": [
+                              "openai"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/images/generations": {
+      "post": {
+        "tags": [
+          "01 图像"
+        ],
+        "summary": "蝉镜生图（同步）",
+        "description": "同步返回 `data[].url`。实测：`wan2.2-t2i` 16:9 约 17 秒出 1280×720 PNG；`doubao-seedream-4.0` 9:16 约 14 秒。\n\n**n>1 有超时风险**：单张 14–20 秒，`n=2` 实测超过 30 秒被网关读超时切断（HTTP 000）。要一次多张请走 `POST /v1/tasks/zidunet_chanjing`。\n\n清晰度：`clarity` 只认整数档 1024 / 2048 / 4096（也接受 1k / 2k / 4k），各模型封顶不同；不传默认 2048。",
+        "operationId": "chanjingImageGenerate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageRequest"
+              },
+              "examples": {
+                "Wan 2.2 文生图": {
+                  "summary": "实测 17 秒，16:9 → 1280×720 PNG",
+                  "value": {
+                    "model": "wan2.2-t2i",
+                    "prompt": "水彩风格的江南水乡，清晨薄雾",
+                    "n": 1,
+                    "aspect_ratio": "16:9"
+                  }
+                },
+                "Seedream 4.0 竖图": {
+                  "summary": "实测 14 秒，9:16",
+                  "value": {
+                    "model": "doubao-seedream-4.0",
+                    "prompt": "赛博朋克风格的重庆夜景，霓虹倒影",
+                    "n": 1,
+                    "aspect_ratio": "9:16"
+                  }
+                },
+                "Seedream 4K": {
+                  "summary": "4096 档，出图更慢也更贵",
+                  "value": {
+                    "model": "doubao-seedream-4.0",
+                    "prompt": "国风水墨的长江三峡，留白构图",
+                    "aspect_ratio": "16:9",
+                    "clarity": 4096
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功，图片为蝉镜 CDN 地址（`res.chanjing.cc`），建议立即转存",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageResponse"
+                },
+                "examples": {
+                  "成功": {
+                    "value": {
+                      "created": 1796597722,
+                      "data": [
+                        {
+                          "url": "https://res.chanjing.cc/chanjing/ai_creation/open/pic/131586/2026-12-07/605d589da285fd5b9ce22156817ee5dc.png"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/NoChannel"
+          }
+        }
+      }
+    },
+    "/v1/videos": {
+      "post": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "蝉镜生视频 · 创建任务",
+        "description": "只接受 JSON body。返回 `{id, status:\"queued\"}`，随后轮询。\n\n实测（`wan3.0-video`，5 秒 16:9）：创建后 `queued` 停留 60–90 秒，全程约 95 秒完成；不传 `clarity` 出 854×480，传 `\"1080p\"` 出 1920×1080。\n\n能力矩阵：`wan3.0-video` 文生 / 图生 / 首尾帧；`tx_kling-v3-0-*` 文生；`minmax-h3-r2v` 参考图 / 参考视频。`seedance-*` 三个模型无上游报价，调用必失败，不要对客户开放。",
+        "operationId": "chanjingVideoCreate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoRequest"
+              },
+              "examples": {
+                "文生视频（1080p，推荐）": {
+                  "summary": "实测 95 秒，1920×1080 / 5s / 9.7MB",
+                  "value": {
+                    "model": "wan3.0-video",
+                    "prompt": "航拍海岸线，清晨薄雾，镜头缓慢右移",
+                    "seconds": 5,
+                    "aspect_ratio": "16:9",
+                    "clarity": "1080p"
+                  }
+                },
+                "图生视频": {
+                  "summary": "用公网图当首帧",
+                  "value": {
+                    "model": "wan3.0-video",
+                    "prompt": "镜头缓慢推进，人物微微一笑",
+                    "seconds": 5,
+                    "aspect_ratio": "9:16",
+                    "image": "https://your-cdn.com/first.jpg"
+                  }
+                },
+                "首尾帧": {
+                  "summary": "start_frame + end_frame 一起给",
+                  "value": {
+                    "model": "wan3.0-video",
+                    "prompt": "平滑过渡，镜头不切",
+                    "seconds": 5,
+                    "aspect_ratio": "16:9",
+                    "start_frame": "https://your-cdn.com/a.jpg",
+                    "end_frame": "https://your-cdn.com/b.jpg"
+                  }
+                },
+                "参考视频（r2v）": {
+                  "summary": "让模型模仿参考视频的运镜",
+                  "value": {
+                    "model": "minmax-h3-r2v",
+                    "prompt": "模仿参考视频的运镜与节奏，主体换成跑车",
+                    "seconds": 5,
+                    "aspect_ratio": "16:9",
+                    "videos": [
+                      "https://your-cdn.com/ref.mp4"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCreated"
+                },
+                "examples": {
+                  "已排队": {
+                    "value": {
+                      "id": "task_qjZHBqA0xU3W2P3vVeclrQoIanwFQzkl",
+                      "object": "video",
+                      "model": "wan3.0-video",
+                      "status": "queued",
+                      "progress": 0,
+                      "created_at": 1796597358
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/NoChannel"
+          }
+        }
+      }
+    },
+    "/v1/videos/{task_id}": {
+      "get": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "查询视频任务",
+        "description": "轮询间隔建议 10 秒起，总超时给 3–5 分钟。`queued` 阶段 `progress` 一直为 0，别据此判失败。",
+        "operationId": "chanjingVideoQuery",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TaskId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskStatus"
+                },
+                "examples": {
+                  "排队": {
+                    "value": {
+                      "id": "task_qjZHBqA0xU3W2P3vVeclrQoIanwFQzkl",
+                      "object": "video",
+                      "model": "wan3.0-video",
+                      "status": "queued",
+                      "progress": 0,
+                      "created_at": 1796597358
+                    }
+                  },
+                  "完成": {
+                    "value": {
+                      "id": "task_qjZHBqA0xU3W2P3vVeclrQoIanwFQzkl",
+                      "object": "video",
+                      "model": "wan3.0-video",
+                      "status": "completed",
+                      "progress": 100,
+                      "created_at": 1796597358,
+                      "completed_at": 1796597453
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/TaskNotFound"
+          }
+        }
+      }
+    },
+    "/v1/videos/{task_id}/content": {
+      "get": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "下载成片",
+        "description": "302 跳到蝉镜 CDN 或直接返回流。成片为 H.264 + AAC 的 MP4，含音轨。",
+        "operationId": "chanjingVideoContent",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TaskId"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "重定向到视频文件地址"
+          },
+          "200": {
+            "description": "视频流",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/TaskNotFound"
+          }
+        }
+      }
+    },
+    "/v1/tasks/zidunet_chanjing": {
+      "post": {
+        "tags": [
+          "03 任务接口"
+        ],
+        "summary": "提交任务（图片 / 视频通用，绕过同步超时）",
+        "description": "原生任务接口，永远立即返回 task_id，不受 `/v1/images/generations` 那 30 秒同步超时影响。图片一次多张、长视频都建议走这里。请求体与 `/v1/images/generations`、`/v1/videos` 相同。",
+        "operationId": "chanjingTaskSubmit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/VideoRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ImageRequest"
+                  }
+                ]
+              },
+              "examples": {
+                "两张图": {
+                  "value": {
+                    "model": "doubao-seedream-4.0",
+                    "prompt": "赛博朋克风格的重庆夜景",
+                    "n": 2,
+                    "aspect_ratio": "9:16"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已入队",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "example": "task_xxx"
+                    },
+                    "task_id": {
+                      "type": "string",
+                      "example": "task_xxx"
+                    },
+                    "model": {
+                      "type": "string",
+                      "example": "doubao-seedream-4.0"
+                    },
+                    "status": {
+                      "type": "string",
+                      "example": "queued"
+                    },
+                    "created_at": {
+                      "type": "integer",
+                      "example": 1796423536
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/tasks/{task_id}": {
+      "get": {
+        "tags": [
+          "03 任务接口"
+        ],
+        "summary": "查询任务（原生形态，字段最全）",
+        "operationId": "chanjingTaskQuery",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TaskId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "example": "task_xxx"
+                    },
+                    "platform": {
+                      "type": "string",
+                      "example": "zidunet_chanjing"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "QUEUED",
+                        "IN_PROGRESS",
+                        "SUCCESS",
+                        "FAILURE"
+                      ],
+                      "description": "SUCCESS 后按产物序号取图：image-0 / image-1 / video"
+                    },
+                    "progress": {
+                      "type": "string",
+                      "example": "100%"
+                    },
+                    "created_at": {
+                      "type": "integer"
+                    },
+                    "finished_at": {
+                      "type": "integer"
+                    },
+                    "fail_reason": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "成功": {
+                    "value": {
+                      "created_at": 1796423536,
+                      "fail_reason": "",
+                      "finished_at": 1796423587,
+                      "platform": "zidunet_chanjing",
+                      "progress": "100%",
+                      "status": "SUCCESS",
+                      "task_id": "task_xxx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/TaskNotFound"
+          }
+        }
+      }
+    },
+    "/v1/tasks/{task_id}/artifacts/{artifact}/content": {
+      "get": {
+        "tags": [
+          "03 任务接口"
+        ],
+        "summary": "下载产物",
+        "description": "`artifact` 传 `image-0`、`image-1`… 或 `video`。",
+        "operationId": "chanjingTaskArtifact",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TaskId"
+          },
+          {
+            "name": "artifact",
+            "in": "path",
+            "required": true,
+            "description": "产物序号/类型",
+            "schema": {
+              "type": "string",
+              "example": "image-0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "文件流（图片或视频）",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/TaskNotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "sk-...",
+        "description": "Authorization: Bearer sk-…（网关令牌，不是 Worker Token）"
+      }
+    },
+    "parameters": {
+      "TaskId": {
+        "name": "task_id",
+        "in": "path",
+        "required": true,
+        "description": "创建任务返回的 ID",
+        "schema": {
+          "type": "string",
+          "example": "task_qjZHBqA0xU3W2P3vVeclrQoIanwFQzkl"
+        }
+      }
+    },
+    "schemas": {
+      "ImageRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "doubao-seedream-4.0",
+              "doubao-seedream5.0-pro",
+              "wan2.2-t2i"
+            ],
+            "description": "图片模型。清晰度上限：seedream-4.0 → 4096，seedream5.0-pro → 2048，wan2.2-t2i → 4096",
+            "example": "wan2.2-t2i"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词",
+            "example": "水彩风格的江南水乡，清晨薄雾"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 1,
+            "description": "生成张数，上限 4，按张计费。n>1 请走 /v1/tasks/zidunet_chanjing，同步接口会超时"
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9"
+            ],
+            "default": "1:1",
+            "description": "画面比例，优先级高于 size"
+          },
+          "size": {
+            "type": "string",
+            "description": "如 1024x1024。只用于推算比例与清晰度档位，不精确出图"
+          },
+          "clarity": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "清晰度档位：1024 / 2048 / 4096，也接受 1k / 2k / 4k。不传默认 2048；超出模型上限会自动取上限",
+            "example": 2048
+          },
+          "image": {
+            "type": "string",
+            "format": "uri",
+            "description": "参考图公网 URL（图生图 / 风格改造）"
+          }
+        }
+      },
+      "ImageResponse": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "example": 1796597722
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "蝉镜 CDN 临时地址，建议立即转存"
+                }
+              }
+            }
+          }
+        }
+      },
+      "VideoRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "wan3.0-video",
+              "tx_kling-v3-0-text2video",
+              "tx_kling-v3-0-turbo-text2video",
+              "minmax-h3-r2v"
+            ],
+            "description": "视频模型。seedance-* 三个模型无上游报价，调用必失败，故未列出",
+            "example": "wan3.0-video"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，支持分镜脚本式长文本"
+          },
+          "seconds": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 60,
+            "description": "时长（秒），插件上限截到 60。按秒计费",
+            "example": 5
+          },
+          "duration": {
+            "type": "number",
+            "description": "seconds 的别名"
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9"
+            ],
+            "default": "16:9",
+            "description": "必填性上按 16:9 兜底，蝉镜要求必有比例"
+          },
+          "clarity": {
+            "type": "string",
+            "enum": [
+              "1080p"
+            ],
+            "description": "**视频清晰度只认 1080p（带 p）**。传 720 / 720p / 480 / 2K / 2048 一律『参数无效』；不传默认 480p（854×480）。"
+          },
+          "quality_mode": {
+            "type": "string",
+            "description": "上游画质模式，原样透传给蝉镜，按模型支持情况使用"
+          },
+          "image": {
+            "type": "string",
+            "format": "uri",
+            "description": "首帧图 URL（图生视频）。对 r2v 类模型会作为参考图数组传入"
+          },
+          "start_frame": {
+            "type": "string",
+            "format": "uri",
+            "description": "首帧图 URL，与 end_frame 配对"
+          },
+          "end_frame": {
+            "type": "string",
+            "format": "uri",
+            "description": "尾帧图 URL"
+          },
+          "videos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "参考视频 URL 数组（r2v 模型），让模型模仿动作/镜头，不是改造原视频"
+          }
+        }
+      },
+      "TaskCreated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "task_qjZHBqA0xU3W2P3vVeclrQoIanwFQzkl"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string",
+            "example": "video"
+          },
+          "model": {
+            "type": "string",
+            "example": "wan3.0-video"
+          },
+          "status": {
+            "type": "string",
+            "example": "queued"
+          },
+          "progress": {
+            "type": "integer",
+            "example": 0
+          },
+          "created_at": {
+            "type": "integer",
+            "example": 1796597358
+          }
+        }
+      },
+      "TaskStatus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string",
+            "example": "video"
+          },
+          "model": {
+            "type": "string",
+            "example": "wan3.0-video"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "in_progress",
+              "completed",
+              "failed"
+            ],
+            "description": "queued 排队（progress 恒为 0）/ in_progress 生成中 / completed 成功 / failed 失败（自动退款）"
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 100
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "completed_at": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "example": "plugin_submit_response_failed: plugin zidunet_chanjing@1.0.4 hook parseSubmitResponse failed: Error: 参数无效"
+              },
+              "type": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": "string",
+            "description": "部分错误直接平铺 code/message"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "参数不合法。禅镜侧错误统一被包成 `plugin_submit_response_failed`，真正原因在 message 末尾：`参数无效`（clarity 写错）、`视频清晰度仅支持480/720/1080`、`aspect_ratio must be one of ...`、`n must be an integer between 1 and 4`、`missing task id`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "code": "plugin_submit_response_failed",
+              "message": "plugin zidunet_chanjing@1.0.4 hook parseSubmitResponse failed: Error: 参数无效 at parseSubmitResponse (zidunet_chanjing.js:328:11)",
+              "data": null
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "401：Key 错误、被禁用或额度耗尽。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "invalid token",
+                "type": "new_api_error"
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "403：令牌分组无该模型权限，或额度不足。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "No permission to access group chanjing",
+                "type": "new_api_error"
+              }
+            }
+          }
+        }
+      },
+      "NoChannel": {
+        "description": "503：分组没有可用渠道承载该模型。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "model wan3.0-video not found",
+                "type": "model_not_found"
+              }
+            }
+          }
+        }
+      },
+      "TaskNotFound": {
+        "description": "404：task_id 不存在或不属于当前令牌。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "task not found",
+                "type": "invalid_request_error"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
