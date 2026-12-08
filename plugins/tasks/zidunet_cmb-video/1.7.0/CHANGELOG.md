@@ -1,6 +1,6 @@
 ---
 changelogVersion: 1
-plugin: "cmb-video"
+plugin: "zidunet_cmb-video"
 version: "1.7.0"
 locale: "en"
 translations:
@@ -9,6 +9,10 @@ translations:
 # Changelog
 
 ## [1.7.0]
+
+### Changed
+
+- The key is now `zidunet_cmb-video` so it carries the GitHub account prefix the marketplace expects. A channel built on the old `cmb-video` key must be recreated with the same models and settings.
 
 ### Added
 

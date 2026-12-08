@@ -148,14 +148,14 @@ function resolveModel(requested) {
 
 export const meta = {
   apiVersion: 1,
-  key: "cmb-video",
+  key: "zidunet_cmb-video",
   name: { en: "CMB Video", zh: "CMB 视频" },
   icon: "text:CMB",
   description: {
     en: "Video generation through CMB from text, images, video and audio",
     zh: "通过 CMB 生成视频，支持文生与多模态参考",
   },
-  version: "1.6.0",
+  version: "1.7.0",
   author: { name: "Shuo" },
   baseUrl: "https://api.cumob.com",
   auth: "api_key",
@@ -355,6 +355,18 @@ function urlList(value, label, max) {
   });
 }
 
+// CMB documents `first_frame` and `last_frame` as strings but shows an array in
+// the example. Accept one-element arrays as the same URL and refuse longer ones,
+// which would otherwise stringify into a comma-joined token the vendor rejects.
+function frameURL(value, label) {
+  if (value === undefined || value === null || value === "") return "";
+  if (Array.isArray(value)) {
+    if (value.length !== 1) throw new Error(label + " accepts exactly one URL");
+    return text(value[0]);
+  }
+  return text(value);
+}
+
 function booleanish(value, label) {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value === "boolean") return value;
@@ -383,8 +395,8 @@ function plan(ctx, body, model, spec) {
     throw new Error("at most " + spec.maxRefs + " reference assets are allowed in total");
   }
 
-  const firstFrame = text(body.first_frame);
-  const lastFrame = text(body.last_frame);
+  const firstFrame = frameURL(body.first_frame, "first_frame");
+  const lastFrame = frameURL(body.last_frame, "last_frame");
   if (firstFrame || lastFrame) {
     // The vendor drops first/last frame whenever images are present, so refuse
     // the ambiguous request instead of letting it silently lose an input.
@@ -408,6 +420,8 @@ function plan(ctx, body, model, spec) {
   // Forwarded whatever the model: H3 already renders an audio track, and the
   // vendor answers a field it does not use with its own 400 rather than with a
   // plugin-side refusal that hides the real behaviour.
+  const hd = booleanish(body.hd, "hd");
+  if (hd !== undefined) wire.hd = hd;
   const audio = booleanish(body.generate_audio, "generate_audio");
   if (audio !== undefined) wire.generate_audio = audio;
   const metadata = isObject(body.metadata) ? body.metadata : undefined;
@@ -631,6 +645,7 @@ const NATIVE_FIELDS = [
   "aspect_ratio",
   "size",
   "resolution",
+  "hd",
   "images",
   "videos",
   "audios",

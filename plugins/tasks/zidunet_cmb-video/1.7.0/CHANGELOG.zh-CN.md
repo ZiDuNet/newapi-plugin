@@ -1,6 +1,6 @@
 ---
 changelogVersion: 1
-plugin: "cmb-video"
+plugin: "zidunet_cmb-video"
 version: "1.7.0"
 locale: "zh-CN"
 translations:
@@ -9,6 +9,10 @@ translations:
 # 更新日志
 
 ## [1.7.0]
+
+### 变更
+
+- 插件 key 改为 `zidunet_cmb-video`（市场要求以 GitHub 账号名开头）。已装旧 `cmb-video` 的渠道需要删除并重新创建，模型与配置照原样填。
 
 ### 新增
 

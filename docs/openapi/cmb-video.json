@@ -3,12 +3,12 @@
   "info": {
     "title": "CMB 视频 · 接口文档",
     "version": "1.0.0",
-    "description": "CUMOB（CMB）线路的图像与视频能力，经由 Shuo AI API 网关（New API v1.0.0-rc.52）对外提供。\n\n- 生图：`POST /v1/images/generations`，OpenAI Images 协议，**同步**返回 `data[].url`，建议客户端超时 ≥ 120 秒。\n- 生视频：`POST /v1/cmb/videos`（CMB 原生路由，推荐）或 `POST /v1/videos`（OpenAI Videos 兼容），**异步**返回 task_id，之后轮询查询。\n- 所有素材（参考图 / 参考视频 / 首尾帧）**只接受公网可访问的 http(s) URL**，不支持 base64、不吃 multipart。\n- 计费：图片按张（`count`），视频按秒（`seconds`）；任务失败自动退款。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 选择本 JSON 文件或直接粘贴。导入后在环境变量里设置 `baseUrl` 与 `apiKey`。\n\n插件 cmb-video@1.7.0；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
+    "description": "CUMOB（CMB）线路的图像与视频能力，经由 Shuo AI API 网关（New API v1.0.0-rc.52）对外提供。\n\n- 生图：`POST /v1/images/generations`，OpenAI Images 协议，**同步**返回 `data[].url`，建议客户端超时 ≥ 120 秒。\n- 生视频：`POST /v1/cmb/videos`（CMB 原生路由，推荐）或 `POST /v1/videos`（OpenAI Videos 兼容），**异步**返回 task_id，之后轮询查询。\n- 所有素材（参考图 / 参考视频 / 首尾帧）**只接受公网可访问的 http(s) URL**，不支持 base64、不吃 multipart。\n- 计费：图片按张（`count`），视频按秒（`seconds`）；任务失败自动退款。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 选择本 JSON 文件或直接粘贴。导入后在环境变量里设置 `baseUrl` 与 `apiKey`。\n\n插件 zidunet_cmb-video@1.7.0；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
     "contact": {
       "name": "Shuo AI API",
       "url": "https://aiapi.leefun.top"
     },
-    "x-plugin": "cmb-video",
+    "x-plugin": "zidunet_cmb-video",
     "x-plugin-version": "1.7.0",
     "x-plugin-kind": "task"
   },

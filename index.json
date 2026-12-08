@@ -3,7 +3,174 @@
   "name": "ZiDuNet Plugins",
   "plugins": [
     {
-      "key": "cmb-video",
+      "key": "zidunet_chanjing",
+      "name": "蝉镜 AI 创作",
+      "icon": "text:CJ",
+      "website": "https://www.chanjing.cc",
+      "description": {
+        "en": "Chanjing AI video and image creation through a Cloudflare Worker relay",
+        "zh": "蝉镜 AI 视频与图片创作，经 Cloudflare Worker 中转"
+      },
+      "routes": [],
+      "protocols": [
+        {
+          "name": "openai_video"
+        },
+        {
+          "name": "openai_image",
+          "models": [
+            "doubao-seedream-4.0",
+            "doubao-seedream5.0-pro",
+            "wan2.2-t2i"
+          ]
+        }
+      ],
+      "usageSchema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video seconds billed by the vendor",
+            "zh": "上游计费的视频秒数"
+          }
+        }
+      },
+      "usageExamples": [
+        {
+          "label": "Kling 3.0 · 5s",
+          "facts": {
+            "seconds": 5
+          }
+        },
+        {
+          "label": "Wan 3.0 · 10s",
+          "facts": {
+            "seconds": 10
+          }
+        },
+        {
+          "label": "MiniMax H3 · 5s",
+          "facts": {
+            "seconds": 5
+          }
+        }
+      ],
+      "usageProfiles": [
+        {
+          "models": [
+            "doubao-seedream-4.0",
+            "doubao-seedream5.0-pro",
+            "wan2.2-t2i"
+          ],
+          "schema": {
+            "count": {
+              "type": "number",
+              "unit": "count",
+              "unitLabel": {
+                "en": "image",
+                "zh": "张"
+              },
+              "description": {
+                "en": "Images billed by the vendor",
+                "zh": "上游计费的图片张数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "1 image",
+              "facts": {
+                "count": 1
+              }
+            },
+            {
+              "label": "4 images",
+              "facts": {
+                "count": 4
+              }
+            }
+          ]
+        }
+      ],
+      "models": [
+        "tx_kling-v3-0-text2video",
+        "tx_kling-v3-0-turbo-text2video",
+        "wan3.0-video",
+        "minmax-h3-r2v",
+        "seedance-2.0-lite-wetoken",
+        "seedance-2.0-lite-mini",
+        "seedance-fast-2.0-lite-wetoken",
+        "doubao-seedream-4.0",
+        "doubao-seedream5.0-pro",
+        "wan2.2-t2i"
+      ],
+      "task": true,
+      "provider": false,
+      "transform": false,
+      "latest": "1.0.6",
+      "versions": [
+        {
+          "version": "1.0.6",
+          "path": "plugins/tasks/zidunet_chanjing/1.0.6/plugin.js",
+          "sha256": "3cd3a46d1c734f582243ac6d9050d9376ebfea27b7885df6a74e5efc83e6e55c",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_chanjing/README.md",
+            "sha256": "448d93000d20051b2828c4c932d15e9f920f205ccd63745b58936009b990f9e0",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
+                "sha256": "33b59171bc6602cb6b3abe2d595a89d99ec3b2abfe7e1c3cf8a0be322a208011"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_chanjing/1.0.6/CHANGELOG.md",
+            "sha256": "2f97bf3427fc9d6604240ea0d0cafa20947232a73ac474f95d97bce69b81724c",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/1.0.6/CHANGELOG.zh-CN.md",
+                "sha256": "783a9fef635f6a7b6600e7d8a13db44996465adc08e792ce0a3faed153f3f8fc"
+              }
+            }
+          }
+        },
+        {
+          "version": "1.0.5",
+          "path": "plugins/tasks/zidunet_chanjing/1.0.5/plugin.js",
+          "sha256": "bc5d28c8dbbbcdb9aee50b5d73874e5857f096e8e307df98508ef5ae4262210b",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_chanjing/README.md",
+            "sha256": "448d93000d20051b2828c4c932d15e9f920f205ccd63745b58936009b990f9e0",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
+                "sha256": "33b59171bc6602cb6b3abe2d595a89d99ec3b2abfe7e1c3cf8a0be322a208011"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_chanjing/1.0.5/CHANGELOG.md",
+            "sha256": "9956db721af8b5319dc232d15bcfea3344577217810b7f1f27c9574a28b075f5",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/1.0.5/CHANGELOG.zh-CN.md",
+                "sha256": "e34c27244ffc93f4ea3022edd2b5746d535d8743150ca817d386b1b165372bd3"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "zidunet_cmb-video",
       "name": "CMB Video",
       "icon": "text:CMB",
       "description": {
@@ -236,225 +403,19 @@
       "versions": [
         {
           "version": "1.7.0",
-          "path": "plugins/tasks/cmb-video/1.7.0/plugin.js",
-          "sha256": "09443eaf6ece483f07fa80676d29982c252e15aae1fc64c55524b944c20e65ce",
+          "path": "plugins/tasks/zidunet_cmb-video/1.7.0/plugin.js",
+          "sha256": "8a2f77117c4fd82c25f46614073ab6d6dd0890dbf52155b9d5771994dd4515e0",
           "minApiVersion": 1,
           "kind": "task",
           "baseUrl": "https://api.cumob.com",
           "auth": "api_key",
-          "readme": {
-            "path": "plugins/tasks/cmb-video/README.md",
-            "sha256": "7ba9d608d78d074bfe041317aecc23b9b98ebd36aadac4936f74300a4103df32",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/cmb-video/README.zh-CN.md",
-                "sha256": "4768603c4a63463afff5839b61d7b639c284bc6725c3bb76aa0b7c4061d2343b"
-              }
-            }
-          },
           "changelog": {
-            "path": "plugins/tasks/cmb-video/1.7.0/CHANGELOG.md",
-            "sha256": "7749af7c6adfc8f17c28d56983244208596c3d5e3c0a2e4772781831815400f0",
+            "path": "plugins/tasks/zidunet_cmb-video/1.7.0/CHANGELOG.md",
+            "sha256": "f9aee80ded2e3df115c2851e752ea2418b8b84150f963a16f039b2947f8838c5",
             "translations": {
               "zh-CN": {
-                "path": "plugins/tasks/cmb-video/1.7.0/CHANGELOG.zh-CN.md",
-                "sha256": "3abe7e7816cbe9460dd8b5ddda12b29d27f372de1e1ce5e544a661f855259578"
-              }
-            }
-          }
-        },
-        {
-          "version": "1.6.0",
-          "path": "plugins/tasks/cmb-video/1.6.0/plugin.js",
-          "sha256": "f088660e831a72f572df29fa04d97b5c4be4c35f50ade87eb0d49542ad053a6f",
-          "minApiVersion": 1,
-          "kind": "task",
-          "baseUrl": "https://api.cumob.com",
-          "auth": "api_key",
-          "readme": {
-            "path": "plugins/tasks/cmb-video/README.md",
-            "sha256": "7ba9d608d78d074bfe041317aecc23b9b98ebd36aadac4936f74300a4103df32",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/cmb-video/README.zh-CN.md",
-                "sha256": "4768603c4a63463afff5839b61d7b639c284bc6725c3bb76aa0b7c4061d2343b"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/tasks/cmb-video/1.6.0/CHANGELOG.md",
-            "sha256": "5c3eea4b4cd7c53d655f83ed926c3053cf8da0efaa219d9347b5e2f068bdf3db",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/cmb-video/1.6.0/CHANGELOG.zh-CN.md",
-                "sha256": "0d83760189cb134eacf648ab451c6059ea8609c3507281b42714fa18851096a8"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "zidunet_chanjing",
-      "name": "蝉镜 AI 创作",
-      "icon": "text:CJ",
-      "website": "https://www.chanjing.cc",
-      "description": {
-        "en": "Chanjing AI video and image creation through a Cloudflare Worker relay",
-        "zh": "蝉镜 AI 视频与图片创作，经 Cloudflare Worker 中转"
-      },
-      "routes": [],
-      "protocols": [
-        {
-          "name": "openai_video"
-        },
-        {
-          "name": "openai_image",
-          "models": [
-            "doubao-seedream-4.0",
-            "doubao-seedream5.0-pro",
-            "wan2.2-t2i"
-          ]
-        }
-      ],
-      "usageSchema": {
-        "seconds": {
-          "type": "number",
-          "unit": "second",
-          "description": {
-            "en": "Video seconds billed by the vendor",
-            "zh": "上游计费的视频秒数"
-          }
-        }
-      },
-      "usageExamples": [
-        {
-          "label": "Kling 3.0 · 5s",
-          "facts": {
-            "seconds": 5
-          }
-        },
-        {
-          "label": "Wan 3.0 · 10s",
-          "facts": {
-            "seconds": 10
-          }
-        },
-        {
-          "label": "MiniMax H3 · 5s",
-          "facts": {
-            "seconds": 5
-          }
-        }
-      ],
-      "usageProfiles": [
-        {
-          "models": [
-            "doubao-seedream-4.0",
-            "doubao-seedream5.0-pro",
-            "wan2.2-t2i"
-          ],
-          "schema": {
-            "count": {
-              "type": "number",
-              "unit": "count",
-              "unitLabel": {
-                "en": "image",
-                "zh": "张"
-              },
-              "description": {
-                "en": "Images billed by the vendor",
-                "zh": "上游计费的图片张数"
-              }
-            }
-          },
-          "examples": [
-            {
-              "label": "1 image",
-              "facts": {
-                "count": 1
-              }
-            },
-            {
-              "label": "4 images",
-              "facts": {
-                "count": 4
-              }
-            }
-          ]
-        }
-      ],
-      "models": [
-        "tx_kling-v3-0-text2video",
-        "tx_kling-v3-0-turbo-text2video",
-        "wan3.0-video",
-        "minmax-h3-r2v",
-        "seedance-2.0-lite-wetoken",
-        "seedance-2.0-lite-mini",
-        "seedance-fast-2.0-lite-wetoken",
-        "doubao-seedream-4.0",
-        "doubao-seedream5.0-pro",
-        "wan2.2-t2i"
-      ],
-      "task": true,
-      "provider": false,
-      "transform": false,
-      "latest": "1.0.6",
-      "versions": [
-        {
-          "version": "1.0.6",
-          "path": "plugins/tasks/zidunet_chanjing/1.0.6/plugin.js",
-          "sha256": "3cd3a46d1c734f582243ac6d9050d9376ebfea27b7885df6a74e5efc83e6e55c",
-          "minApiVersion": 1,
-          "kind": "task",
-          "baseUrl": "https://shipin.wushuo224.workers.dev",
-          "auth": "api_key",
-          "readme": {
-            "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "448d93000d20051b2828c4c932d15e9f920f205ccd63745b58936009b990f9e0",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "33b59171bc6602cb6b3abe2d595a89d99ec3b2abfe7e1c3cf8a0be322a208011"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/tasks/zidunet_chanjing/1.0.6/CHANGELOG.md",
-            "sha256": "2f97bf3427fc9d6604240ea0d0cafa20947232a73ac474f95d97bce69b81724c",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_chanjing/1.0.6/CHANGELOG.zh-CN.md",
-                "sha256": "783a9fef635f6a7b6600e7d8a13db44996465adc08e792ce0a3faed153f3f8fc"
-              }
-            }
-          }
-        },
-        {
-          "version": "1.0.5",
-          "path": "plugins/tasks/zidunet_chanjing/1.0.5/plugin.js",
-          "sha256": "bc5d28c8dbbbcdb9aee50b5d73874e5857f096e8e307df98508ef5ae4262210b",
-          "minApiVersion": 1,
-          "kind": "task",
-          "baseUrl": "https://shipin.wushuo224.workers.dev",
-          "auth": "api_key",
-          "readme": {
-            "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "448d93000d20051b2828c4c932d15e9f920f205ccd63745b58936009b990f9e0",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "33b59171bc6602cb6b3abe2d595a89d99ec3b2abfe7e1c3cf8a0be322a208011"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/tasks/zidunet_chanjing/1.0.5/CHANGELOG.md",
-            "sha256": "9956db721af8b5319dc232d15bcfea3344577217810b7f1f27c9574a28b075f5",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_chanjing/1.0.5/CHANGELOG.zh-CN.md",
-                "sha256": "e34c27244ffc93f4ea3022edd2b5746d535d8743150ca817d386b1b165372bd3"
+                "path": "plugins/tasks/zidunet_cmb-video/1.7.0/CHANGELOG.zh-CN.md",
+                "sha256": "3cafd6591f93cdd44d655e28681d40204d2c32b555297b77ada657789ea55505"
               }
             }
           }
