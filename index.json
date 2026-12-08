@@ -4,7 +4,7 @@
   "plugins": [
     {
       "key": "cmb-video",
-      "name": "CMB Video",
+      "name": "CMB 视频",
       "icon": "text:CMB",
       "description": {
         "en": "Video generation through CMB from text, images, video and audio",
@@ -232,8 +232,37 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.7.0",
+      "latest": "1.7.1",
       "versions": [
+        {
+          "version": "1.7.1",
+          "path": "plugins/tasks/cmb-video/1.7.1/plugin.js",
+          "sha256": "4a7e4373c56755c8e032e70cb5e55cc38a02f52df9a13fee55e6258f90fdcb09",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://api.cumob.com",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/cmb-video/README.md",
+            "sha256": "7ba9d608d78d074bfe041317aecc23b9b98ebd36aadac4936f74300a4103df32",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/cmb-video/README.zh-CN.md",
+                "sha256": "4768603c4a63463afff5839b61d7b639c284bc6725c3bb76aa0b7c4061d2343b"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/cmb-video/1.7.1/CHANGELOG.md",
+            "sha256": "63c7ad27bccfe16f98a3abed349576be8bfc6ee5c8f4b9c06a1b48d025bcfc7d",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/cmb-video/1.7.1/CHANGELOG.zh-CN.md",
+                "sha256": "bba9d6eed3fd0ed91f78d1bb257e6eb5b777491e0345a6c2b18697388213e4bd"
+              }
+            }
+          }
+        },
         {
           "version": "1.7.0",
           "path": "plugins/tasks/cmb-video/1.7.0/plugin.js",
@@ -296,7 +325,7 @@
     },
     {
       "key": "zidunet_cumob",
-      "name": "CUMOB Image",
+      "name": "CUMOB 图像",
       "icon": "text:CM",
       "website": "https://api.cumob.com",
       "description": {
@@ -381,8 +410,43 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.0.2",
+      "latest": "1.0.3",
       "versions": [
+        {
+          "version": "1.0.3",
+          "path": "plugins/tasks/zidunet_cumob/1.0.3/plugin.js",
+          "sha256": "fe3733973486a5369e485f94282384162b490a7338367cc3efefa1852ae856e0",
+          "minApiVersion": 1,
+          "kind": "task",
+          "allowedHosts": [
+            "api.cumob.com",
+            "img.hasaw.xyz",
+            "img.jdus2.xyz",
+            "file7.anthropos.top"
+          ],
+          "baseUrl": "https://api.cumob.com",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_cumob/README.md",
+            "sha256": "0eba13a1c3a93b8fa8844a98571443cf6882e7e842bd32b81debd54d84c92b90",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_cumob/README.zh-CN.md",
+                "sha256": "43010b671b1c9613a25c3cfe0d177c84c0748ee274965af3d90e44be377675bd"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_cumob/1.0.3/CHANGELOG.md",
+            "sha256": "956a3737ad5fc713a382865a9dccd96a6d7a866e76ac62e62b1d91b00241cbb7",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_cumob/1.0.3/CHANGELOG.zh-CN.md",
+                "sha256": "075b19c4a42b4a3eeb63353f0589cca40b52018dc485e0c3e833e50baf626897"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.2",
           "path": "plugins/tasks/zidunet_cumob/1.0.2/plugin.js",
@@ -422,7 +486,7 @@
     },
     {
       "key": "zidunet_shengyun",
-      "name": "Shengyun Voice Platform",
+      "name": "声云语音平台",
       "description": {
         "en": "Synthesis, cloning, denoise, recognition, transcription, summary.",
         "zh": "一个渠道接入合成、克隆、降噪、119 语种识别、音视频转写（同步或两段式）与摘要。"
@@ -446,8 +510,35 @@
       "task": false,
       "provider": true,
       "transform": false,
-      "latest": "1.3.0",
+      "latest": "1.4.0",
       "versions": [
+        {
+          "version": "1.4.0",
+          "path": "plugins/providers/zidunet_shengyun/1.4.0/plugin.js",
+          "sha256": "b6d303d8d7728e9142720a05de9858837e3333d632716e65443272c93a15facc",
+          "minApiVersion": 1,
+          "kind": "task",
+          "readme": {
+            "path": "plugins/providers/zidunet_shengyun/README.md",
+            "sha256": "3a884c103e966091188ff1c2385b3a6e74b0fd1229cb732f8bb51e29fc12e40c",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
+                "sha256": "db986223a0ebd00ae2e56e66914ae5b941dbfe168885597058bd543274d51e75"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/providers/zidunet_shengyun/1.4.0/CHANGELOG.md",
+            "sha256": "157e53c597a2036685e29f5cedd5d4ca62e05a97ef2ba0d24f3462de288bba48",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_shengyun/1.4.0/CHANGELOG.zh-CN.md",
+                "sha256": "a58a03faf4941a0fc03cf986874849bd8729150b5bc8505f56f9fa149fdb524b"
+              }
+            }
+          }
+        },
         {
           "version": "1.3.0",
           "path": "plugins/providers/zidunet_shengyun/1.3.0/plugin.js",
@@ -552,248 +643,6 @@
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/1.0.0/CHANGELOG.zh-CN.md",
                 "sha256": "77de116b38b64db1db957814f3487bbedfbd2f2d3f344701b0e5391889a91424"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "zidunet_sy-asr",
-      "name": "Shengyun Speech to Text",
-      "description": {
-        "en": "Short speech to text: Mandarin, Southern Min, English, Cantonese, 119 languages.",
-        "zh": "接入声云短音频识别：普通话、闽南语、中英粤，以及 119 种语言。"
-      },
-      "routes": [],
-      "usageSchema": null,
-      "usageExamples": null,
-      "usageProfiles": null,
-      "models": [
-        "sy-asr",
-        "sy-asr-zh-en-yue",
-        "sy-asr-multilingual"
-      ],
-      "task": false,
-      "provider": true,
-      "transform": false,
-      "latest": "1.0.3",
-      "versions": [
-        {
-          "version": "1.0.3",
-          "path": "plugins/providers/zidunet_sy-asr/1.0.3/plugin.js",
-          "sha256": "d6be92473fe71766d571f5691f8301b5e8d2a5415b71761d4c84c5b1267466f7",
-          "minApiVersion": 1,
-          "kind": "task",
-          "readme": {
-            "path": "plugins/providers/zidunet_sy-asr/README.md",
-            "sha256": "fcb572b5668d92f2478013c0604bd31d0e30ef79a13f1559a1c985884821f94d",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-asr/README.zh-CN.md",
-                "sha256": "e04788ebe27a294b6ca1186927c488e12e738d7de9205c26a07ca4908e8ce531"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/providers/zidunet_sy-asr/1.0.3/CHANGELOG.md",
-            "sha256": "c1fd0561aa600c04eaf0835c20f5273ff47c728d6ca95ac35744e73b6dc0f4da",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-asr/1.0.3/CHANGELOG.zh-CN.md",
-                "sha256": "79d1bc45b4f81ba5af13fca9b14ae60108ae7603cca8738ae9ca369a1a453d10"
-              }
-            }
-          }
-        },
-        {
-          "version": "1.0.2",
-          "path": "plugins/providers/zidunet_sy-asr/1.0.2/plugin.js",
-          "sha256": "13014bcabdf5ae3dbd621ec8fb72dd33687a1936daccf1b438927f91b2c1fb08",
-          "minApiVersion": 1,
-          "kind": "task",
-          "readme": {
-            "path": "plugins/providers/zidunet_sy-asr/README.md",
-            "sha256": "fcb572b5668d92f2478013c0604bd31d0e30ef79a13f1559a1c985884821f94d",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-asr/README.zh-CN.md",
-                "sha256": "e04788ebe27a294b6ca1186927c488e12e738d7de9205c26a07ca4908e8ce531"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/providers/zidunet_sy-asr/1.0.2/CHANGELOG.md",
-            "sha256": "763b09a696200b4e2fffbc9fa4c6e916e0fdb794b884bc57814f5f6ed893a86e",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-asr/1.0.2/CHANGELOG.zh-CN.md",
-                "sha256": "1290a0edc0450e3ba29c63a5a5119980a02e757199ef24c2b51bd0df2bd2718b"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "zidunet_sy-transcribe",
-      "name": "Shengyun Transcription",
-      "description": {
-        "en": "Long audio and video transcription with timings via the Shengyun demo service.",
-        "zh": "接入声云长音频与视频转写，返回带时间轴的分段文本。"
-      },
-      "routes": [],
-      "usageSchema": null,
-      "usageExamples": null,
-      "usageProfiles": null,
-      "models": [
-        "sy-transcribe"
-      ],
-      "task": false,
-      "provider": true,
-      "transform": false,
-      "latest": "1.0.1",
-      "versions": [
-        {
-          "version": "1.0.1",
-          "path": "plugins/providers/zidunet_sy-transcribe/1.0.1/plugin.js",
-          "sha256": "d5fd54537ec13105425465ebdda5c3603017939b95f59028dfe1b45ca2d4c344",
-          "minApiVersion": 1,
-          "kind": "task",
-          "readme": {
-            "path": "plugins/providers/zidunet_sy-transcribe/README.md",
-            "sha256": "0a4bff4885d08824f9a591cd1330459f3562bb64b0b4e5601ed73f5b83e4788d"
-          },
-          "changelog": {
-            "path": "plugins/providers/zidunet_sy-transcribe/1.0.1/CHANGELOG.md",
-            "sha256": "d2492ad55c88ba107057a681958cb58f592324bf415237173eb6734eff065a7c",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-transcribe/1.0.1/CHANGELOG.zh-CN.md",
-                "sha256": "daae1cf67905b5bdebce09b99020188d22cb6b3ff0afd4d2a429df49ea72bdf8"
-              }
-            }
-          }
-        },
-        {
-          "version": "1.0.0",
-          "path": "plugins/providers/zidunet_sy-transcribe/1.0.0/plugin.js",
-          "sha256": "bb9f7746e4378d8974373b1dbcef3c26aabe68a497fb81f065cd1311d3cb7844",
-          "minApiVersion": 1,
-          "kind": "task",
-          "readme": {
-            "path": "plugins/providers/zidunet_sy-transcribe/README.md",
-            "sha256": "0a4bff4885d08824f9a591cd1330459f3562bb64b0b4e5601ed73f5b83e4788d"
-          },
-          "changelog": {
-            "path": "plugins/providers/zidunet_sy-transcribe/1.0.0/CHANGELOG.md",
-            "sha256": "391dc1250bae39aef4c7aae5b06137e1c00a9c53b1a883f80c824d62e22973cf",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-transcribe/1.0.0/CHANGELOG.zh-CN.md",
-                "sha256": "9804e1d0b56e0c8fa6e1b93267b031cd5eb6808fbb39eda13d4fe4d50c43a4ad"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "zidunet_sy-tts",
-      "name": "Shengyun Text to Speech",
-      "description": {
-        "en": "17 built-in voices, language shortcuts and voice cloning, as WAV.",
-        "zh": "接入声云 17 个内置音色、语言快捷选择与声音克隆，返回 WAV 音频。"
-      },
-      "routes": [],
-      "usageSchema": null,
-      "usageExamples": null,
-      "usageProfiles": null,
-      "models": [
-        "sy-tts"
-      ],
-      "task": false,
-      "provider": true,
-      "transform": false,
-      "latest": "1.2.0",
-      "versions": [
-        {
-          "version": "1.2.0",
-          "path": "plugins/providers/zidunet_sy-tts/1.2.0/plugin.js",
-          "sha256": "a3165a2c7b80f32f5d371e90b8b06bc423dc8437ad92cee2075ad26c3f0a23fe",
-          "minApiVersion": 1,
-          "kind": "task",
-          "readme": {
-            "path": "plugins/providers/zidunet_sy-tts/README.md",
-            "sha256": "973487c44ff29877ea5465c71ce74caed994d336eb15e92ede7e64468f9a73c7",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-tts/README.zh-CN.md",
-                "sha256": "cfd352477cc7fd58c6a29ccc9fa13a2132a3726f13e90af545f355698a4376c3"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/providers/zidunet_sy-tts/1.2.0/CHANGELOG.md",
-            "sha256": "73540f94a022a527e77958600cbb431891ce30566ad23921c71c1b301dba772b",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-tts/1.2.0/CHANGELOG.zh-CN.md",
-                "sha256": "40f336575edc255168e35fa45ec86cab193de5c841801468dd2023bd688e6ebd"
-              }
-            }
-          }
-        },
-        {
-          "version": "1.1.0",
-          "path": "plugins/providers/zidunet_sy-tts/1.1.0/plugin.js",
-          "sha256": "8d2083688497ec5671062539a6acb574c5518a091e1b60ea3427595deb7cfbaa",
-          "minApiVersion": 1,
-          "kind": "task",
-          "readme": {
-            "path": "plugins/providers/zidunet_sy-tts/README.md",
-            "sha256": "973487c44ff29877ea5465c71ce74caed994d336eb15e92ede7e64468f9a73c7",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-tts/README.zh-CN.md",
-                "sha256": "cfd352477cc7fd58c6a29ccc9fa13a2132a3726f13e90af545f355698a4376c3"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/providers/zidunet_sy-tts/1.1.0/CHANGELOG.md",
-            "sha256": "f7295e87de560190daa9adde64453c24b37c88774868f11156df4fd55ca7e039",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-tts/1.1.0/CHANGELOG.zh-CN.md",
-                "sha256": "d680582a8c1b11406bbc28fecfd1595ae9a110fd3642d90d85eeb26c31c94b1b"
-              }
-            }
-          }
-        },
-        {
-          "version": "1.0.0",
-          "path": "plugins/providers/zidunet_sy-tts/1.0.0/plugin.js",
-          "sha256": "a8b0688acd9a37e8173b3dd8b9b6066c9c77f8c78de0b35a4ffc215ffba5d03e",
-          "minApiVersion": 1,
-          "kind": "task",
-          "readme": {
-            "path": "plugins/providers/zidunet_sy-tts/README.md",
-            "sha256": "973487c44ff29877ea5465c71ce74caed994d336eb15e92ede7e64468f9a73c7",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-tts/README.zh-CN.md",
-                "sha256": "cfd352477cc7fd58c6a29ccc9fa13a2132a3726f13e90af545f355698a4376c3"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/providers/zidunet_sy-tts/1.0.0/CHANGELOG.md",
-            "sha256": "39f23fd60fd27cf9823e6a8c2e3962504e0e307e3309632d0e156a00366e07a7",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/providers/zidunet_sy-tts/1.0.0/CHANGELOG.zh-CN.md",
-                "sha256": "91cd9fc524902674d249b50f4130e4f225bcc51aa08bc297e8c9f29dae301aa9"
               }
             }
           }
