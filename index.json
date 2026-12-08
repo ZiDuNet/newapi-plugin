@@ -424,8 +424,8 @@
       "key": "zidunet_shengyun",
       "name": "Shengyun Voice Platform",
       "description": {
-        "en": "Synthesis, cloning, denoise, recognition, transcription, summary: one channel.",
-        "zh": "一个渠道接入合成、克隆、降噪、119 语种识别、音视频转写与摘要。"
+        "en": "Synthesis, cloning, denoise, recognition, transcription, summary.",
+        "zh": "一个渠道接入合成、克隆、降噪、119 语种识别、音视频转写（同步或两段式）与摘要。"
       },
       "routes": [],
       "usageSchema": null,
@@ -439,13 +439,42 @@
         "sy-asr-multilingual",
         "sy-transcribe",
         "sy-summary",
-        "sy-denoise"
+        "sy-denoise",
+        "sy-transcribe-submit",
+        "sy-transcribe-result"
       ],
       "task": false,
       "provider": true,
       "transform": false,
-      "latest": "1.2.0",
+      "latest": "1.3.0",
       "versions": [
+        {
+          "version": "1.3.0",
+          "path": "plugins/providers/zidunet_shengyun/1.3.0/plugin.js",
+          "sha256": "436acaafc20fc646bc0dfe79e81f65254d9c47ed66df00e32796681129b17b89",
+          "minApiVersion": 1,
+          "kind": "task",
+          "readme": {
+            "path": "plugins/providers/zidunet_shengyun/README.md",
+            "sha256": "3a884c103e966091188ff1c2385b3a6e74b0fd1229cb732f8bb51e29fc12e40c",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
+                "sha256": "db986223a0ebd00ae2e56e66914ae5b941dbfe168885597058bd543274d51e75"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/providers/zidunet_shengyun/1.3.0/CHANGELOG.md",
+            "sha256": "ed01a0de8552dcc7ab5a90d37bc52b6a41e0a05442ce29ec7234b9f9a2bb5638",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_shengyun/1.3.0/CHANGELOG.zh-CN.md",
+                "sha256": "6aa51a036b733d26c22352057d8fd2cd20390371adeadb67e2f4d18f8bccbdf9"
+              }
+            }
+          }
+        },
         {
           "version": "1.2.0",
           "path": "plugins/providers/zidunet_shengyun/1.2.0/plugin.js",
@@ -454,11 +483,11 @@
           "kind": "task",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "5cc7005dc09bf99b4729f9cb43354e6d09a855714ab80fb184c239efe8352ab7",
+            "sha256": "3a884c103e966091188ff1c2385b3a6e74b0fd1229cb732f8bb51e29fc12e40c",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
-                "sha256": "6d8b78ee61a8d97403552286b941c150b4b5da17da29189a58db7f12d3604efd"
+                "sha256": "db986223a0ebd00ae2e56e66914ae5b941dbfe168885597058bd543274d51e75"
               }
             }
           },
@@ -481,11 +510,11 @@
           "kind": "task",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "5cc7005dc09bf99b4729f9cb43354e6d09a855714ab80fb184c239efe8352ab7",
+            "sha256": "3a884c103e966091188ff1c2385b3a6e74b0fd1229cb732f8bb51e29fc12e40c",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
-                "sha256": "6d8b78ee61a8d97403552286b941c150b4b5da17da29189a58db7f12d3604efd"
+                "sha256": "db986223a0ebd00ae2e56e66914ae5b941dbfe168885597058bd543274d51e75"
               }
             }
           },
@@ -508,11 +537,11 @@
           "kind": "task",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "5cc7005dc09bf99b4729f9cb43354e6d09a855714ab80fb184c239efe8352ab7",
+            "sha256": "3a884c103e966091188ff1c2385b3a6e74b0fd1229cb732f8bb51e29fc12e40c",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
-                "sha256": "6d8b78ee61a8d97403552286b941c150b4b5da17da29189a58db7f12d3604efd"
+                "sha256": "db986223a0ebd00ae2e56e66914ae5b941dbfe168885597058bd543274d51e75"
               }
             }
           },

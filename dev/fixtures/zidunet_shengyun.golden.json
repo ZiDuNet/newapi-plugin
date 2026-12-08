@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_shengyun",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "cases": [
     {
       "name": "tts: convertRequest defaults to the Mandarin voice at speed 1",
@@ -2651,6 +2651,247 @@
           "status": 502,
           "message": "the Shengyun denoise service failed with status 500",
           "code": "sy_denoise_failed"
+        }
+      }
+    },
+    {
+      "name": "transcribe-submit: convertRequest submits the media",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe-submit",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe-submit"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "meeting.mp4",
+                "contentType": "video/mp4",
+                "size": 2302697
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "input_type": "file"
+          },
+          "files": [
+            {
+              "field": "file",
+              "from": "file"
+            }
+          ]
+        },
+        "state": {
+          "mode": "transcribe-submit"
+        }
+      }
+    },
+    {
+      "name": "transcribe-submit: convertRequest refuses a JSON body",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe-submit",
+          "stream": false,
+          "body": {
+            "model": "sy-transcribe-submit"
+          }
+        }
+      ],
+      "expectedError": "multipart requests only"
+    },
+    {
+      "name": "transcribe-submit: convertResponse hands back the task id",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "transcribe-submit"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\": \"Success\", \"result\": {\"message\": \"转写任务已提交，正在处理中...\", \"result_path\": \"202612/09/04/testtc_2719.33244.txt\", \"success\": true, \"task_id\": \"202612/09/04/testtc_2719.33244.txt\"}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task_id": "202612/09/04/testtc_2719.33244.txt",
+          "status": "processing",
+          "message": "转写任务已提交，正在处理中...",
+          "result_path": "202612/09/04/testtc_2719.33244.txt",
+          "poll": {
+            "model": "sy-transcribe-result",
+            "task_id": "202612/09/04/testtc_2719.33244.txt"
+          }
+        }
+      }
+    },
+    {
+      "name": "transcribe-result: convertRequest polls by task id",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe-result",
+          "stream": false,
+          "body": {
+            "model": "sy-transcribe-result",
+            "task_id": "202612/09/04/testtc_2719.33244.txt"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/check_transcription_result?task_id=202612%2F09%2F04%2Ftesttc_2719.33244.txt",
+        "method": "POST",
+        "state": {
+          "mode": "transcribe-result",
+          "format": "json",
+          "taskId": "202612/09/04/testtc_2719.33244.txt"
+        }
+      }
+    },
+    {
+      "name": "transcribe-result: convertRequest refuses a missing task_id",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe-result",
+          "stream": false,
+          "body": {
+            "model": "sy-transcribe-result"
+          }
+        }
+      ],
+      "expectedError": "needs the \"task_id\""
+    },
+    {
+      "name": "transcribe-result: convertRequest refuses a multipart request",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe-result",
+          "stream": false,
+          "form": {
+            "fields": {
+              "model": "sy-transcribe-result"
+            },
+            "files": []
+          }
+        }
+      ],
+      "expectedError": "JSON body with task_id"
+    },
+    {
+      "name": "transcribe-result: convertResponse returns the transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "transcribe-result",
+            "format": "json",
+            "taskId": "202612/09/04/testtc_2719.33244.txt"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\": \"Success\", \"result\": {\"status\": \"completed\", \"task_id\": \"202612/09/04/testtc_2719.33244.txt\", \"transcription\": {\"e\": 3018, \"s\": 0, \"segments\": [{\"e\": 1500, \"s\": 0, \"text\": \"第一段\"}, {\"e\": 3018, \"s\": 1500, \"text\": \"第二段\"}], \"text\": \"第一段第二段\"}}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task_id": "202612/09/04/testtc_2719.33244.txt",
+          "status": "completed",
+          "text": "第一段第二段"
+        }
+      }
+    },
+    {
+      "name": "transcribe-result: convertResponse reports a running job",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "transcribe-result",
+            "format": "json",
+            "taskId": "202612/09/04/testtc_2719.33244.txt"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\": \"Success\", \"result\": {\"status\": \"processing\", \"task_id\": \"202612/09/04/testtc_2719.33244.txt\", \"transcription\": null}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task_id": "202612/09/04/testtc_2719.33244.txt",
+          "status": "processing"
+        }
+      }
+    },
+    {
+      "name": "transcribe-result: convertResponse renders srt",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "transcribe-result",
+            "format": "srt",
+            "taskId": "t1"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\": \"Success\", \"result\": {\"status\": \"completed\", \"task_id\": \"t1\", \"transcription\": {\"e\": 3018, \"s\": 0, \"segments\": [{\"e\": 1500, \"s\": 0, \"text\": \"第一段\"}, {\"e\": 3018, \"s\": 1500, \"text\": \"第二段\"}], \"text\": \"第一段第二段\"}}}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task_id": "t1",
+          "status": "completed",
+          "text": "第一段第二段",
+          "format": "srt",
+          "content": "1\n00:00:00,000 --> 00:00:01,500\n第一段\n\n2\n00:00:01,500 --> 00:00:03,018\n第二段\n"
+        }
+      }
+    },
+    {
+      "name": "transcribe-result: convertResponse reports a failed job",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "transcribe-result",
+            "format": "json",
+            "taskId": "202612/09/04/testtc_2719.33244.txt"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": "{\"state\": \"Success\", \"result\": {\"status\": \"failed\", \"task_id\": \"t1\"}}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "the Shengyun transcription job failed: failed",
+          "code": "sy_transcribe_failed"
         }
       }
     }

@@ -10,7 +10,7 @@ locale: zh-CN
 - 渠道类型选 **任务插件 (61)**，本插件不声明其它渠道类型。
 - API 地址填 `https://talented.sinicloud.com`（公共演示站，不设为默认）。
 - 密钥随便填：上游不需要密钥，`test123` 即可。
-- 把要卖的模型都加进渠道和令牌：`sy-tts`、`sy-tts-clone`、`sy-asr`、`sy-asr-zh-en-yue`、`sy-asr-multilingual`、`sy-transcribe`、`sy-summary`、`sy-denoise`。
+- 把要卖的模型都加进渠道和令牌：`sy-tts`、`sy-tts-clone`、`sy-asr`、`sy-asr-zh-en-yue`、`sy-asr-multilingual`、`sy-transcribe`、`sy-transcribe-submit`、`sy-transcribe-result`、`sy-summary`、`sy-denoise`。
 
 ## 模型与端点
 
@@ -22,6 +22,8 @@ locale: zh-CN
 | `sy-asr-zh-en-yue` | `POST /v1/audio/transcriptions` | 中 / 英 / 粤识别 |
 | `sy-asr-multilingual` | `POST /v1/audio/transcriptions` | 119 语种，或 `auto` 检测 |
 | `sy-transcribe` | `POST /v1/audio/transcriptions` | 音视频转写，带时间轴与字幕 |
+| `sy-transcribe-submit` | `POST /v1/audio/transcriptions` | 两段式第一步：提交，拿任务号 |
+| `sy-transcribe-result` | `POST /v1/chat/completions` | 两段式第二步：用任务号查结果 |
 | `sy-summary` | `POST /v1/chat/completions` | 转写文本 → 摘要，OpenAI chat 形状 |
 | `sy-denoise` | `POST /v1/audio/translations` | 降噪，音频进、WAV 出 |
 
@@ -86,12 +88,16 @@ locale: zh-CN
 
 传 `auto` 时先做语种检测，返回 `{language:{id,code,name},confidence}` 而不是文本，需要再发一次请求带上返回的 id。语种选错不会报错，只会给出另一种语言的"看起来正确"的文本，所以 id 一律按表校验。
 
+长文本塞不进一次调用：上游把文本放在 GET URL 里，中文约 650 字（编码后 6000 字符）就顶到预算，硬上限 1000 字。按上游前端自己的办法切：逐字累加到编码长度接近预算，优先在 `。！？.!?；;` 或换行后断开；逐段合成后拼接 PCM（各段都是 16 kHz 单声道 16 bit）。接口文档目录里的 `shengyun-tts-long-text.py` 就是这套逻辑，3 并发 + wave 合并。
+
 ### `sy-transcribe` —— multipart，音频或视频
 
 | 部件 / 字段 | 内容 |
 | --- | --- |
 | `file` | wav、mp3、m4a、aac、flac、ogg、opus、webm、mp4、mov、mkv、avi、m4v、3gp、amr |
 | `response_format` | `json`（默认）、`text`、`verbose_json`、`srt`、`vtt` |
+
+两段式备选：`sy-transcribe-submit` 收同样的 multipart，约 1 秒返回 `{task_id, status, poll}`；再用 `{"task_id": "..."}` POST 到 `/v1/chat/completions` 的 `sy-transcribe-result` 取结果。等待由客户端控制，长录音不会再被网关超时截断。
 
 上游只收文件；传 URL 会被拒（`请先下载视频`），实时 URL 转写走 socket，所以先下载媒体。长任务最多轮询 28 次（约 3 分钟），超时返回任务号。
 

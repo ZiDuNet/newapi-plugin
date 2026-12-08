@@ -11,7 +11,7 @@ The whole Shengyun (TalentedSoft) demo service behind one channel: synthesis, vo
 - Channel type **Task Plugin (61)**. The plugin declares no legacy channel types.
 - Base URL `https://talented.sinicloud.com` (public demo host, so not a default).
 - Any key works: the upstream asks for none. `test123` is fine.
-- Add every model you sell to the channel and to the token: `sy-tts`, `sy-tts-clone`, `sy-asr`, `sy-asr-zh-en-yue`, `sy-asr-multilingual`, `sy-transcribe`, `sy-summary`, `sy-denoise`.
+- Add every model you sell to the channel and to the token: `sy-tts`, `sy-tts-clone`, `sy-asr`, `sy-asr-zh-en-yue`, `sy-asr-multilingual`, `sy-transcribe`, `sy-transcribe-submit`, `sy-transcribe-result`, `sy-summary`, `sy-denoise`.
 
 ## Models and endpoints
 
@@ -23,6 +23,8 @@ The whole Shengyun (TalentedSoft) demo service behind one channel: synthesis, vo
 | `sy-asr-zh-en-yue` | `POST /v1/audio/transcriptions` | Mandarin / English / Cantonese |
 | `sy-asr-multilingual` | `POST /v1/audio/transcriptions` | 119 languages, or `auto` detect |
 | `sy-transcribe` | `POST /v1/audio/transcriptions` | Audio or video, with timings and subtitles |
+| `sy-transcribe-submit` | `POST /v1/audio/transcriptions` | Two-phase: submit, get a task id |
+| `sy-transcribe-result` | `POST /v1/chat/completions` | Two-phase: poll the task id for the transcript |
 | `sy-summary` | `POST /v1/chat/completions` | Transcript to summary, OpenAI chat shape |
 | `sy-denoise` | `POST /v1/audio/translations` | Noise reduction, audio in and WAV out |
 
@@ -87,12 +89,16 @@ Aimed at short clips (one sentence); for long recordings use `sy-transcribe`.
 
 With `auto` the plugin asks the vendor to detect the language first and returns `{language:{id,code,name},confidence}` instead of a transcript — pass the returned id in a second request. A wrong language does not error; it returns a plausible-looking transcript in the wrong language, so ids are validated against the table.
 
+Long text does not fit one call: the vendor keeps the text in a GET URL, so about 650 Chinese characters (6000 encoded characters) is the ceiling and 1000 characters is the hard limit. Split it the way the vendor's own front end does — accumulate characters until the encoded length approaches the budget, prefer breaking after `。！？.!?；;` or a newline — synth each piece, then concatenate the PCM (all pieces are 16 kHz mono 16 bit). `docs/shengyun-tts-long-text.py` in the API document folder does exactly that with three concurrent calls and a wave merge.
+
 ### `sy-transcribe` — multipart, audio or video
 
 | Part / field | Content |
 | --- | --- |
 | `file` | wav, mp3, m4a, aac, flac, ogg, opus, webm, mp4, mov, mkv, avi, m4v, 3gp, amr |
 | `response_format` | `json` (default), `text`, `verbose_json`, `srt`, `vtt` |
+
+Two-phase alternative: `sy-transcribe-submit` takes the same multipart request and answers `{task_id, status, poll}` in about a second; poll `sy-transcribe-result` on `POST /v1/chat/completions` with `{"task_id": "..."}` for the transcript. The client owns the wait, so a long recording never holds a request past a gateway timeout.
 
 The vendor accepts files only; a URL is refused upstream (`请先下载视频`) and real-time URL jobs live on a socket, so download the media first. Long jobs are polled up to 28 times (~3 minutes); a still-running job fails with its task id.
 
