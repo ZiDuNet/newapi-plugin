@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_shengyun",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "cases": [
     {
       "name": "tts: convertRequest defaults to the Mandarin voice at speed 1",
@@ -2752,13 +2752,15 @@
         }
       ],
       "expected": {
-        "path": "/ajax/check_transcription_result?task_id=202612/09/04/testtc_2719.33244.txt",
+        "path": "/ajax/check_transcription_result",
         "method": "POST",
         "state": {
           "mode": "transcribe-result",
           "format": "json",
           "taskId": "202612/09/04/testtc_2719.33244.txt"
-        }
+        },
+        "body": "task_id=202612%2F09%2F04%2Ftesttc_2719.33244.txt",
+        "contentType": "application/x-www-form-urlencoded"
       }
     },
     {
@@ -2919,13 +2921,15 @@
         }
       ],
       "expected": {
-        "path": "/ajax/check_transcription_result?task_id=202612/09/04/testtc_2719.33244.txt",
+        "path": "/ajax/check_transcription_result",
         "method": "POST",
         "state": {
           "mode": "transcribe-result",
           "format": "srt",
           "taskId": "202612/09/04/testtc_2719.33244.txt"
-        }
+        },
+        "body": "task_id=202612%2F09%2F04%2Ftesttc_2719.33244.txt",
+        "contentType": "application/x-www-form-urlencoded"
       }
     }
   ]
