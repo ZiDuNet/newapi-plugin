@@ -1,0 +1,151 @@
+{
+  "plugin": "zidunet_chanjing",
+  "version": "1.0.7",
+  "cases": [
+    {
+      "name": "submit: r2v without material is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "apiKey": "Bearer_test",
+          "model": "minmax-h3-r2v",
+          "requestBody": {
+            "prompt": "a dancer turns"
+          }
+        }
+      ],
+      "expectedError": "needs reference material"
+    },
+    {
+      "name": "submit: r2v takes a video url",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "apiKey": "k",
+          "model": "minmax-h3-r2v",
+          "requestBody": {
+            "prompt": "a dancer turns",
+            "videos": [
+              "https://cdn.example/a.mp4"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://shipin.wushuo224.workers.dev/call",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "tool": "ai_creation_submit",
+          "arguments": {
+            "request": {
+              "creation_type": 4,
+              "model_code": "minmax-h3-r2v",
+              "ref_prompt": "a dancer turns",
+              "video_duration": 5,
+              "number_of_images": 1,
+              "aspect_ratio": "16:9",
+              "ref_resources": [
+                {
+                  "url": "https://cdn.example/a.mp4"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "submit: r2v accepts {url} objects",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "apiKey": "k",
+          "model": "minmax-h3-r2v",
+          "requestBody": {
+            "prompt": "x",
+            "ref_resources": [
+              {
+                "url": "https://cdn.example/b.mp4"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://shipin.wushuo224.workers.dev/call",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "tool": "ai_creation_submit",
+          "arguments": {
+            "request": {
+              "creation_type": 4,
+              "model_code": "minmax-h3-r2v",
+              "ref_prompt": "x",
+              "video_duration": 5,
+              "number_of_images": 1,
+              "aspect_ratio": "16:9",
+              "ref_resources": [
+                {
+                  "url": "https://cdn.example/b.mp4"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "submit: r2v takes a reference image",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "apiKey": "k",
+          "model": "minmax-h3-r2v",
+          "requestBody": {
+            "prompt": "x",
+            "image": "https://cdn.example/c.png"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://shipin.wushuo224.workers.dev/call",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "tool": "ai_creation_submit",
+          "arguments": {
+            "request": {
+              "creation_type": 4,
+              "model_code": "minmax-h3-r2v",
+              "ref_prompt": "x",
+              "video_duration": 5,
+              "number_of_images": 1,
+              "aspect_ratio": "16:9",
+              "ref_img_url": [
+                "https://cdn.example/c.png"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -107,8 +107,37 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.0.6",
+      "latest": "1.0.7",
       "versions": [
+        {
+          "version": "1.0.7",
+          "path": "plugins/tasks/zidunet_chanjing/1.0.7/plugin.js",
+          "sha256": "bf553ca075000357b08c03c1ddeec911a4bb97aad67b0278d3b4f9e1a254624c",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_chanjing/README.md",
+            "sha256": "448d93000d20051b2828c4c932d15e9f920f205ccd63745b58936009b990f9e0",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
+                "sha256": "33b59171bc6602cb6b3abe2d595a89d99ec3b2abfe7e1c3cf8a0be322a208011"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_chanjing/1.0.7/CHANGELOG.md",
+            "sha256": "27111ae450c1c90d94aa6422f6f962d4438e0eec1ebe11765ac889286d51479c",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/1.0.7/CHANGELOG.zh-CN.md",
+                "sha256": "bd3742200d6600df37c9ee34cb7953f1318d3d33eb1361eb33b7525053962cf6"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.6",
           "path": "plugins/tasks/zidunet_chanjing/1.0.6/plugin.js",
