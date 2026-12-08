@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_shengyun",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "cases": [
     {
       "name": "tts: convertRequest defaults to the Mandarin voice at speed 1",
@@ -2892,6 +2892,39 @@
           "status": 502,
           "message": "the Shengyun transcription job failed: failed",
           "code": "sy_transcribe_failed"
+        }
+      }
+    },
+    {
+      "name": "transcribe-result: convertRequest reads the format from a system message",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-transcribe-result",
+          "stream": false,
+          "body": {
+            "model": "sy-transcribe-result",
+            "messages": [
+              {
+                "role": "system",
+                "content": "format=srt"
+              },
+              {
+                "role": "user",
+                "content": "202612/09/04/testtc_2719.33244.txt"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/check_transcription_result?task_id=202612/09/04/testtc_2719.33244.txt",
+        "method": "POST",
+        "state": {
+          "mode": "transcribe-result",
+          "format": "srt",
+          "taskId": "202612/09/04/testtc_2719.33244.txt"
         }
       }
     }

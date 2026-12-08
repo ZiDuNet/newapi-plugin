@@ -446,8 +446,36 @@
       "task": false,
       "provider": true,
       "transform": false,
-      "latest": "1.4.3",
+      "latest": "1.4.4",
       "versions": [
+        {
+          "version": "1.4.4",
+          "path": "plugins/providers/zidunet_shengyun/1.4.4/plugin.js",
+          "sha256": "fb18877f29fd0e00209133d44bc691f807c12a2fbcfe4604851a781942adfd46",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://talented.sinicloud.com",
+          "readme": {
+            "path": "plugins/providers/zidunet_shengyun/README.md",
+            "sha256": "3a884c103e966091188ff1c2385b3a6e74b0fd1229cb732f8bb51e29fc12e40c",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
+                "sha256": "db986223a0ebd00ae2e56e66914ae5b941dbfe168885597058bd543274d51e75"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/providers/zidunet_shengyun/1.4.4/CHANGELOG.md",
+            "sha256": "8b4ac575920fedaf2e5fced5195ff3008540c38425ac0a2803009c7d5494f59f",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_shengyun/1.4.4/CHANGELOG.zh-CN.md",
+                "sha256": "e8eafcea635cd63d7349e1bff84acfd4cdea7301b57c040210c0226315b85441"
+              }
+            }
+          }
+        },
         {
           "version": "1.4.3",
           "path": "plugins/providers/zidunet_shengyun/1.4.3/plugin.js",
