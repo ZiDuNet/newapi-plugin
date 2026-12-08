@@ -4,7 +4,7 @@
   "plugins": [
     {
       "key": "cmb-video",
-      "name": "CMB 视频",
+      "name": "CMB Video",
       "icon": "text:CMB",
       "description": {
         "en": "Video generation through CMB from text, images, video and audio",
@@ -232,37 +232,8 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.7.1",
+      "latest": "1.7.0",
       "versions": [
-        {
-          "version": "1.7.1",
-          "path": "plugins/tasks/cmb-video/1.7.1/plugin.js",
-          "sha256": "4a7e4373c56755c8e032e70cb5e55cc38a02f52df9a13fee55e6258f90fdcb09",
-          "minApiVersion": 1,
-          "kind": "task",
-          "baseUrl": "https://api.cumob.com",
-          "auth": "api_key",
-          "readme": {
-            "path": "plugins/tasks/cmb-video/README.md",
-            "sha256": "7ba9d608d78d074bfe041317aecc23b9b98ebd36aadac4936f74300a4103df32",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/cmb-video/README.zh-CN.md",
-                "sha256": "4768603c4a63463afff5839b61d7b639c284bc6725c3bb76aa0b7c4061d2343b"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/tasks/cmb-video/1.7.1/CHANGELOG.md",
-            "sha256": "63c7ad27bccfe16f98a3abed349576be8bfc6ee5c8f4b9c06a1b48d025bcfc7d",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/cmb-video/1.7.1/CHANGELOG.zh-CN.md",
-                "sha256": "bba9d6eed3fd0ed91f78d1bb257e6eb5b777491e0345a6c2b18697388213e4bd"
-              }
-            }
-          }
-        },
         {
           "version": "1.7.0",
           "path": "plugins/tasks/cmb-video/1.7.0/plugin.js",
@@ -325,7 +296,7 @@
     },
     {
       "key": "zidunet_cumob",
-      "name": "CUMOB 图像",
+      "name": "CUMOB Image",
       "icon": "text:CM",
       "website": "https://api.cumob.com",
       "description": {
@@ -410,43 +381,8 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.0.3",
+      "latest": "1.0.2",
       "versions": [
-        {
-          "version": "1.0.3",
-          "path": "plugins/tasks/zidunet_cumob/1.0.3/plugin.js",
-          "sha256": "fe3733973486a5369e485f94282384162b490a7338367cc3efefa1852ae856e0",
-          "minApiVersion": 1,
-          "kind": "task",
-          "allowedHosts": [
-            "api.cumob.com",
-            "img.hasaw.xyz",
-            "img.jdus2.xyz",
-            "file7.anthropos.top"
-          ],
-          "baseUrl": "https://api.cumob.com",
-          "auth": "api_key",
-          "readme": {
-            "path": "plugins/tasks/zidunet_cumob/README.md",
-            "sha256": "0eba13a1c3a93b8fa8844a98571443cf6882e7e842bd32b81debd54d84c92b90",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_cumob/README.zh-CN.md",
-                "sha256": "43010b671b1c9613a25c3cfe0d177c84c0748ee274965af3d90e44be377675bd"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/tasks/zidunet_cumob/1.0.3/CHANGELOG.md",
-            "sha256": "956a3737ad5fc713a382865a9dccd96a6d7a866e76ac62e62b1d91b00241cbb7",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_cumob/1.0.3/CHANGELOG.zh-CN.md",
-                "sha256": "075b19c4a42b4a3eeb63353f0589cca40b52018dc485e0c3e833e50baf626897"
-              }
-            }
-          }
-        },
         {
           "version": "1.0.2",
           "path": "plugins/tasks/zidunet_cumob/1.0.2/plugin.js",

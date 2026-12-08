@@ -23,8 +23,8 @@
 
 | Key | 名称 | 做什么 |
 | --- | --- | --- |
-| `cmb-video` | CMB 视频 | 通过 CUMOB 调用 Seedance 2.0 / 2.5 与 MiniMax H3 生成视频。12 个 `cmb-` 前缀模型，按秒计费，轮询取任务、下载成片。 |
-| `zidunet_cumob` | CUMOB 图像 | 通过 CUMOB 生图与参考图编辑，18 个 `cmb-` 前缀模型。 |
+| `cmb-video` | CMB Video | 通过 CUMOB 调用 Seedance 2.0 / 2.5 与 MiniMax H3 生成视频。12 个 `cmb-` 前缀模型，按秒计费，轮询取任务、下载成片。 |
+| `zidunet_cumob` | CUMOB Image | 通过 CUMOB 生图与参考图编辑，18 个 `cmb-` 前缀模型。 |
 | `zidunet_shengyun` | 声云语音平台 | 声云全套语音能力，10 个模型：合成（17 音色）、克隆、降噪、三路识别（含 119 语种）、同步转写与两段式转写、视频摘要。三条原生音频路径加 chat 路径，按次计费。 |
 
 声云早期的三个独立插件（`zidunet_sy-tts`、`zidunet_sy-asr`、`zidunet_sy-transcribe`）已全部并入 `zidunet_shengyun`，目录已移除，历史版本留在 git 记录里。
