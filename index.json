@@ -19,9 +19,9 @@
         {
           "name": "openai_image",
           "models": [
-            "doubao-seedream-4.0",
-            "doubao-seedream5.0-pro",
-            "wan2.2-t2i"
+            "cj-seedream-4.0",
+            "cj-seedream5.0-pro",
+            "cj-wan2.2-t2i"
           ]
         }
       ],
@@ -58,9 +58,9 @@
       "usageProfiles": [
         {
           "models": [
-            "doubao-seedream-4.0",
-            "doubao-seedream5.0-pro",
-            "wan2.2-t2i"
+            "cj-seedream-4.0",
+            "cj-seedream5.0-pro",
+            "cj-wan2.2-t2i"
           ],
           "schema": {
             "count": {
@@ -93,22 +93,45 @@
         }
       ],
       "models": [
-        "tx_kling-v3-0-text2video",
-        "tx_kling-v3-0-turbo-text2video",
-        "wan3.0-video",
-        "minmax-h3-r2v",
-        "seedance-2.0-lite-wetoken",
-        "seedance-2.0-lite-mini",
-        "seedance-fast-2.0-lite-wetoken",
-        "doubao-seedream-4.0",
-        "doubao-seedream5.0-pro",
-        "wan2.2-t2i"
+        "cj-kling-v3-0-text2video",
+        "cj-kling-v3-0-turbo-text2video",
+        "cj-wan3.0-video",
+        "cj-minimax-h3-r2v",
+        "cj-seedance-2.0-lite-wetoken",
+        "cj-seedance-2.0-lite-mini",
+        "cj-seedance-fast-2.0-lite-wetoken",
+        "cj-seedream-4.0",
+        "cj-seedream5.0-pro",
+        "cj-wan2.2-t2i"
       ],
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.0.7",
+      "latest": "1.1.0",
       "versions": [
+        {
+          "version": "1.1.0",
+          "path": "plugins/tasks/zidunet_chanjing/1.1.0/plugin.js",
+          "sha256": "16856e639907f28bc632d7a86a7a9ca08023cd2b81da334c7b0cce20e2041b8e",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_chanjing/README.md",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_chanjing/1.1.0/CHANGELOG.md",
+            "sha256": "8c4d83bb1ae1df3fe3ad3ce6c24fc9bd3d69c64cf8ec21f89c60491b7736c3c0",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/1.1.0/CHANGELOG.zh-CN.md",
+                "sha256": "4b406bfc0bb9b1026ec8a2a96190aed9e3e08dc85c5f4873fdf741f2d97752d1"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.7",
           "path": "plugins/tasks/zidunet_chanjing/1.0.7/plugin.js",
@@ -119,13 +142,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "448d93000d20051b2828c4c932d15e9f920f205ccd63745b58936009b990f9e0",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "33b59171bc6602cb6b3abe2d595a89d99ec3b2abfe7e1c3cf8a0be322a208011"
-              }
-            }
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_chanjing/1.0.7/CHANGELOG.md",
@@ -148,13 +165,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "448d93000d20051b2828c4c932d15e9f920f205ccd63745b58936009b990f9e0",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "33b59171bc6602cb6b3abe2d595a89d99ec3b2abfe7e1c3cf8a0be322a208011"
-              }
-            }
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_chanjing/1.0.6/CHANGELOG.md",
@@ -177,13 +188,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "448d93000d20051b2828c4c932d15e9f920f205ccd63745b58936009b990f9e0",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "33b59171bc6602cb6b3abe2d595a89d99ec3b2abfe7e1c3cf8a0be322a208011"
-              }
-            }
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_chanjing/1.0.5/CHANGELOG.md",

@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_chanjing",
-  "version": "1.0.7",
+  "version": "1.1.0",
   "cases": [
     {
       "name": "submit: r2v without material is refused",
@@ -9,7 +9,7 @@
         {
           "baseUrl": "https://shipin.wushuo224.workers.dev",
           "apiKey": "Bearer_test",
-          "model": "minmax-h3-r2v",
+          "model": "cj-minimax-h3-r2v",
           "requestBody": {
             "prompt": "a dancer turns"
           }
@@ -24,7 +24,7 @@
         {
           "baseUrl": "https://shipin.wushuo224.workers.dev",
           "apiKey": "k",
-          "model": "minmax-h3-r2v",
+          "model": "cj-minimax-h3-r2v",
           "requestBody": {
             "prompt": "a dancer turns",
             "videos": [
@@ -68,7 +68,7 @@
         {
           "baseUrl": "https://shipin.wushuo224.workers.dev",
           "apiKey": "k",
-          "model": "minmax-h3-r2v",
+          "model": "cj-minimax-h3-r2v",
           "requestBody": {
             "prompt": "x",
             "ref_resources": [
@@ -114,7 +114,7 @@
         {
           "baseUrl": "https://shipin.wushuo224.workers.dev",
           "apiKey": "k",
-          "model": "minmax-h3-r2v",
+          "model": "cj-minimax-h3-r2v",
           "requestBody": {
             "prompt": "x",
             "image": "https://cdn.example/c.png"

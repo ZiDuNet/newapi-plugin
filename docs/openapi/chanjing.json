@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "蝉镜 AI 创作 · 接口文档",
-    "version": "1.0.7",
-    "description": "蝉镜 AI 创作能力，经 Cloudflare Worker 中转层接入 New API 网关（插件 `zidunet_chanjing` 1.0.7）。\n\n- 生图：`POST /v1/images/generations`，OpenAI Images 协议，**同步**返回，实测 14–20 秒/张（清晰度越低越快）。\n- 生视频：`POST /v1/videos`，OpenAI Videos 协议，**异步**返回 task_id，再轮询 `/v1/videos/{task_id}`，完成后 `/content` 下载。\n- 稳定通道：任务总是可以先落到 `POST /v1/tasks/zidunet_chanjing`，不受同步接口 30 秒超时影响，n>1 或长视频推荐走这条。\n- 素材只接受**公网 http(s) URL**，不吃 base64、不吃 multipart。\n\n**两个必读的坑**\n1. 视频清晰度只能用 `clarity: \"1080p\"`（带 p）。传 `720` / `720p` / `480` / `2K` / `2048` 一律 `参数无效`；不传则默认 480p（854×480）。`size` 对视频**完全无效**，只用于推比例。\n2. 上游是自建 Cloudflare Worker，渠道 Base URL 填 Worker 域名；Worker 换域名时改渠道级 `base_url` 配置，不用重装插件。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。\n\n插件 zidunet_chanjing@1.0.7；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
+    "version": "1.1.0",
+    "description": "蝉镜 AI 创作能力，经 Cloudflare Worker 中转层接入 New API 网关（插件 `zidunet_chanjing` 1.0.7）。\n\n- 生图：`POST /v1/images/generations`，OpenAI Images 协议，**同步**返回，实测 14–20 秒/张（清晰度越低越快）。\n- 生视频：`POST /v1/videos`，OpenAI Videos 协议，**异步**返回 task_id，再轮询 `/v1/videos/{task_id}`，完成后 `/content` 下载。\n- 稳定通道：任务总是可以先落到 `POST /v1/tasks/zidunet_chanjing`，不受同步接口 30 秒超时影响，n>1 或长视频推荐走这条。\n- 素材只接受**公网 http(s) URL**，不吃 base64、不吃 multipart。\n\n**两个必读的坑**\n1. 视频清晰度只能用 `clarity: \"1080p\"`（带 p）。传 `720` / `720p` / `480` / `2K` / `2048` 一律 `参数无效`；不传则默认 480p（854×480）。`size` 对视频**完全无效**，只用于推比例。\n2. 上游是自建 Cloudflare Worker，渠道 Base URL 填 Worker 域名；Worker 换域名时改渠道级 `base_url` 配置，不用重装插件。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。\n\n插件 zidunet_chanjing@1.1.0；模型名统一 cj- 前缀；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
     "contact": {
       "name": "Shuo AI API",
       "url": "https://aiapi.leefun.top"
@@ -73,7 +73,7 @@
                         "properties": {
                           "id": {
                             "type": "string",
-                            "example": "wan3.0-video"
+                            "example": "cj-wan3.0-video"
                           },
                           "object": {
                             "type": "string",
@@ -120,7 +120,7 @@
           "01 图像"
         ],
         "summary": "蝉镜生图（同步）",
-        "description": "同步返回 `data[].url`。实测：`wan2.2-t2i` 16:9 约 17 秒出 1280×720 PNG；`doubao-seedream-4.0` 9:16 约 14 秒。\n\n**n>1 有超时风险**：单张 14–20 秒，`n=2` 实测超过 30 秒被网关读超时切断（HTTP 000）。要一次多张请走 `POST /v1/tasks/zidunet_chanjing`。\n\n清晰度：`clarity` 只认整数档 1024 / 2048 / 4096（也接受 1k / 2k / 4k），各模型封顶不同；不传默认 2048。",
+        "description": "同步返回 `data[].url`。实测：`cj-wan2.2-t2i` 16:9 约 17 秒出 1280×720 PNG；`cj-seedream-4.0` 9:16 约 14 秒。\n\n**n>1 有超时风险**：单张 14–20 秒，`n=2` 实测超过 30 秒被网关读超时切断（HTTP 000）。要一次多张请走 `POST /v1/tasks/zidunet_chanjing`。\n\n清晰度：`clarity` 只认整数档 1024 / 2048 / 4096（也接受 1k / 2k / 4k），各模型封顶不同；不传默认 2048。",
         "operationId": "chanjingImageGenerate",
         "requestBody": {
           "required": true,
@@ -133,7 +133,7 @@
                 "Wan 2.2 文生图": {
                   "summary": "实测 17 秒，16:9 → 1280×720 PNG",
                   "value": {
-                    "model": "wan2.2-t2i",
+                    "model": "cj-wan2.2-t2i",
                     "prompt": "水彩风格的江南水乡，清晨薄雾",
                     "n": 1,
                     "aspect_ratio": "16:9"
@@ -142,7 +142,7 @@
                 "Seedream 4.0 竖图": {
                   "summary": "实测 14 秒，9:16",
                   "value": {
-                    "model": "doubao-seedream-4.0",
+                    "model": "cj-seedream-4.0",
                     "prompt": "赛博朋克风格的重庆夜景，霓虹倒影",
                     "n": 1,
                     "aspect_ratio": "9:16"
@@ -151,7 +151,7 @@
                 "Seedream 4K": {
                   "summary": "4096 档，出图更慢也更贵",
                   "value": {
-                    "model": "doubao-seedream-4.0",
+                    "model": "cj-seedream-4.0",
                     "prompt": "国风水墨的长江三峡，留白构图",
                     "aspect_ratio": "16:9",
                     "clarity": 4096
@@ -205,7 +205,7 @@
           "02 视频"
         ],
         "summary": "蝉镜生视频 · 创建任务",
-        "description": "只接受 JSON body。返回 `{id, status:\"queued\"}`，随后轮询。\n\n实测（`wan3.0-video`，5 秒 16:9）：创建后 `queued` 停留 60–90 秒，全程约 95 秒完成；不传 `clarity` 出 854×480，传 `\"1080p\"` 出 1920×1080。\n\n能力矩阵：`wan3.0-video` 文生 / 图生 / 首尾帧；`tx_kling-v3-0-*` 文生；`minmax-h3-r2v` 参考图 / 参考视频。`seedance-*` 三个模型无上游报价，调用必失败，不要对客户开放。",
+        "description": "只接受 JSON body。返回 `{id, status:\"queued\"}`，随后轮询。\n\n实测（`cj-wan3.0-video`，5 秒 16:9）：创建后 `queued` 停留 60–90 秒，全程约 95 秒完成；不传 `clarity` 出 854×480，传 `\"1080p\"` 出 1920×1080。\n\n能力矩阵：`cj-wan3.0-video` 文生 / 图生 / 首尾帧；`tx_kling-v3-0-*` 文生；`cj-minimax-h3-r2v` 参考图 / 参考视频。`seedance-*` 三个模型无上游报价，调用必失败，不要对客户开放。",
         "operationId": "chanjingVideoCreate",
         "requestBody": {
           "required": true,
@@ -218,7 +218,7 @@
                 "文生视频（1080p，推荐）": {
                   "summary": "实测 95 秒，1920×1080 / 5s / 9.7MB",
                   "value": {
-                    "model": "wan3.0-video",
+                    "model": "cj-wan3.0-video",
                     "prompt": "航拍海岸线，清晨薄雾，镜头缓慢右移",
                     "seconds": 5,
                     "aspect_ratio": "16:9",
@@ -228,7 +228,7 @@
                 "图生视频": {
                   "summary": "用公网图当首帧",
                   "value": {
-                    "model": "wan3.0-video",
+                    "model": "cj-wan3.0-video",
                     "prompt": "镜头缓慢推进，人物微微一笑",
                     "seconds": 5,
                     "aspect_ratio": "9:16",
@@ -238,7 +238,7 @@
                 "首尾帧": {
                   "summary": "start_frame + end_frame 一起给",
                   "value": {
-                    "model": "wan3.0-video",
+                    "model": "cj-wan3.0-video",
                     "prompt": "平滑过渡，镜头不切",
                     "seconds": 5,
                     "aspect_ratio": "16:9",
@@ -249,7 +249,7 @@
                 "参考视频（r2v）": {
                   "summary": "让模型模仿参考视频的运镜",
                   "value": {
-                    "model": "minmax-h3-r2v",
+                    "model": "cj-minimax-h3-r2v",
                     "prompt": "模仿参考视频的运镜与节奏，主体换成跑车",
                     "seconds": 5,
                     "aspect_ratio": "16:9",
@@ -275,7 +275,7 @@
                     "value": {
                       "id": "task_qjZHBqA0xU3W2P3vVeclrQoIanwFQzkl",
                       "object": "video",
-                      "model": "wan3.0-video",
+                      "model": "cj-wan3.0-video",
                       "status": "queued",
                       "progress": 0,
                       "created_at": 1796597358
@@ -326,7 +326,7 @@
                     "value": {
                       "id": "task_qjZHBqA0xU3W2P3vVeclrQoIanwFQzkl",
                       "object": "video",
-                      "model": "wan3.0-video",
+                      "model": "cj-wan3.0-video",
                       "status": "queued",
                       "progress": 0,
                       "created_at": 1796597358
@@ -336,7 +336,7 @@
                     "value": {
                       "id": "task_qjZHBqA0xU3W2P3vVeclrQoIanwFQzkl",
                       "object": "video",
-                      "model": "wan3.0-video",
+                      "model": "cj-wan3.0-video",
                       "status": "completed",
                       "progress": 100,
                       "created_at": 1796597358,
@@ -412,7 +412,7 @@
               "examples": {
                 "两张图": {
                   "value": {
-                    "model": "doubao-seedream-4.0",
+                    "model": "cj-seedream-4.0",
                     "prompt": "赛博朋克风格的重庆夜景",
                     "n": 2,
                     "aspect_ratio": "9:16"
@@ -440,7 +440,7 @@
                     },
                     "model": {
                       "type": "string",
-                      "example": "doubao-seedream-4.0"
+                      "example": "cj-seedream-4.0"
                     },
                     "status": {
                       "type": "string",
@@ -613,12 +613,12 @@
           "model": {
             "type": "string",
             "enum": [
-              "doubao-seedream-4.0",
-              "doubao-seedream5.0-pro",
-              "wan2.2-t2i"
+              "cj-seedream-4.0",
+              "cj-seedream5.0-pro",
+              "cj-wan2.2-t2i"
             ],
-            "description": "图片模型。清晰度上限：seedream-4.0 → 4096，seedream5.0-pro → 2048，wan2.2-t2i → 4096",
-            "example": "wan2.2-t2i"
+            "description": "图片模型。清晰度上限：seedream-4.0 → 4096，seedream5.0-pro → 2048，cj-wan2.2-t2i → 4096",
+            "example": "cj-wan2.2-t2i"
           },
           "prompt": {
             "type": "string",
@@ -700,16 +700,16 @@
           "model": {
             "type": "string",
             "enum": [
-              "wan3.0-video",
-              "tx_kling-v3-0-text2video",
-              "tx_kling-v3-0-turbo-text2video",
-              "minmax-h3-r2v",
-              "seedance-2.0-lite-wetoken",
-              "seedance-2.0-lite-mini",
-              "seedance-fast-2.0-lite-wetoken"
+              "cj-wan3.0-video",
+              "cj-kling-v3-0-text2video",
+              "cj-kling-v3-0-turbo-text2video",
+              "cj-minimax-h3-r2v",
+              "cj-seedance-2.0-lite-wetoken",
+              "cj-seedance-2.0-lite-mini",
+              "cj-seedance-fast-2.0-lite-wetoken"
             ],
             "description": "视频模型。`seedance-*` 三个模型上游**没有公开报价**，可调用但没有价格参考，建议先小批量试再定价；其余四个有明确上游单价。",
-            "example": "wan3.0-video"
+            "example": "cj-wan3.0-video"
           },
           "prompt": {
             "type": "string",
@@ -791,7 +791,7 @@
           },
           "model": {
             "type": "string",
-            "example": "wan3.0-video"
+            "example": "cj-wan3.0-video"
           },
           "status": {
             "type": "string",
@@ -819,7 +819,7 @@
           },
           "model": {
             "type": "string",
-            "example": "wan3.0-video"
+            "example": "cj-wan3.0-video"
           },
           "status": {
             "type": "string",
@@ -938,7 +938,7 @@
             },
             "example": {
               "error": {
-                "message": "model wan3.0-video not found",
+                "message": "model cj-wan3.0-video not found",
                 "type": "model_not_found"
               }
             }
