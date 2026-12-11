@@ -256,6 +256,20 @@
         }
       ],
       "usageSchema": {
+        "resolution": {
+          "enum": [
+            "480p",
+            "720p",
+            "768p",
+            "1080p",
+            "2K",
+            "4k"
+          ],
+          "description": {
+            "en": "Output resolution tier",
+            "zh": "输出分辨率档位"
+          }
+        },
         "seconds": {
           "type": "number",
           "unit": "second",
@@ -269,6 +283,7 @@
         {
           "label": "10 秒",
           "facts": {
+            "resolution": "1080p",
             "seconds": 10
           }
         }
@@ -284,6 +299,18 @@
             "cmb-seedance-2.0-fast-enterprise"
           ],
           "schema": {
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p",
+                "4k"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              }
+            },
             "seconds": {
               "type": "number",
               "unit": "second",
@@ -295,20 +322,23 @@
           },
           "examples": [
             {
-              "label": "cmb-seedance-2.0 · 5s",
+              "label": "cmb-seedance-2.0 · 480p · 5s",
               "facts": {
+                "resolution": "480p",
                 "seconds": 5
               }
             },
             {
-              "label": "cmb-seedance-2.0 · 10s",
+              "label": "cmb-seedance-2.0 · 1080p · 5s",
               "facts": {
-                "seconds": 10
+                "resolution": "1080p",
+                "seconds": 5
               }
             },
             {
-              "label": "cmb-seedance-2.0 · 15s",
+              "label": "cmb-seedance-2.0 · 1080p · 15s",
               "facts": {
+                "resolution": "1080p",
                 "seconds": 15
               }
             }
@@ -320,6 +350,17 @@
             "cmb-seedance-2.5-enterprise"
           ],
           "schema": {
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              }
+            },
             "seconds": {
               "type": "number",
               "unit": "second",
@@ -331,14 +372,23 @@
           },
           "examples": [
             {
-              "label": "cmb-seedance-2.5 · 10s",
+              "label": "cmb-seedance-2.5 · 480p · 10s",
               "facts": {
+                "resolution": "480p",
                 "seconds": 10
               }
             },
             {
-              "label": "cmb-seedance-2.5 · 30s",
+              "label": "cmb-seedance-2.5 · 1080p · 10s",
               "facts": {
+                "resolution": "1080p",
+                "seconds": 10
+              }
+            },
+            {
+              "label": "cmb-seedance-2.5 · 1080p · 30s",
+              "facts": {
+                "resolution": "1080p",
                 "seconds": 30
               }
             }
@@ -350,6 +400,15 @@
             "cmb-minimax-h3-enterprise"
           ],
           "schema": {
+            "resolution": {
+              "enum": [
+                "768p"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              }
+            },
             "seconds": {
               "type": "number",
               "unit": "second",
@@ -361,20 +420,16 @@
           },
           "examples": [
             {
-              "label": "cmb-minimax-h3 · 5s",
-              "facts": {
-                "seconds": 5
-              }
-            },
-            {
               "label": "cmb-minimax-h3 · 10s",
               "facts": {
+                "resolution": "768p",
                 "seconds": 10
               }
             },
             {
               "label": "cmb-minimax-h3 · 15s",
               "facts": {
+                "resolution": "768p",
                 "seconds": 15
               }
             }
@@ -386,6 +441,15 @@
             "cmb-minimax-h3-2k-enterprise"
           ],
           "schema": {
+            "resolution": {
+              "enum": [
+                "2K"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              }
+            },
             "seconds": {
               "type": "number",
               "unit": "second",
@@ -399,12 +463,14 @@
             {
               "label": "cmb-minimax-h3-2k · 10s",
               "facts": {
+                "resolution": "2K",
                 "seconds": 10
               }
             },
             {
               "label": "cmb-minimax-h3-2k · 15s",
               "facts": {
+                "resolution": "2K",
                 "seconds": 15
               }
             }
@@ -428,8 +494,27 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.7.0",
+      "latest": "1.8.0",
       "versions": [
+        {
+          "version": "1.8.0",
+          "path": "plugins/tasks/zidunet_cmb-video/1.8.0/plugin.js",
+          "sha256": "efc461cfd7fc8c6db38655d6953c38bb214e7eaafdfa1dc6c38f0046d186608d",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://api.cumob.com",
+          "auth": "api_key",
+          "changelog": {
+            "path": "plugins/tasks/zidunet_cmb-video/1.8.0/CHANGELOG.md",
+            "sha256": "fd00fc16156c34f15b349e24e5b2491796828cb6055eba2bfed4df064b17fd8a",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_cmb-video/1.8.0/CHANGELOG.zh-CN.md",
+                "sha256": "7004f2978fef1d73af5f9de69b5eb0d87a853ca3f9aa89c6b8fcadee879b8248"
+              }
+            }
+          }
+        },
         {
           "version": "1.7.0",
           "path": "plugins/tasks/zidunet_cmb-video/1.7.0/plugin.js",

@@ -1409,6 +1409,129 @@
           "resolution": "1080p"
         }
       }
+    },
+    {
+      "name": "usage: resolution is reported and case-normalised",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 12,
+            "resolution": "1080P"
+          }
+        }
+      ],
+      "expected": {
+        "seconds": 12,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "name": "usage: h3 reports the tier its model id fixes",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "model": "cmb-minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10,
+            "resolution": "1080p"
+          }
+        }
+      ],
+      "expected": {
+        "seconds": 10,
+        "resolution": "768p"
+      }
+    },
+    {
+      "name": "usage: h3 2k model reports 2K",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "model": "cmb-minimax-h3-2k",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10
+          }
+        }
+      ],
+      "expected": {
+        "seconds": 10,
+        "resolution": "2K"
+      }
+    },
+    {
+      "name": "usage: unknown tier is passed through for the fallback price",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 5,
+            "resolution": "1440p"
+          }
+        }
+      ],
+      "expected": {
+        "seconds": 5,
+        "resolution": "1440p"
+      }
+    },
+    {
+      "name": "submit: h3 caches the tier it will bill",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "model": "cmb-minimax-h3",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 10
+          }
+        },
+        {
+          "body": {
+            "id": "cmb_1",
+            "status": "queued"
+          }
+        }
+      ],
+      "expected": {
+        "taskId": "cmb_1",
+        "taskData": {
+          "id": "cmb_1",
+          "status": "queued",
+          "zidunet_resolution": "768p"
+        }
+      }
+    },
+    {
+      "name": "usage: completion reports the cached tier",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "zidunet_resolution": "2K"
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "status": "succeeded",
+          "duration": "10"
+        }
+      ],
+      "expected": {
+        "seconds": 10,
+        "resolution": "2K"
+      }
     }
   ]
 }
