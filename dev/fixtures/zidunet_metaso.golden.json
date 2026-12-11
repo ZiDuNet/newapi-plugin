@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_metaso",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "cases": [
     {
       "name": "submit: H3 text-to-video defaults to 768P 5s 16:9",
@@ -798,6 +798,162 @@
           "duration": 5,
           "ratio": "16:9",
           "generate_tail_frame": true
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "channel config: off is applied when the request says nothing",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "config": {
+            "context_ir": "off"
+          },
+          "requestBody": {
+            "prompt": "p"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://metaso.cn/api/minimax/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "model": "MiniMax-H3",
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
+          "resolution": "768P",
+          "duration": 5,
+          "ratio": "16:9",
+          "context_ir_enabled": false
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "channel config: on is applied when the request says nothing",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "config": {
+            "context_ir": "on"
+          },
+          "requestBody": {
+            "prompt": "p"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://metaso.cn/api/minimax/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "model": "MiniMax-H3",
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
+          "resolution": "768P",
+          "duration": 5,
+          "ratio": "16:9",
+          "context_ir_enabled": true
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "channel config: inherit sends nothing and leaves it to the console",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "config": {
+            "context_ir": "inherit"
+          },
+          "requestBody": {
+            "prompt": "p"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://metaso.cn/api/minimax/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "model": "MiniMax-H3",
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
+          "resolution": "768P",
+          "duration": 5,
+          "ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "channel config: the request overrides an always-off channel",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "config": {
+            "context_ir": "off"
+          },
+          "requestBody": {
+            "prompt": "p",
+            "context_ir_enabled": true
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://metaso.cn/api/minimax/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "model": "MiniMax-H3",
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
+          "resolution": "768P",
+          "duration": 5,
+          "ratio": "16:9",
+          "context_ir_enabled": true
         },
         "action": "text_to_video"
       }

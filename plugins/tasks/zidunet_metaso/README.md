@@ -57,7 +57,13 @@ u("resolution") == "1080p" ? tier("1080p", (u("seconds") * 0.109 + u("input_vide
 
 不用 H3 以外的模型的话，渠道里只勾 `MiniMax-H3` 就行，别的行连出现的机会都没有。
 
-## Context IR 开关（1.0.3 起）
+## Context IR 开关（1.0.3 / 1.0.4）
+
+**渠道级**（1.0.4，推荐）：渠道设置页「Context IR 提示词增强」三选一，默认**强制关闭**。改一次，本渠道所有任务都不跑增强，调用方不用改代码。
+
+**请求级**（1.0.3）：`context_ir_enabled` 字段，顶层或 `metadata` 里都认。
+
+优先级：请求体 > 渠道设置 > 秘塔控制台。
 
 H3 的提示词增强是**按请求固定收 8.74 积分**（`GET /api/h3/prices` 的 `contextIr.creditPerRequest`），跟时长、分辨率、图片数都无关，也不参与 >15s 翻倍。
 
