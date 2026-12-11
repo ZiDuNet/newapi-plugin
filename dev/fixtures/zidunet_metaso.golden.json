@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_metaso",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "cases": [
     {
       "name": "submit: H3 text-to-video defaults to 768P 5s 16:9",
@@ -10,7 +10,9 @@
           "baseUrl": "https://metaso.cn/api/minimax",
           "apiKey": "k",
           "model": "MiniMax-H3",
-          "requestBody": { "prompt": "a cat naps in the sun" }
+          "requestBody": {
+            "prompt": "a cat naps in the sun"
+          }
         }
       ],
       "expected": {
@@ -23,7 +25,12 @@
         },
         "body": {
           "model": "MiniMax-H3",
-          "content": [{ "type": "text", "text": "a cat naps in the sun" }],
+          "content": [
+            {
+              "type": "text",
+              "text": "a cat naps in the sun"
+            }
+          ],
           "resolution": "768P",
           "duration": 5,
           "ratio": "16:9"
@@ -39,7 +46,14 @@
           "baseUrl": "",
           "apiKey": "k",
           "model": "MiniMax-H3",
-          "requestBody": { "prompt": "p", "resolution": "2k", "duration": 10, "metadata": { "ratio": "21:9" } }
+          "requestBody": {
+            "prompt": "p",
+            "resolution": "2k",
+            "duration": 10,
+            "metadata": {
+              "ratio": "21:9"
+            }
+          }
         }
       ],
       "expected": {
@@ -52,7 +66,12 @@
         },
         "body": {
           "model": "MiniMax-H3",
-          "content": [{ "type": "text", "text": "p" }],
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
           "resolution": "2K",
           "duration": 10,
           "ratio": "21:9"
@@ -70,7 +89,10 @@
           "requestBody": {
             "prompt": "p",
             "duration": 6,
-            "metadata": { "first_frame_image": "https://a/1.png", "last_frame_image": "https://a/2.png" }
+            "metadata": {
+              "first_frame_image": "https://a/1.png",
+              "last_frame_image": "https://a/2.png"
+            }
           }
         }
       ],
@@ -85,9 +107,24 @@
         "body": {
           "model": "MiniMax-H3",
           "content": [
-            { "type": "text", "text": "p" },
-            { "type": "image_url", "role": "first_frame", "image_url": { "url": "https://a/1.png" } },
-            { "type": "image_url", "role": "last_frame", "image_url": { "url": "https://a/2.png" } }
+            {
+              "type": "text",
+              "text": "p"
+            },
+            {
+              "type": "image_url",
+              "role": "first_frame",
+              "image_url": {
+                "url": "https://a/1.png"
+              }
+            },
+            {
+              "type": "image_url",
+              "role": "last_frame",
+              "image_url": {
+                "url": "https://a/2.png"
+              }
+            }
           ],
           "resolution": "768P",
           "duration": 6,
@@ -103,7 +140,11 @@
         {
           "apiKey": "k",
           "model": "MiniMax-H3",
-          "requestBody": { "prompt": "p", "resolution": "2K", "duration": 20 }
+          "requestBody": {
+            "prompt": "p",
+            "resolution": "2K",
+            "duration": 20
+          }
         }
       ],
       "expectedError": "2K accepts 4-15 seconds on this model"
@@ -115,7 +156,10 @@
         {
           "apiKey": "k",
           "model": "MiniMax-H3",
-          "requestBody": { "prompt": "p", "resolution": "8K" }
+          "requestBody": {
+            "prompt": "p",
+            "resolution": "8K"
+          }
         }
       ],
       "expectedError": "resolution 8K is not supported"
@@ -129,7 +173,12 @@
           "model": "MiniMax-H3",
           "requestBody": {
             "prompt": "p",
-            "metadata": { "first_frame_image": "https://a/1.png", "reference_video": ["https://a/1.mp4"] }
+            "metadata": {
+              "first_frame_image": "https://a/1.png",
+              "reference_video": [
+                "https://a/1.mp4"
+              ]
+            }
           }
         }
       ],
@@ -142,7 +191,12 @@
         {
           "apiKey": "k",
           "model": "MiniMax-H3",
-          "requestBody": { "prompt": "p", "metadata": { "ratio": "adaptive" } }
+          "requestBody": {
+            "prompt": "p",
+            "metadata": {
+              "ratio": "adaptive"
+            }
+          }
         }
       ],
       "expectedError": "adaptive ratio needs at least one media input"
@@ -154,7 +208,11 @@
         {
           "apiKey": "k",
           "model": "seedance-2.0",
-          "requestBody": { "prompt": "p", "resolution": "4K", "duration": 5 }
+          "requestBody": {
+            "prompt": "p",
+            "resolution": "4K",
+            "duration": 5
+          }
         }
       ],
       "expected": {
@@ -167,7 +225,12 @@
         },
         "body": {
           "model": "seedance-2.0",
-          "content": [{ "type": "text", "text": "p" }],
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
           "resolution": "4k",
           "duration": 5,
           "ratio": "16:9"
@@ -182,7 +245,10 @@
         {
           "apiKey": "k",
           "model": "happywan",
-          "requestBody": { "prompt": "p", "duration": 45 }
+          "requestBody": {
+            "prompt": "p",
+            "duration": 45
+          }
         }
       ],
       "expected": {
@@ -195,7 +261,12 @@
         },
         "body": {
           "model": "happywan",
-          "content": [{ "type": "text", "text": "p" }],
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
           "resolution": "1080p",
           "duration": 45,
           "ratio": "16:9"
@@ -210,9 +281,18 @@
         {
           "apiKey": "k",
           "model": "MiniMax-H3",
-          "requestBody": { "prompt": "p", "resolution": "1080p", "duration": 8 }
+          "requestBody": {
+            "prompt": "p",
+            "resolution": "1080p",
+            "duration": 8
+          }
         },
-        { "statusCode": 200, "body": { "task_id": "424010985738629" } }
+        {
+          "statusCode": 200,
+          "body": {
+            "task_id": "424010985738629"
+          }
+        }
       ],
       "expected": {
         "taskId": "424010985738629",
@@ -228,8 +308,17 @@
       "name": "submit-response: a reply without task id fails",
       "hook": "parseSubmitResponse",
       "args": [
-        { "apiKey": "k", "model": "MiniMax-H3", "requestBody": { "prompt": "p" } },
-        { "statusCode": 200, "body": {} }
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "requestBody": {
+            "prompt": "p"
+          }
+        },
+        {
+          "statusCode": 200,
+          "body": {}
+        }
       ],
       "expectedError": "missing task_id"
     },
@@ -237,26 +326,58 @@
       "name": "submit-response: vendor error envelope is surfaced",
       "hook": "parseSubmitResponse",
       "args": [
-        { "apiKey": "k", "model": "MiniMax-H3", "requestBody": { "prompt": "p" } },
-        { "statusCode": 200, "body": { "error": { "message": "quota exhausted" } } }
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "requestBody": {
+            "prompt": "p"
+          }
+        },
+        {
+          "statusCode": 200,
+          "body": {
+            "error": {
+              "message": "quota exhausted"
+            }
+          }
+        }
       ],
       "expectedError": "quota exhausted"
     },
     {
       "name": "query: task id is addressed on the v2 path",
       "hook": "buildQueryRequest",
-      "args": [{ "taskId": "424010985738629", "apiKey": "k", "model": "MiniMax-H3" }],
+      "args": [
+        {
+          "taskId": "424010985738629",
+          "apiKey": "k",
+          "model": "MiniMax-H3"
+        }
+      ],
       "expected": {
         "url": "https://metaso.cn/api/minimax/v2/query/video_generation/424010985738629",
         "method": "GET",
-        "headers": { "Accept": "application/json", "Authorization": "Bearer k" }
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        }
       }
     },
     {
       "name": "task-result: processing is a running task, not a failure",
       "hook": "parseTaskResult",
-      "args": [{}, { "task": { "id": "1", "status": "processing" } }],
-      "expected": { "status": "IN_PROGRESS" }
+      "args": [
+        {},
+        {
+          "task": {
+            "id": "1",
+            "status": "processing"
+          }
+        }
+      ],
+      "expected": {
+        "status": "IN_PROGRESS"
+      }
     },
     {
       "name": "task-result: succeeded returns the signed video url",
@@ -267,24 +388,60 @@
           "task": {
             "id": "1",
             "status": "succeeded",
-            "content": { "url": "https://cdn/x.mp4" },
-            "usage": { "total_seconds": 6.0, "output_seconds": 6.0, "input_seconds": 0.0, "input_image_count": 1 }
+            "content": {
+              "url": "https://cdn/x.mp4"
+            },
+            "usage": {
+              "total_seconds": 6.0,
+              "output_seconds": 6.0,
+              "input_seconds": 0.0,
+              "input_image_count": 1
+            }
           }
         }
       ],
-      "expected": { "status": "SUCCESS", "url": "https://cdn/x.mp4" }
+      "expected": {
+        "status": "SUCCESS",
+        "url": "https://cdn/x.mp4"
+      }
     },
     {
       "name": "task-result: failure carries the vendor message",
       "hook": "parseTaskResult",
-      "args": [{}, { "task": { "id": "1", "status": "failed", "error": { "code": "X", "message": "boom" } } }],
-      "expected": { "status": "FAILURE", "reason": "boom" }
+      "args": [
+        {},
+        {
+          "task": {
+            "id": "1",
+            "status": "failed",
+            "error": {
+              "code": "X",
+              "message": "boom"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "status": "FAILURE",
+        "reason": "boom"
+      }
     },
     {
       "name": "task-result: unknown status must not look like progress",
       "hook": "parseTaskResult",
-      "args": [{}, { "task": { "id": "1", "status": "weird" } }],
-      "expected": { "status": "UNKNOWN", "reason": "unknown metaso status: weird" }
+      "args": [
+        {},
+        {
+          "task": {
+            "id": "1",
+            "status": "weird"
+          }
+        }
+      ],
+      "expected": {
+        "status": "UNKNOWN",
+        "reason": "unknown metaso status: weird"
+      }
     },
     {
       "name": "usage: request estimate reports seconds and resolution",
@@ -297,54 +454,127 @@
             "prompt": "p",
             "resolution": "2K",
             "duration": 12,
-            "metadata": { "images": ["https://a/1.png"] }
+            "metadata": {
+              "images": [
+                "https://a/1.png"
+              ]
+            }
           }
         }
       ],
-      "expected": { "seconds": 12, "resolution": "2K", "input_images": 1, "input_video_seconds": 0 }
+      "expected": {
+        "seconds": 12,
+        "resolution": "2K",
+        "input_images": 1,
+        "input_video_seconds": 0
+      }
     },
     {
       "name": "usage: settlement takes seconds from usage and resolution from the task",
       "hook": "extractUsageOnComplete",
       "args": [
-        { "data": { "task_id": "1", "declared_model": "MiniMax-H3", "resolution": "2K", "duration": 12 } },
-        { "status": "SUCCESS" },
+        {
+          "data": {
+            "task_id": "1",
+            "declared_model": "MiniMax-H3",
+            "resolution": "2K",
+            "duration": 12
+          }
+        },
+        {
+          "status": "SUCCESS"
+        },
         {
           "task": {
             "id": "1",
             "status": "succeeded",
-            "usage": { "total_seconds": 12.0, "output_seconds": 12.0, "input_seconds": 0.0, "input_image_count": 1 }
+            "usage": {
+              "total_seconds": 12.0,
+              "output_seconds": 12.0,
+              "input_seconds": 0.0,
+              "input_image_count": 1
+            }
           }
         }
       ],
-      "expected": { "seconds": 12, "input_images": 1, "input_video_seconds": 0, "resolution": "2K" }
+      "expected": {
+        "seconds": 12,
+        "input_images": 1,
+        "input_video_seconds": 0,
+        "resolution": "2K"
+      }
     },
     {
       "name": "artifacts: a successful task exposes one video",
       "hook": "listArtifacts",
-      "args": [{ "status": "SUCCESS", "url": "https://cdn/x.mp4" }],
-      "expected": [{ "key": "video", "type": "video", "mimeType": "video/mp4" }]
+      "args": [
+        {
+          "status": "SUCCESS",
+          "url": "https://cdn/x.mp4"
+        }
+      ],
+      "expected": [
+        {
+          "key": "video",
+          "type": "video",
+          "mimeType": "video/mp4"
+        }
+      ]
     },
     {
       "name": "artifacts: a running task exposes nothing",
       "hook": "listArtifacts",
-      "args": [{ "status": "IN_PROGRESS", "url": "https://cdn/x.mp4" }],
+      "args": [
+        {
+          "status": "IN_PROGRESS",
+          "url": "https://cdn/x.mp4"
+        }
+      ],
       "expected": []
     },
     {
       "name": "content: the signed url is fetched without channel credentials",
       "hook": "buildContentRequest",
-      "args": [{ "artifactKey": "video", "url": "https://cdn/x.mp4", "clientRequest": { "method": "GET" } }],
-      "expected": { "url": "https://cdn/x.mp4", "method": "GET", "credentialless": true }
+      "args": [
+        {
+          "artifactKey": "video",
+          "url": "https://cdn/x.mp4",
+          "clientRequest": {
+            "method": "GET"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://cdn/x.mp4",
+        "method": "GET",
+        "credentialless": true
+      }
     },
     {
       "name": "openai video: size is read as the resolution tier",
       "hook": "protocols.openai_video.decodeRequest",
-      "args": [{ "body": { "kind": "json", "value": { "model": "MiniMax-H3", "prompt": "p", "size": "1080p", "seconds": 6 } } }],
+      "args": [
+        {
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "MiniMax-H3",
+              "prompt": "p",
+              "size": "1080p",
+              "seconds": 6
+            }
+          }
+        }
+      ],
       "expected": {
         "kind": "submit",
         "action": "text_to_video",
-        "requestBody": { "model": "MiniMax-H3", "prompt": "p", "duration": 6, "resolution": "1080p" }
+        "requestBody": {
+          "model": "MiniMax-H3",
+          "prompt": "p",
+          "duration": 6,
+          "resolution": "1080p"
+        }
       }
     },
     {
@@ -356,7 +586,12 @@
             "kind": "json",
             "value": {
               "model": "MiniMax-H3",
-              "content": [{ "type": "text", "text": "p" }],
+              "content": [
+                {
+                  "type": "text",
+                  "text": "p"
+                }
+              ],
               "resolution": "768P",
               "duration": 5,
               "ratio": "16:9"
@@ -372,12 +607,50 @@
           "model": "MiniMax-H3",
           "vendorBody": {
             "model": "MiniMax-H3",
-            "content": [{ "type": "text", "text": "p" }],
+            "content": [
+              {
+                "type": "text",
+                "text": "p"
+              }
+            ],
             "resolution": "768P",
             "duration": 5,
             "ratio": "16:9"
           }
         }
+      }
+    },
+    {
+      "name": "usage: a task without input counts still reports zeros",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "data": {
+            "task_id": "1",
+            "declared_model": "MiniMax-H3",
+            "resolution": "480p",
+            "duration": 5
+          }
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "task": {
+            "id": "1",
+            "status": "succeeded",
+            "usage": {
+              "total_seconds": 5.0,
+              "output_seconds": 5.0
+            }
+          }
+        }
+      ],
+      "expected": {
+        "seconds": 5,
+        "input_images": 0,
+        "input_video_seconds": 0,
+        "resolution": "480p"
       }
     }
   ]

@@ -1164,8 +1164,31 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": [
+        {
+          "version": "1.0.2",
+          "path": "plugins/tasks/zidunet_metaso/1.0.2/plugin.js",
+          "sha256": "9c6cea73af65af42f69d3703bfdf7140aa852e99dd5dc7f2280674f7e64c8c84",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://metaso.cn/api/minimax",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_metaso/README.md",
+            "sha256": "6658b46553851dc31159cf87c934fc7c1968c9373de3bf9def32401ccd672512"
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_metaso/1.0.2/CHANGELOG.md",
+            "sha256": "5be62e6336a26c0eb14fe497d606035c14cee543153122da0defcdc745d209f4",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_metaso/1.0.2/CHANGELOG.zh-CN.md",
+                "sha256": "09b25af34d0db4c1183e8af483088ed32d7f92e2ed4842551c9445964bca03e2"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.1",
           "path": "plugins/tasks/zidunet_metaso/1.0.1/plugin.js",
@@ -1176,7 +1199,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "dcabe332c8d092c0d0c13618322c3951a595ed0b61fa834396f327ea90cc9f36"
+            "sha256": "6658b46553851dc31159cf87c934fc7c1968c9373de3bf9def32401ccd672512"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.1/CHANGELOG.md",
@@ -1199,7 +1222,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "dcabe332c8d092c0d0c13618322c3951a595ed0b61fa834396f327ea90cc9f36"
+            "sha256": "6658b46553851dc31159cf87c934fc7c1968c9373de3bf9def32401ccd672512"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.0/CHANGELOG.md",
