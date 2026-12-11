@@ -1,13 +1,13 @@
-# MT 视频（zidunet_metaso）
+# 秘塔 AI 视频（zidunet_metaso）
 
-把上游的 mt-minimax-h3 / Seedance 视频能力接进 New API，按**秒数 × 分辨率档位**计价。
+把秘塔的 mt-minimax-h3 / Seedance 视频能力接进 New API，按**秒数 × 分辨率档位**计价。
 
 ## 接入
 
 1. 安装插件（市场「任务」页签，或本仓库 zip）。
-2. 建渠道：类型选 **Task Plugin**，插件选「MT 视频」。
-   - API 地址：**留空**即用插件内置地址；只有上游换域名时才在这里改。
-   - API 密钥：上游的 API Key（`Authorization: Bearer <key>`）。
+2. 建渠道：类型选 **Task Plugin**，插件选「秘塔 AI 视频」。
+   - API 地址：**留空**即用内置 `https://metaso.cn/api/minimax`；也可直接填这个值。
+   - API 密钥：秘塔的 API Key（`Authorization: Bearer <key>`）。
    - 模型：按需勾选，见下表。
 3. 给模型填价格表达式（下面第一节）。
 
@@ -63,11 +63,11 @@ u("resolution") == "1080p" ? tier("1080p", (u("seconds") * 0.109 + u("input_vide
 
 **请求级**（1.0.3）：`context_ir_enabled` 字段，顶层或 `metadata` 里都认。
 
-优先级：请求体 > 渠道设置 > 上游控制台。
+优先级：请求体 > 渠道设置 > 秘塔控制台。
 
 H3 的提示词增强是**按请求固定收 8.74 积分**（`GET /api/h3/prices` 的 `contextIr.creditPerRequest`），跟时长、分辨率、图片数都无关，也不参与 >15s 翻倍。
 
-- 不传 `context_ir_enabled` → 跟随上游控制台的全局开关，开着就每条任务都收。
+- 不传 `context_ir_enabled` → 跟随秘塔控制台的全局开关，开着就每条任务都收。
 - 传 `false` → 这条任务不跑，省 8.74 积分（5 秒 768P 纯文本任务约省 14.6%，4 秒档约 22%）。
 - 传 `true` → 强制跑，优先级高于控制台设置。
 
@@ -99,7 +99,7 @@ POST /metaso/v2/video_generation
 GET  /metaso/v2/query/video_generation/{task_id}
 ```
 
-请求体就是上游自己的 body，插件原样透传：
+请求体就是秘塔自己的 body，插件原样透传：
 
 ```json
 {

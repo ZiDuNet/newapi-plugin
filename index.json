@@ -707,12 +707,12 @@
     },
     {
       "key": "zidunet_metaso",
-      "name": "MT 视频",
+      "name": "秘塔 AI 视频",
       "icon": "text:MT",
       "website": "https://metaso.cn/minimax-h3/api-docs",
       "description": {
-        "en": "MiniMax H3 and Seedance video generation, billed per second and resolution",
-        "zh": "MiniMax H3 与 Seedance 视频生成，按秒数与分辨率计价"
+        "en": "Metaso MiniMax H3 / Seedance video generation, billed per second and resolution",
+        "zh": "秘塔 MiniMax H3 与 Seedance 视频生成，按秒数与分辨率计价"
       },
       "routes": [
         {
@@ -1292,31 +1292,8 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.2.0",
+      "latest": "1.1.0",
       "versions": [
-        {
-          "version": "1.2.0",
-          "path": "plugins/tasks/zidunet_metaso/1.2.0/plugin.js",
-          "sha256": "415be25a26c43fc01d5edb06b66f956b003d71994808645288db903063237d2b",
-          "minApiVersion": 1,
-          "kind": "task",
-          "baseUrl": "https://metaso.cn/api/minimax",
-          "auth": "api_key",
-          "readme": {
-            "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "969f425257b9fd14e817bdfd66e909c893bd5dda105cbffc94de4f4ee587a699"
-          },
-          "changelog": {
-            "path": "plugins/tasks/zidunet_metaso/1.2.0/CHANGELOG.md",
-            "sha256": "48874e3ef98a96164a0f0dcbb965147b917acd784e8497c0eb0a291e395b791a",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_metaso/1.2.0/CHANGELOG.zh-CN.md",
-                "sha256": "ee140d4c3b1f7d1ec96653c4eaee50b69e9cd8b8b720ee1e373ae593a6c09590"
-              }
-            }
-          }
-        },
         {
           "version": "1.1.0",
           "path": "plugins/tasks/zidunet_metaso/1.1.0/plugin.js",
@@ -1327,7 +1304,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "969f425257b9fd14e817bdfd66e909c893bd5dda105cbffc94de4f4ee587a699"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.1.0/CHANGELOG.md",
@@ -1350,7 +1327,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "969f425257b9fd14e817bdfd66e909c893bd5dda105cbffc94de4f4ee587a699"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.4/CHANGELOG.md",
@@ -1373,7 +1350,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "969f425257b9fd14e817bdfd66e909c893bd5dda105cbffc94de4f4ee587a699"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.3/CHANGELOG.md",
@@ -1396,7 +1373,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "969f425257b9fd14e817bdfd66e909c893bd5dda105cbffc94de4f4ee587a699"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.2/CHANGELOG.md",
@@ -1419,7 +1396,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "969f425257b9fd14e817bdfd66e909c893bd5dda105cbffc94de4f4ee587a699"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.1/CHANGELOG.md",
@@ -1442,7 +1419,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "969f425257b9fd14e817bdfd66e909c893bd5dda105cbffc94de4f4ee587a699"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.0/CHANGELOG.md",
