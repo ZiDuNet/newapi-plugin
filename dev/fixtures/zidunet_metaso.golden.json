@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_metaso",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "cases": [
     {
       "name": "submit: H3 text-to-video defaults to 768P 5s 16:9",
@@ -651,6 +651,155 @@
         "input_images": 0,
         "input_video_seconds": 0,
         "resolution": "480p"
+      }
+    },
+    {
+      "name": "submit: context_ir_enabled false is forwarded and cancels the per-request surcharge",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "requestBody": {
+            "prompt": "p",
+            "context_ir_enabled": false
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://metaso.cn/api/minimax/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "model": "MiniMax-H3",
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
+          "resolution": "768P",
+          "duration": 5,
+          "ratio": "16:9",
+          "context_ir_enabled": false
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: context_ir_enabled works from metadata too",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "requestBody": {
+            "prompt": "p",
+            "metadata": {
+              "context_ir_enabled": true
+            }
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://metaso.cn/api/minimax/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "model": "MiniMax-H3",
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
+          "resolution": "768P",
+          "duration": 5,
+          "ratio": "16:9",
+          "context_ir_enabled": true
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: a string false is ignored rather than sent as truthy",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "requestBody": {
+            "prompt": "p",
+            "context_ir_enabled": "false"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://metaso.cn/api/minimax/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "model": "MiniMax-H3",
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
+          "resolution": "768P",
+          "duration": 5,
+          "ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: generate_tail_frame is forwarded",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "apiKey": "k",
+          "model": "MiniMax-H3",
+          "requestBody": {
+            "prompt": "p",
+            "generate_tail_frame": true
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://metaso.cn/api/minimax/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer k"
+        },
+        "body": {
+          "model": "MiniMax-H3",
+          "content": [
+            {
+              "type": "text",
+              "text": "p"
+            }
+          ],
+          "resolution": "768P",
+          "duration": 5,
+          "ratio": "16:9",
+          "generate_tail_frame": true
+        },
+        "action": "text_to_video"
       }
     }
   ]

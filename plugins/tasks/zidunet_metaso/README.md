@@ -57,6 +57,22 @@ u("resolution") == "1080p" ? tier("1080p", (u("seconds") * 0.109 + u("input_vide
 
 不用 H3 以外的模型的话，渠道里只勾 `MiniMax-H3` 就行，别的行连出现的机会都没有。
 
+## Context IR 开关（1.0.3 起）
+
+H3 的提示词增强是**按请求固定收 8.74 积分**（`GET /api/h3/prices` 的 `contextIr.creditPerRequest`），跟时长、分辨率、图片数都无关，也不参与 >15s 翻倍。
+
+- 不传 `context_ir_enabled` → 跟随秘塔控制台的全局开关，开着就每条任务都收。
+- 传 `false` → 这条任务不跑，省 8.74 积分（5 秒 768P 纯文本任务约省 14.6%，4 秒档约 22%）。
+- 传 `true` → 强制跑，优先级高于控制台设置。
+
+顶层字段或 `metadata` 里都认，非布尔值会被忽略（不会当成 true）：
+
+```json
+{ "model": "MiniMax-H3", "prompt": "一只猫在窗台打盹", "context_ir_enabled": false }
+```
+
+顺带：`generate_tail_frame: true` 会在任务完成后额外提取尾帧 JPEG。
+
 ## 模型与档位
 
 | 模型 | 分辨率 | 时长 | 素材上限 |
