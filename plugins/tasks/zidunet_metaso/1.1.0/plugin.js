@@ -152,7 +152,7 @@ function buildUsageProfiles() {
       { label: "H3 1080p 10s + \u53c2\u8003\u56fe", facts: { seconds: 10, resolution: "1080p", input_images: 2, input_video_seconds: 0 } },
       { label: "H3 2K 15s + \u53c2\u8003\u89c6\u9891", facts: { seconds: 15, resolution: "2K", input_images: 0, input_video_seconds: 5 } },
     ]),
-    usageProfile(["happywan"], ["480p", "720p", "1080p"], [
+    usageProfile(["mt-happywan"], ["480p", "720p", "1080p"], [
       { label: "happywan 1080p 5s", facts: { seconds: 5, resolution: "1080p", input_images: 0, input_video_seconds: 0 } },
       { label: "happywan 480p 45s", facts: { seconds: 45, resolution: "480p", input_images: 1, input_video_seconds: 0 } },
     ]),
@@ -211,7 +211,7 @@ export const meta = {
   },
   models: [
     "mt-minimax-h3",
-    "happywan",
+    "mt-happywan",
     "mt-seedance-2.0-mini",
     "mt-seedance-2.0-fast",
     "mt-seedance-2.0",

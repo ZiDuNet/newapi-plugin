@@ -717,12 +717,12 @@
           "decode": "createTask",
           "render": "taskCreated",
           "models": [
-            "MiniMax-H3",
-            "happywan",
-            "seedance-2.0-mini",
-            "seedance-2.0-fast",
-            "seedance-2.0",
-            "seedance-2.5"
+            "mt-minimax-h3",
+            "mt-happywan",
+            "mt-seedance-2.0-mini",
+            "mt-seedance-2.0-fast",
+            "mt-seedance-2.0",
+            "mt-seedance-2.5"
           ]
         },
         {
@@ -854,7 +854,7 @@
       "usageProfiles": [
         {
           "models": [
-            "MiniMax-H3"
+            "mt-minimax-h3"
           ],
           "schema": {
             "input_images": {
@@ -953,7 +953,7 @@
         },
         {
           "models": [
-            "happywan"
+            "mt-happywan"
           ],
           "schema": {
             "input_images": {
@@ -1033,8 +1033,8 @@
         },
         {
           "models": [
-            "seedance-2.0-mini",
-            "seedance-2.0-fast"
+            "mt-seedance-2.0-mini",
+            "mt-seedance-2.0-fast"
           ],
           "schema": {
             "input_images": {
@@ -1109,7 +1109,7 @@
         },
         {
           "models": [
-            "seedance-2.0"
+            "mt-seedance-2.0"
           ],
           "schema": {
             "input_images": {
@@ -1194,7 +1194,7 @@
         },
         {
           "models": [
-            "seedance-2.5"
+            "mt-seedance-2.5"
           ],
           "schema": {
             "input_images": {
@@ -1277,18 +1277,41 @@
         35
       ],
       "models": [
-        "MiniMax-H3",
-        "happywan",
-        "seedance-2.0-mini",
-        "seedance-2.0-fast",
-        "seedance-2.0",
-        "seedance-2.5"
+        "mt-minimax-h3",
+        "mt-happywan",
+        "mt-seedance-2.0-mini",
+        "mt-seedance-2.0-fast",
+        "mt-seedance-2.0",
+        "mt-seedance-2.5"
       ],
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.0.4",
+      "latest": "1.1.0",
       "versions": [
+        {
+          "version": "1.1.0",
+          "path": "plugins/tasks/zidunet_metaso/1.1.0/plugin.js",
+          "sha256": "d353e39710c5651debf00b80567509a05db177ee34bcb3981c7312287d287f71",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://metaso.cn/api/minimax",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_metaso/README.md",
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_metaso/1.1.0/CHANGELOG.md",
+            "sha256": "7f1aa77bd3212b0123e65f3ad7ca6021be80928f39f3a969be794a59e088c2a0",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_metaso/1.1.0/CHANGELOG.zh-CN.md",
+                "sha256": "48259743d36e71262965c049e2366322d8d50a31cc5767c7a681f7454fcc4f18"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.4",
           "path": "plugins/tasks/zidunet_metaso/1.0.4/plugin.js",
@@ -1299,7 +1322,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "843d37477d6c490704c1af7e84ba15a6cb27328aa72d3ecae6c7098bc97bae64"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.4/CHANGELOG.md",
@@ -1322,7 +1345,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "843d37477d6c490704c1af7e84ba15a6cb27328aa72d3ecae6c7098bc97bae64"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.3/CHANGELOG.md",
@@ -1345,7 +1368,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "843d37477d6c490704c1af7e84ba15a6cb27328aa72d3ecae6c7098bc97bae64"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.2/CHANGELOG.md",
@@ -1368,7 +1391,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "843d37477d6c490704c1af7e84ba15a6cb27328aa72d3ecae6c7098bc97bae64"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.1/CHANGELOG.md",
@@ -1391,7 +1414,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "843d37477d6c490704c1af7e84ba15a6cb27328aa72d3ecae6c7098bc97bae64"
+            "sha256": "fbf2518b26649213ac2e783c80a0b9a7b6630ceabe046f9da26cc9bb46ad6b24"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.0/CHANGELOG.md",
