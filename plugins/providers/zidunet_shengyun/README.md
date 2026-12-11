@@ -113,3 +113,8 @@ Recommend `model_price` (per-request) on all six models: every request is one ve
 - The clone route uses `/v1/audio/translations` because it is the only registered audio path that accepts text plus a file.
 - Translation (source → target language) has no HTTP endpoint upstream; it runs over socket.io and needs a bridge. It is not part of this plugin.
 - Denoise, voiceprint, spoof detection and video summary exist upstream but are not exposed yet.
+
+## 计费
+
+`sy-tts` 与 `sy-tts-clone` 按**输入文本字符**计：宿主把文本估成输入 token，字符数即输入 token 数，所以给「输入」定价、把「音频输出」设为 0。别按次固定价——单次上限 1000 字，长短文本成本差几十倍。
+识别、转写、降噪、摘要没有可计的输出量，按次定价。
