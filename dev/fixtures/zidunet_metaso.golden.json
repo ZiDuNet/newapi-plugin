@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_metaso",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "cases": [
     {
       "name": "submit: H3 text-to-video defaults to 768P 5s 16:9",

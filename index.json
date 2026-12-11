@@ -728,7 +728,428 @@
           }
         }
       ],
-      "usageProfiles": null,
+      "usageProfiles": [
+        {
+          "models": [
+            "MiniMax-H3"
+          ],
+          "schema": {
+            "input_images": {
+              "type": "number",
+              "unit": "count",
+              "unitLabel": {
+                "en": "image",
+                "zh": "张"
+              },
+              "description": {
+                "en": "Reference and frame images sent with the request",
+                "zh": "请求里带的参考图与首尾帧张数"
+              }
+            },
+            "input_video_seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Reference video seconds sent with the request",
+                "zh": "请求里带的参考视频秒数"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "512p",
+                "768P",
+                "1080p",
+                "2K"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              },
+              "enumLabels": {
+                "1080p": {
+                  "en": "1080p",
+                  "zh": "1080p"
+                },
+                "2K": {
+                  "en": "2K",
+                  "zh": "2K"
+                },
+                "480p": {
+                  "en": "480p",
+                  "zh": "480p"
+                },
+                "512p": {
+                  "en": "512p",
+                  "zh": "512p"
+                },
+                "768P": {
+                  "en": "768P",
+                  "zh": "768P"
+                }
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output video seconds returned by the vendor",
+                "zh": "上游返回的输出视频秒数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "H3 768P 5s",
+              "facts": {
+                "input_images": 0,
+                "input_video_seconds": 0,
+                "resolution": "768P",
+                "seconds": 5
+              }
+            },
+            {
+              "label": "H3 1080p 10s + 参考图",
+              "facts": {
+                "input_images": 2,
+                "input_video_seconds": 0,
+                "resolution": "1080p",
+                "seconds": 10
+              }
+            },
+            {
+              "label": "H3 2K 15s + 参考视频",
+              "facts": {
+                "input_images": 0,
+                "input_video_seconds": 5,
+                "resolution": "2K",
+                "seconds": 15
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "happywan"
+          ],
+          "schema": {
+            "input_images": {
+              "type": "number",
+              "unit": "count",
+              "unitLabel": {
+                "en": "image",
+                "zh": "张"
+              },
+              "description": {
+                "en": "Reference and frame images sent with the request",
+                "zh": "请求里带的参考图与首尾帧张数"
+              }
+            },
+            "input_video_seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Reference video seconds sent with the request",
+                "zh": "请求里带的参考视频秒数"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              },
+              "enumLabels": {
+                "1080p": {
+                  "en": "1080p",
+                  "zh": "1080p"
+                },
+                "480p": {
+                  "en": "480p",
+                  "zh": "480p"
+                },
+                "720p": {
+                  "en": "720p",
+                  "zh": "720p"
+                }
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output video seconds returned by the vendor",
+                "zh": "上游返回的输出视频秒数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "happywan 1080p 5s",
+              "facts": {
+                "input_images": 0,
+                "input_video_seconds": 0,
+                "resolution": "1080p",
+                "seconds": 5
+              }
+            },
+            {
+              "label": "happywan 480p 45s",
+              "facts": {
+                "input_images": 1,
+                "input_video_seconds": 0,
+                "resolution": "480p",
+                "seconds": 45
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "seedance-2.0-mini",
+            "seedance-2.0-fast"
+          ],
+          "schema": {
+            "input_images": {
+              "type": "number",
+              "unit": "count",
+              "unitLabel": {
+                "en": "image",
+                "zh": "张"
+              },
+              "description": {
+                "en": "Reference and frame images sent with the request",
+                "zh": "请求里带的参考图与首尾帧张数"
+              }
+            },
+            "input_video_seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Reference video seconds sent with the request",
+                "zh": "请求里带的参考视频秒数"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              },
+              "enumLabels": {
+                "480p": {
+                  "en": "480p",
+                  "zh": "480p"
+                },
+                "720p": {
+                  "en": "720p",
+                  "zh": "720p"
+                }
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output video seconds returned by the vendor",
+                "zh": "上游返回的输出视频秒数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "seedance mini 720p 5s",
+              "facts": {
+                "input_images": 0,
+                "input_video_seconds": 0,
+                "resolution": "720p",
+                "seconds": 5
+              }
+            },
+            {
+              "label": "seedance mini 480p 15s",
+              "facts": {
+                "input_images": 0,
+                "input_video_seconds": 5,
+                "resolution": "480p",
+                "seconds": 15
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "seedance-2.0"
+          ],
+          "schema": {
+            "input_images": {
+              "type": "number",
+              "unit": "count",
+              "unitLabel": {
+                "en": "image",
+                "zh": "张"
+              },
+              "description": {
+                "en": "Reference and frame images sent with the request",
+                "zh": "请求里带的参考图与首尾帧张数"
+              }
+            },
+            "input_video_seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Reference video seconds sent with the request",
+                "zh": "请求里带的参考视频秒数"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p",
+                "4k"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              },
+              "enumLabels": {
+                "1080p": {
+                  "en": "1080p",
+                  "zh": "1080p"
+                },
+                "480p": {
+                  "en": "480p",
+                  "zh": "480p"
+                },
+                "4k": {
+                  "en": "4k",
+                  "zh": "4k"
+                },
+                "720p": {
+                  "en": "720p",
+                  "zh": "720p"
+                }
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output video seconds returned by the vendor",
+                "zh": "上游返回的输出视频秒数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "seedance 2.0 4k 5s",
+              "facts": {
+                "input_images": 0,
+                "input_video_seconds": 0,
+                "resolution": "4k",
+                "seconds": 5
+              }
+            },
+            {
+              "label": "seedance 2.0 1080p 15s",
+              "facts": {
+                "input_images": 1,
+                "input_video_seconds": 0,
+                "resolution": "1080p",
+                "seconds": 15
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "seedance-2.5"
+          ],
+          "schema": {
+            "input_images": {
+              "type": "number",
+              "unit": "count",
+              "unitLabel": {
+                "en": "image",
+                "zh": "张"
+              },
+              "description": {
+                "en": "Reference and frame images sent with the request",
+                "zh": "请求里带的参考图与首尾帧张数"
+              }
+            },
+            "input_video_seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Reference video seconds sent with the request",
+                "zh": "请求里带的参考视频秒数"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              },
+              "enumLabels": {
+                "1080p": {
+                  "en": "1080p",
+                  "zh": "1080p"
+                },
+                "480p": {
+                  "en": "480p",
+                  "zh": "480p"
+                },
+                "720p": {
+                  "en": "720p",
+                  "zh": "720p"
+                }
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output video seconds returned by the vendor",
+                "zh": "上游返回的输出视频秒数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "seedance 2.5 1080p 5s",
+              "facts": {
+                "input_images": 0,
+                "input_video_seconds": 0,
+                "resolution": "1080p",
+                "seconds": 5
+              }
+            },
+            {
+              "label": "seedance 2.5 480p 30s",
+              "facts": {
+                "input_images": 3,
+                "input_video_seconds": 10,
+                "resolution": "480p",
+                "seconds": 30
+              }
+            }
+          ]
+        }
+      ],
       "channelTypes": [
         35
       ],
@@ -743,8 +1164,31 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.0.0",
+      "latest": "1.0.1",
       "versions": [
+        {
+          "version": "1.0.1",
+          "path": "plugins/tasks/zidunet_metaso/1.0.1/plugin.js",
+          "sha256": "38209ff5c562b7ed3eecd03896724c2625b72cdd3229487162b90df1824fccca",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://metaso.cn/api/minimax",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_metaso/README.md",
+            "sha256": "dcabe332c8d092c0d0c13618322c3951a595ed0b61fa834396f327ea90cc9f36"
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_metaso/1.0.1/CHANGELOG.md",
+            "sha256": "9c9ecbffecd8405e27f0efdad1157747a773a5885e78eb078fe3009017902bb0",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_metaso/1.0.1/CHANGELOG.zh-CN.md",
+                "sha256": "6ecf73dab042f9bf64a4ff46de6ff154b7cfa46e9d690552c93bdc820e08024a"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.0",
           "path": "plugins/tasks/zidunet_metaso/1.0.0/plugin.js",
@@ -755,7 +1199,7 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_metaso/README.md",
-            "sha256": "2b29842f057ee35b3d87da4bf796ca58cfcb682ee324d3f7264beafbe34553bf"
+            "sha256": "dcabe332c8d092c0d0c13618322c3951a595ed0b61fa834396f327ea90cc9f36"
           },
           "changelog": {
             "path": "plugins/tasks/zidunet_metaso/1.0.0/CHANGELOG.md",
