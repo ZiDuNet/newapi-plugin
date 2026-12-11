@@ -1,15 +1,15 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "秘塔 AI 视频 · 接口文档",
+    "title": "AI 视频生成 · 接口文档",
     "version": "1.0.4",
-    "description": "秘塔（Metaso）MiniMax-H3 / Seedance 视频生成，经 New API 插件 `zidunet_metaso` 1.0.4 接入，**全异步任务**。\n\n- 提交 `POST /metaso/v2/video_generation`（原生 body）或 `POST /v1/videos`（OpenAI 协议），拿 task_id。\n- 轮询 `GET /metaso/v2/query/video_generation/{task_id}` 或 `GET /v1/videos/{task_id}`。\n- 完成后产物是带时效签名的 MP4，直接透传下载，不带渠道密钥。\n\n**计费口径**：上游只回输出秒数，不回分辨率，插件把提交时的档位缓存到任务里，结算上报四个事实 ——\n`u(\"seconds\")`（输出秒数）、`u(\"resolution\")`（档位）、`u(\"input_video_seconds\")`、`u(\"input_images\")`。\n\n上游收费结构（`GET /api/h3/prices` 实测）：输出按档位每秒计价；**参考视频按同档位每秒价收费**；**参考图前 5 张免费**，第 6 张起每张 4.37 积分；音频不收费；**超过 15 秒整条总价翻倍（含素材费）**。\nH3 每秒单价（积分）：480p 6.82 · 512p 10.20 · 768P 10.20 · 1080p 15.91 · 2K 17.00。\n后台表达式按档位乘单价，例如 `u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"seconds\") * 单价) : ...`；素材费另加 `u(\"input_video_seconds\") * 单价 + (u(\"input_images\") > 5 ? (u(\"input_images\") - 5) * 0.03 : 0)`，再整体乘 `(u(\"seconds\") > 15 ? 2 : 1)`。\n\n**分辨率档位（大小写必须照抄）**：`480p` `512p` `720p` `768P` `1080p` `2K` `4k` 是全部模型的并集，单个模型只接受自己那几档，传别的在网关侧直接报错。\n等值比较不区分大小写，但枚举值本身必须与上游一致（768P、2K 大写，4k 小写）。\n\n**1.0.1 起定价页按模型分表**：每个模型只列自己会输出的档位，`MiniMax-H3` 的定价表是 480p / 512p / 768P / 1080p / 2K 五行，不再混进 720p 和 4k。只用 H3 的话，渠道里只勾这一个模型即可。\n\n**各模型档位与时长**（超出在网关侧直接报错，不会白扣费）：\n- `MiniMax-H3`：480p/512p/768P/1080p/2K，4–30 秒，2K 只能 4–15 秒；图 9 / 视频 3 / 音频 3\n- `happywan`：480p/720p/1080p，2–45 秒；图 50 / 视频 10 / 音频 10\n- `seedance-2.0-mini` `seedance-2.0-fast`：480p/720p，4–15 秒\n- `seedance-2.0`：480p/720p/1080p/4k，4–15 秒\n- `seedance-2.5`：480p/720p/1080p，4–30 秒；图 30 / 视频 10 / 音频 10\n\n**Context IR**：H3 的提示词增强按请求固定收 8.74 积分，与时长/分辨率/图片数无关。请求体传 `context_ir_enabled: false` 可按条关掉，不传则跟随秘塔控制台的全局开关。\n\n**素材限制**：只吃公网 http(s) URL、Base64 Data URI、`mm_file://<file_id>`；首尾帧与参考素材不能混用；不支持 `callback_url`，请轮询。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。环境选主站或备用站，鉴权填 Bearer Token。",
+    "description": "MiniMax-H3 / Seedance 视频生成，经 New API 插件 `zidunet_metaso` 1.0.4 接入，**全异步任务**。\n\n- 提交 `POST /metaso/v2/video_generation`（原生 body）或 `POST /v1/videos`（OpenAI 协议），拿 task_id。\n- 轮询 `GET /metaso/v2/query/video_generation/{task_id}` 或 `GET /v1/videos/{task_id}`。\n- 完成后产物是带时效签名的 MP4，直接透传下载，不带渠道密钥。\n\n**计费口径**：上游只回输出秒数，不回分辨率，插件把提交时的档位缓存到任务里，结算上报四个事实 ——\n`u(\"seconds\")`（输出秒数）、`u(\"resolution\")`（档位）、`u(\"input_video_seconds\")`、`u(\"input_images\")`。\n\n上游收费结构（按上游价格表）：输出按档位每秒计价；**参考视频按同档位每秒价收费**；**参考图前 5 张免费**，第 6 张起每张 4.37 积分；音频不收费；**超过 15 秒整条总价翻倍（含素材费）**。\nH3 每秒单价（积分）：480p 6.82 · 512p 10.20 · 768P 10.20 · 1080p 15.91 · 2K 17.00。\n后台表达式按档位乘单价，例如 `u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"seconds\") * 单价) : ...`；素材费另加 `u(\"input_video_seconds\") * 单价 + (u(\"input_images\") > 5 ? (u(\"input_images\") - 5) * 0.03 : 0)`，再整体乘 `(u(\"seconds\") > 15 ? 2 : 1)`。\n\n**分辨率档位（大小写必须照抄）**：`480p` `512p` `720p` `768P` `1080p` `2K` `4k` 是全部模型的并集，单个模型只接受自己那几档，传别的在网关侧直接报错。\n等值比较不区分大小写，但枚举值本身必须与上游一致（768P、2K 大写，4k 小写）。\n\n**1.0.1 起定价页按模型分表**：每个模型只列自己会输出的档位，`MiniMax-H3` 的定价表是 480p / 512p / 768P / 1080p / 2K 五行，不再混进 720p 和 4k。只用 H3 的话，渠道里只勾这一个模型即可。\n\n**各模型档位与时长**（超出在网关侧直接报错，不会白扣费）：\n- `MiniMax-H3`：480p/512p/768P/1080p/2K，4–30 秒，2K 只能 4–15 秒；图 9 / 视频 3 / 音频 3\n- `happywan`：480p/720p/1080p，2–45 秒；图 50 / 视频 10 / 音频 10\n- `seedance-2.0-mini` `seedance-2.0-fast`：480p/720p，4–15 秒\n- `seedance-2.0`：480p/720p/1080p/4k，4–15 秒\n- `seedance-2.5`：480p/720p/1080p，4–30 秒；图 30 / 视频 10 / 音频 10\n\n**Context IR**：H3 的提示词增强按请求固定收 8.74 积分，与时长/分辨率/图片数无关。请求体传 `context_ir_enabled: false` 可按条关掉，不传则跟随上游控制台的全局开关；**1.0.4 起可在渠道设置页选「Context IR 提示词增强」**（跟随控制台 / 强制开启 / 强制关闭，默认强制关闭），整条渠道一次生效，无需改调用方代码。\n\n**素材限制**：只吃公网 http(s) URL、Base64 Data URI、`mm_file://<file_id>`；首尾帧与参考素材不能混用；不支持 `callback_url`，请轮询。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。环境选主站或备用站，鉴权填 Bearer Token。",
     "contact": {
       "name": "Shuo AI API",
       "url": "https://aiapi.leefun.top"
     },
     "x-plugin": "zidunet_metaso",
-    "x-plugin-version": "1.0.3",
+    "x-plugin-version": "1.0.4",
     "x-plugin-kind": "task"
   },
   "servers": [
@@ -37,7 +37,7 @@
       "description": "建任务 / 轮询 / 下载"
     },
     {
-      "name": "02 视频（秘塔原生）",
+      "name": "02 视频（原生接口）",
       "description": "原生 body，完整多模态"
     },
     {
@@ -52,8 +52,8 @@
           "00 模型"
         ],
         "summary": "列出当前 Key 可用模型",
-        "description": "秘塔渠道正常时可见 6 个视频模型，`owned_by` 为 `task plugin`。",
-        "operationId": "listMetasoModels",
+        "description": "上游渠道正常时可见 6 个视频模型，`owned_by` 为 `task plugin`。",
+        "operationId": "list上游Models",
         "responses": {
           "200": {
             "description": "成功",
@@ -133,7 +133,7 @@
         ],
         "summary": "创建视频任务",
         "description": "OpenAI Videos 协议。`size` 直接当分辨率档位用；纯文生默认 768P、5 秒、16:9。返回 task 对象，用 `id` 轮询。",
-        "operationId": "createMetasoVideo",
+        "operationId": "create上游Video",
         "requestBody": {
           "required": true,
           "content": {
@@ -279,7 +279,7 @@
         ],
         "summary": "查询视频任务",
         "description": "`status`：queued / in_progress / completed / failed / unknown。`processing` 也算 in_progress。未知状态不会冒充进行中，连续 20 次轮询失败后退款。",
-        "operationId": "getMetasoVideo",
+        "operationId": "get上游Video",
         "parameters": [
           {
             "name": "task_id",
@@ -322,7 +322,7 @@
         ],
         "summary": "下载视频",
         "description": "302/流式返回 MP4。签名链接有时效，拿到就下。",
-        "operationId": "downloadMetasoVideo",
+        "operationId": "download上游Video",
         "parameters": [
           {
             "name": "task_id",
@@ -361,11 +361,11 @@
     "/metaso/v2/video_generation": {
       "post": {
         "tags": [
-          "02 视频（秘塔原生）"
+          "02 视频（原生接口）"
         ],
-        "summary": "提交任务（秘塔原生 body）",
-        "description": "body 原样透传给秘塔，完整支持首尾帧、参考图、参考视频、参考音频。也接受简写 body（`prompt` + `metadata`），插件替你拼 `content`。",
-        "operationId": "submitMetasoTask",
+        "summary": "提交任务（原生接口 body）",
+        "description": "body 原样透传给上游，完整支持首尾帧、参考图、参考视频、参考音频。也接受简写 body（`prompt` + `metadata`），插件替你拼 `content`。",
+        "operationId": "submit上游Task",
         "requestBody": {
           "required": true,
           "content": {
@@ -382,7 +382,7 @@
               },
               "examples": {
                 "原生 body": {
-                  "summary": "秘塔原生 body",
+                  "summary": "原生接口 body",
                   "value": {
                     "model": "MiniMax-H3",
                     "content": [
@@ -534,11 +534,11 @@
     "/metaso/v2/query/video_generation/{task_id}": {
       "get": {
         "tags": [
-          "02 视频（秘塔原生）"
+          "02 视频（原生接口）"
         ],
-        "summary": "查询任务（秘塔原生）",
+        "summary": "查询任务（原生接口）",
         "description": "`status` 枚举：processing / queued / running / succeeded / failed / cancelled。`succeeded` 时 `content.url` 就是可下载的 MP4。",
-        "operationId": "queryMetasoTask",
+        "operationId": "query上游Task",
         "parameters": [
           {
             "name": "task_id",
@@ -555,7 +555,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MetasoTaskEnvelope"
+                  "$ref": "#/components/schemas/上游TaskEnvelope"
                 },
                 "example": {
                   "task": {
@@ -563,7 +563,7 @@
                     "model": "MiniMax-H3",
                     "status": "succeeded",
                     "content": {
-                      "url": "https://cdn.metaso.cn/xxx.mp4?sign=..."
+                      "url": "https://cdn.example.com/out/xxx.mp4?sign=..."
                     },
                     "usage": {
                       "total_seconds": 5.0,
@@ -596,7 +596,7 @@
         ],
         "summary": "按插件提交任务",
         "description": "插件通用入口，等价于原生路由，方便不做协议适配的客户端。body 同 `POST /metaso/v2/video_generation`。",
-        "operationId": "submitMetasoTaskGeneric",
+        "operationId": "submit上游TaskGeneric",
         "requestBody": {
           "required": true,
           "content": {
@@ -642,7 +642,7 @@
           "03 通用任务接口"
         ],
         "summary": "按任务 id 查询",
-        "operationId": "getMetasoTaskGeneric",
+        "operationId": "get上游TaskGeneric",
         "parameters": [
           {
             "name": "task_id",
@@ -673,7 +673,7 @@
           "03 通用任务接口"
         ],
         "summary": "下载产物",
-        "operationId": "downloadMetasoArtifact",
+        "operationId": "download上游Artifact",
         "parameters": [
           {
             "name": "task_id",
@@ -802,7 +802,7 @@
           "duration",
           "ratio"
         ],
-        "description": "秘塔原生请求体，插件原样透传给 https://metaso.cn/api/minimax/v2/video_generation。",
+        "description": "原生接口请求体，插件原样透传给上游 `POST /v2/video_generation`。",
         "properties": {
           "model": {
             "type": "string",
@@ -1017,15 +1017,15 @@
           }
         }
       },
-      "MetasoTaskEnvelope": {
+      "上游TaskEnvelope": {
         "type": "object",
         "properties": {
           "task": {
-            "$ref": "#/components/schemas/MetasoTask"
+            "$ref": "#/components/schemas/上游Task"
           }
         }
       },
-      "MetasoTask": {
+      "上游Task": {
         "type": "object",
         "properties": {
           "id": {
