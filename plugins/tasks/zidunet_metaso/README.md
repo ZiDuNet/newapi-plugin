@@ -1,6 +1,6 @@
 # 秘塔 AI 视频（zidunet_metaso）
 
-把秘塔的 mt-minimax-h3 / Seedance 视频能力接进 New API，按**秒数 × 分辨率档位**计价。
+把秘塔的 mt-minimax-h3 / Seedance 视频能力接进 New API。对外原生路由用 `/mt/v2/...`，旧的 `/metaso/v2/...` 保留为兼容别名，按**秒数 × 分辨率档位**计价。
 
 ## 接入
 
