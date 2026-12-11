@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_shengyun",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "cases": [
     {
       "name": "tts: convertRequest defaults to the Mandarin voice at speed 1",
@@ -169,7 +169,7 @@
           "body": {
             "model": "sy-tts",
             "input": "你好",
-            "voice": "alloy"
+            "voice": "baritone"
           }
         }
       ],
@@ -3013,6 +3013,116 @@
             "code": "en",
             "name": "English 英语"
           }
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest maps an OpenAI voice to the default voice",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "voice": "alloy"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=0&content=%E4%BD%A0%E5%A5%BD&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "mode": "tts",
+          "voice": "xiaoying",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest honours the channel default voice",
+      "hook": "convertRequest",
+      "args": [
+        {
+          "config": {
+            "default_voice": "en-gb"
+          }
+        },
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "hello",
+            "voice": "nova"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=6&content=hello&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "mode": "tts",
+          "voice": "en-gb",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1
+        }
+      }
+    },
+    {
+      "name": "tts: convertRequest refuses mp3 when the channel keeps the format strict",
+      "hook": "convertRequest",
+      "args": [
+        {
+          "config": {
+            "accept_any_format": false
+          }
+        },
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "response_format": "mp3"
+          }
+        }
+      ],
+      "expectedError": "returns WAV only"
+    },
+    {
+      "name": "tts: convertRequest answers WAV when the channel accepts any format",
+      "hook": "convertRequest",
+      "args": [
+        {
+          "config": {
+            "accept_any_format": true
+          }
+        },
+        {
+          "model": "sy-tts",
+          "stream": false,
+          "body": {
+            "model": "sy-tts",
+            "input": "你好",
+            "response_format": "mp3"
+          }
+        }
+      ],
+      "expected": {
+        "path": "/ajax/proxy_tts?lanid=0&content=%E4%BD%A0%E5%A5%BD&spkid=0&speed=1&volume=1",
+        "method": "GET",
+        "state": {
+          "mode": "tts",
+          "voice": "xiaoying",
+          "format": "wav",
+          "speed": 1,
+          "volume": 1
         }
       }
     }

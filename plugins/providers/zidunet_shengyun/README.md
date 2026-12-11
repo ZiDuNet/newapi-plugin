@@ -51,6 +51,7 @@ Four routes share `/v1/audio/transcriptions`; each claims one exact model name, 
 
 - `language` picks a group's default voice when `voice` is absent: `zh`, `zh-tw`, `nan`, `nan-xm`, `nan-jj`, `nan-zz`, `nan-tw`, `en`, `en-us`, `en-gb`. Unknown values fail loudly; the vendor would silently fall back to Mandarin.
 - `response_format` — `wav` only. `speed` 0.2–5, `volume` 0–1.5. Output is 16 kHz mono 16-bit WAV.
+- OpenAI voice names (`alloy`, `nova`, `shimmer` …) fall back to the channel's **default voice** instead of failing; a misspelt voice still fails. Turn on the channel switch **answer WAV whatever response_format says** if your client insists on mp3.
 
 ### `sy-tts-clone` — multipart
 

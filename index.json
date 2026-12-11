@@ -1547,8 +1547,36 @@
       "task": false,
       "provider": true,
       "transform": false,
-      "latest": "1.5.0",
+      "latest": "1.6.0",
       "versions": [
+        {
+          "version": "1.6.0",
+          "path": "plugins/providers/zidunet_shengyun/1.6.0/plugin.js",
+          "sha256": "4adbe5decfb33ff241d0eca7e4d7dfedf8320f821f08d8fd490c9b8a9de0bb76",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://talented.sinicloud.com",
+          "readme": {
+            "path": "plugins/providers/zidunet_shengyun/README.md",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
+                "sha256": "db986223a0ebd00ae2e56e66914ae5b941dbfe168885597058bd543274d51e75"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/providers/zidunet_shengyun/1.6.0/CHANGELOG.md",
+            "sha256": "c64abd10966d1ddf2df8dd26230e5a9abc8b2997373123e536b75ab8fe5cd03d",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_shengyun/1.6.0/CHANGELOG.zh-CN.md",
+                "sha256": "5b9a3f5182c3ed6317de9999cb2c8a962002f1b53f2bd8bbe454d039a8d862d8"
+              }
+            }
+          }
+        },
         {
           "version": "1.5.0",
           "path": "plugins/providers/zidunet_shengyun/1.5.0/plugin.js",
@@ -1558,7 +1586,7 @@
           "baseUrl": "https://talented.sinicloud.com",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1586,7 +1614,7 @@
           "baseUrl": "https://talented.sinicloud.com",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1614,7 +1642,7 @@
           "baseUrl": "https://talented.sinicloud.com",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1642,7 +1670,7 @@
           "baseUrl": "https://talented.sinicloud.com",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1670,7 +1698,7 @@
           "baseUrl": "https://talented.sinicloud.com",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1698,7 +1726,7 @@
           "baseUrl": "https://talented.sinicloud.com",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1725,7 +1753,7 @@
           "kind": "task",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1752,7 +1780,7 @@
           "kind": "task",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1779,7 +1807,7 @@
           "kind": "task",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1806,7 +1834,7 @@
           "kind": "task",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",
@@ -1833,7 +1861,7 @@
           "kind": "task",
           "readme": {
             "path": "plugins/providers/zidunet_shengyun/README.md",
-            "sha256": "4c4ea5171e0f34607658676d6c6dd31b95b25322e0cae22626d51be2d0dd7e13",
+            "sha256": "36e03692cf2d14a3ddaa4eb9c059996e8e433c3f4f3bb79014e6227d35e84b33",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_shengyun/README.zh-CN.md",

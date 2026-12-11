@@ -2,14 +2,14 @@
   "openapi": "3.0.3",
   "info": {
     "title": "声云语音平台 · 接口文档",
-    "version": "1.7.0",
-    "description": "声云语音平台（zidunet_shengyun 1.5.0）接口。所有路径都是 New API 原生音频路径，模型名决定走哪个上游端点。复制到 Apifox 后：项目环境里把「服务地址」选为 https://aiapi.leefun.top，鉴权用 Bearer Token。文件类参数一律 multipart 上传，不接受 URL。\n\n**能力与模型**：`sy-tts`（固定音色合成，只出 WAV）、`sy-tts-clone`（参考录音克隆音色，只吃 WAV）、`sy-asr`（普通话 / 闽南语一次性识别）、`sy-asr-zh-en-yue`（中 / 英 / 粤）、`sy-asr-multilingual`（100 语种 + 19 种汉语方言）、`sy-transcribe`（音视频转写，带时间戳/SRT/VTT）、`sy-transcribe-submit` + `sy-transcribe-result`（两段式，客户端自己轮询）、`sy-denoise`（降噪）、`sy-summary`（转写文本摘要）。\n\n**`language: auto` 的语义（1.5.0 起）**：先探测语种再自动识别一次，客户端拿到的是转写文本，不是语种对象；JSON 响应里会附带探测到的 `language`。\n\n**实测记录（2026-12-12，逐端点真实调用）**：\n- `sy-tts` → `audio/wav` 96 KB，RIFF PCM 16 bit 单声道 16 kHz。\n- `sy-asr`（普通话）→ 「你好世信。」；`sy-asr-zh-en-yue` type=asr → 同上。\n- `sy-asr-multilingual` 英文片段 → `Hello world this is a test.`；`auto` → 探测 en（confidence 1）后转写，返回同一句 + language。\n- `sy-transcribe` → `{duration:1.467, text:\"你好,谢谢。\", segments:[{start:0,end:1.467}]}`；SRT 输出 `00:00:00,000 --> 00:00:01,467`。\n- `sy-denoise` → 先返回服务端路径，再 GET 取回 47 KB WAV。\n- `sy-summary` → 聊天补全形状，摘要中英混排正常。\n- `sy-tts-clone` → 上传参考 WAV 后合成 82 KB WAV。\n\n**注意**：`sy-asr-zh-en-yue` 的 `type` 参数由插件翻译（zh→asr、en→mn-asr、yue→sex-asr），客户端只写语言名；这批识别端点只解 WAV，mp3 等格式会被插件在网关侧直接拒绝。\n\n插件 zidunet_shengyun@1.5.0；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
+    "version": "1.8.0",
+    "description": "声云语音平台（zidunet_shengyun 1.6.0）接口。所有路径都是 New API 原生音频路径，模型名决定走哪个上游端点。复制到 Apifox 后：项目环境里把「服务地址」选为 https://aiapi.leefun.top，鉴权用 Bearer Token。文件类参数一律 multipart 上传，不接受 URL。\n\n**能力与模型**：`sy-tts`（固定音色合成，只出 WAV）、`sy-tts-clone`（参考录音克隆音色，只吃 WAV）、`sy-asr`（普通话 / 闽南语一次性识别）、`sy-asr-zh-en-yue`（中 / 英 / 粤）、`sy-asr-multilingual`（100 语种 + 19 种汉语方言）、`sy-transcribe`（音视频转写，带时间戳/SRT/VTT）、`sy-transcribe-submit` + `sy-transcribe-result`（两段式，客户端自己轮询）、`sy-denoise`（降噪）、`sy-summary`（转写文本摘要）。\n\n**`language: auto` 的语义（1.5.0 起）**：先探测语种再自动识别一次，客户端拿到的是转写文本，不是语种对象；JSON 响应里会附带探测到的 `language`。\n\n**实测记录（2026-12-12，逐端点真实调用）**：\n- `sy-tts` → `audio/wav` 96 KB，RIFF PCM 16 bit 单声道 16 kHz。\n- `sy-asr`（普通话）→ 「你好世信。」；`sy-asr-zh-en-yue` type=asr → 同上。\n- `sy-asr-multilingual` 英文片段 → `Hello world this is a test.`；`auto` → 探测 en（confidence 1）后转写，返回同一句 + language。\n- `sy-transcribe` → `{duration:1.467, text:\"你好,谢谢。\", segments:[{start:0,end:1.467}]}`；SRT 输出 `00:00:00,000 --> 00:00:01,467`。\n- `sy-denoise` → 先返回服务端路径，再 GET 取回 47 KB WAV。\n- `sy-summary` → 聊天补全形状，摘要中英混排正常。\n- `sy-tts-clone` → 上传参考 WAV 后合成 82 KB WAV。\n\n**注意**：`sy-asr-zh-en-yue` 的 `type` 参数由插件翻译（zh→asr、en→mn-asr、yue→sex-asr），客户端只写语言名；这批识别端点只解 WAV，mp3 等格式会被插件在网关侧直接拒绝。\n\n插件 zidunet_shengyun@1.6.0；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。\n\n**渠道设置（1.6.0）**：`默认音色` 决定请求用 alloy/nova 这类 OpenAI 音色名或没给音色时用谁（默认 xiaoying）；`不论 response_format 都回 WAV` 打开后，客户端要 mp3 也直接得到 WAV（content type 正确），不再报错。OpenAI 那 13 个音色名都会回落到默认音色，真正拼错的音色名仍然拒绝。",
     "contact": {
       "name": "ZiDuNet",
       "url": "https://github.com/ZiDuNet"
     },
     "x-plugin": "zidunet_shengyun",
-    "x-plugin-version": "1.5.0",
+    "x-plugin-version": "1.6.0",
     "x-plugin-kind": "provider"
   },
   "servers": [
