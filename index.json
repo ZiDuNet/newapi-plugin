@@ -494,8 +494,27 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.8.1",
+      "latest": "1.8.2",
       "versions": [
+        {
+          "version": "1.8.2",
+          "path": "plugins/tasks/zidunet_cmb-video/1.8.2/plugin.js",
+          "sha256": "c727bcc2cb6e5ccc226797efa0461be046b19e6180d73eea3ae73f324fb8ad75",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://api.cumob.com",
+          "auth": "api_key",
+          "changelog": {
+            "path": "plugins/tasks/zidunet_cmb-video/1.8.2/CHANGELOG.md",
+            "sha256": "cda295e823aebd96808bfc556a503736d3532e49aa21b26e72b3973affaebc48",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_cmb-video/1.8.2/CHANGELOG.zh-CN.md",
+                "sha256": "ae9ffc111e1f596b7e3f144b1a845dc6acf7441f19d54be5ce52200b06070da5"
+              }
+            }
+          }
+        },
         {
           "version": "1.8.1",
           "path": "plugins/tasks/zidunet_cmb-video/1.8.1/plugin.js",

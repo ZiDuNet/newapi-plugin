@@ -96,22 +96,6 @@
       }
     },
     {
-      "name": "submit: seedance-2.0 rejects 21 seconds",
-      "hook": "buildSubmitRequest",
-      "args": [
-        {
-          "baseUrl": "https://api.cumob.com",
-          "authHeader": "Bearer sk-test",
-          "model": "cmb-seedance-2.0",
-          "requestBody": {
-            "prompt": "p",
-            "duration": 16
-          }
-        }
-      ],
-      "expectedError": "between 4 and 15 seconds"
-    },
-    {
       "name": "submit: minimax-h3 forwards 5 seconds to the vendor",
       "hook": "buildSubmitRequest",
       "args": [
@@ -1516,7 +1500,54 @@
         }
       ],
       "expectedError": "a model-chosen length cannot be billed"
+    },
+    {
+      "name": "submit: seedance-2.0 accepts the verified 16 seconds",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 16
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.cumob.com/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer sk-test"
+        },
+        "body": {
+          "model": "seedance-2.0",
+          "prompt": "p",
+          "duration": 16,
+          "aspect_ratio": "16:9",
+          "async": true
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "submit: seedance-2.0 still stops at 20 seconds",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.cumob.com",
+          "authHeader": "Bearer sk-test",
+          "model": "cmb-seedance-2.0",
+          "requestBody": {
+            "prompt": "p",
+            "duration": 21
+          }
+        }
+      ],
+      "expectedError": "duration must be between 4 and 20 seconds"
     }
   ],
-  "version": "1.8.1"
+  "version": "1.8.2"
 }
