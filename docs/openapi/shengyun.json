@@ -3,7 +3,7 @@
   "info": {
     "title": "声云语音平台 · 接口文档",
     "version": "1.6.0",
-    "description": "声云语音平台（zidunet_shengyun 1.4.0）接口。所有路径都是 New API 原生音频路径，模型名决定走哪个上游端点。复制到 Apifox 后：项目环境里把「服务地址」选为 https://aiapi.leefun.top，鉴权用 Bearer Token。文件类参数一律 multipart 上传，不接受 URL。\n\n插件 zidunet_shengyun@1.4.5；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
+    "description": "声云语音平台（zidunet_shengyun 1.4.5）接口。所有路径都是 New API 原生音频路径，模型名决定走哪个上游端点。复制到 Apifox 后：项目环境里把「服务地址」选为 https://aiapi.leefun.top，鉴权用 Bearer Token。文件类参数一律 multipart 上传，不接受 URL。\n\n插件 zidunet_shengyun@1.4.5；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
     "contact": {
       "name": "ZiDuNet",
       "url": "https://github.com/ZiDuNet"
@@ -477,7 +477,7 @@
               "sy-asr"
             ],
             "default": "sy-asr",
-            "description": "本路径五个 model 之一：sy-asr / sy-asr-zh-en-yue / sy-asr-multilingual / sy-asr-detect / sy-transcribe / sy-transcribe-submit，靠此字段分流。"
+            "description": "本路径五个 model 之一：sy-asr / sy-asr-zh-en-yue / sy-asr-multilingual / sy-transcribe / sy-transcribe-submit，靠此字段分流。"
           },
           "file": {
             "type": "string",
@@ -516,7 +516,7 @@
               "sy-asr-zh-en-yue"
             ],
             "default": "sy-asr-zh-en-yue",
-            "description": "本路径五个 model 之一：sy-asr / sy-asr-zh-en-yue / sy-asr-multilingual / sy-asr-detect / sy-transcribe / sy-transcribe-submit。"
+            "description": "本路径五个 model 之一：sy-asr / sy-asr-zh-en-yue / sy-asr-multilingual / sy-transcribe / sy-transcribe-submit。"
           },
           "file": {
             "type": "string",
@@ -554,11 +554,10 @@
           "model": {
             "type": "string",
             "enum": [
-              "sy-asr-multilingual",
-              "sy-asr-detect"
+              "sy-asr-multilingual"
             ],
             "default": "sy-asr-multilingual",
-            "description": "sy-asr-multilingual 正常转写；sy-asr-detect 只探测语种不转写（等价于 language 传 auto）。"
+            "description": "sy-asr-multilingual 多语种转写。"
           },
           "file": {
             "type": "string",
@@ -568,7 +567,7 @@
           "language": {
             "type": "string",
             "example": "0",
-            "description": "语言 id，119 个候选值（0 汉语 / 1 英语 / 2 日语 / 4 粤语 / 102 四川话 …，完整清单见下方枚举）。另外还接受：ISO 别名 zh/en/ja/ko/yue/fr/de/ru/ar/es/it/vi/th/id/ms/hi；语言名如 \"Chinese 汉语\"、\"四川话\"；以及 auto —— 只做语种检测、不转写。探测语种时请用 model=sy-asr-detect。",
+            "description": "语言 id，119 个候选值（0 汉语 / 1 英语 / 2 日语 / 4 粤语 / 102 四川话 …，完整清单见下方枚举）。另外还接受：ISO 别名 zh/en/ja/ko/yue/fr/de/ru/ar/es/it/vi/th/id/ms/hi；语言名如 \"Chinese 汉语\"、\"四川话\"；以及 auto —— 只做语种检测、不转写（本插件未暴露独立的语种探测模型）。",
             "enum": [
               "0",
               "1",
@@ -714,7 +713,7 @@
               "sy-transcribe"
             ],
             "default": "sy-transcribe",
-            "description": "本路径五个 model 之一：sy-asr / sy-asr-zh-en-yue / sy-asr-multilingual / sy-asr-detect / sy-transcribe / sy-transcribe-submit。"
+            "description": "本路径五个 model 之一：sy-asr / sy-asr-zh-en-yue / sy-asr-multilingual / sy-transcribe / sy-transcribe-submit。"
           },
           "file": {
             "type": "string",
