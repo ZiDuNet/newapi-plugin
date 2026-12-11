@@ -17,7 +17,7 @@ Generates images through CUMOB from a prompt, optionally restyled from a public 
 | Endpoint | What it does | Models |
 | --- | --- | --- |
 | `POST /v1/images/generations` | Generates one to three images from a prompt, or restyles reference images. | All models |
-| `POST /v1/tasks/zidunet_cumob` | Same work through the task route, for clients that poll tasks themselves. | All models |
+| `POST /v1/tasks/zidunet_cmb-image` | Same work through the task route, for clients that poll tasks themselves. | All models |
 | `GET /v1/tasks/{id}` | Reads a task: `QUEUED`, `IN_PROGRESS`, `SUCCESS` or `FAILURE`. | All models |
 | `GET /v1/tasks/{id}/artifacts/image-0/content` | Streams a finished image. Later images use `image-1`, `image-2`. | All models |
 

@@ -53,14 +53,14 @@ translations:
 ## 校验
 
 ```bash
-node scripts/plugin_lint.mjs plugins/tasks/zidunet_cumob/1.0.2/plugin.js
-node scripts/fixture_test.mjs plugins/tasks/zidunet_cumob/1.0.2/plugin.js dev/fixtures/zidunet_cumob.golden.json
+node scripts/plugin_lint.mjs plugins/tasks/zidunet_cmb-image/1.0.2/plugin.js
+node scripts/fixture_test.mjs plugins/tasks/zidunet_cmb-image/1.0.2/plugin.js dev/fixtures/zidunet_cmb-image.golden.json
 ```
 
 二十八条用例覆盖提交体、比例与尺寸折算、`n` 与提示词校验、参考图守卫、任务 id、两种失败形态、状态映射（含 `UNKNOWN`）、产物键与用量事实。
 
 ## 发版步骤
 
-1. 把 `plugin.js` 复制到新的 `plugins/tasks/zidunet_cumob/<version>/`，改 `meta.version`，补 `CHANGELOG.md` 与翻译。
+1. 把 `plugin.js` 复制到新的 `plugins/tasks/zidunet_cmb-image/<version>/`，改 `meta.version`，补 `CHANGELOG.md` 与翻译。
 2. 跑 lint 与 fixture。
 3. 在 `tools/pluginindex` 下执行 `go run . generate ../..`，把重新生成的 `index.json` 与新版本一起提交。

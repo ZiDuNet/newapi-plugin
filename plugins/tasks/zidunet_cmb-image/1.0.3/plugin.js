@@ -1,4 +1,6 @@
-// CUMOB（api.cumob.com）图像 — New API Task Plugin
+// CMB（api.cumob.com）图像 — New API Task Plugin
+//
+// 对外只暴露标准 OpenAI Images；CMB 的私有方言全部在本插件内翻译。
 //
 // CUMOB 的外壳是 OpenAI Images，参数层是私有方言，直接接渠道会被坑：
 //   1) 失败也回 HTTP 200 + status:"failed"，New API 会当成功，给客户空图还扣费；
@@ -15,13 +17,13 @@
 
 export const meta = {
   apiVersion: 1,
-  key: "zidunet_cumob",
-  name: { en: "CUMOB Image", zh: "CUMOB 图像" },
+  key: "zidunet_cmb-image",
+  name: { en: "CMB Image", zh: "CMB 图像" },
   description: {
-    en: "CUMOB image generation and reference editing with strict failure detection",
-    zh: "CUMOB 文生图与参考图编辑，严格识别上游失败",
+    en: "CMB image generation and reference editing as standard OpenAI Images",
+    zh: "CMB 文生图与参考图编辑，对外为标准 OpenAI Images，上游失败严格判失败",
   },
-  version: "1.0.2",
+  version: "1.0.3",
   icon: "text:CM",
   author: { name: "ZiDuNet", url: "https://github.com/ZiDuNet" },
   website: "https://api.cumob.com",

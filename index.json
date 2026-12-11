@@ -204,6 +204,132 @@
       ]
     },
     {
+      "key": "zidunet_cmb-image",
+      "name": "CMB Image",
+      "icon": "text:CM",
+      "website": "https://api.cumob.com",
+      "description": {
+        "en": "CMB image generation and reference editing as standard OpenAI Images",
+        "zh": "CMB 文生图与参考图编辑，对外为标准 OpenAI Images，上游失败严格判失败"
+      },
+      "routes": [],
+      "protocols": [
+        {
+          "name": "openai_image",
+          "models": [
+            "cmb-gpt-image-2",
+            "cmb-gpt-image-2-lite",
+            "cmb-gpt-image-2-pro",
+            "cmb-gpt-image-2-vip",
+            "cmb-gpt-image-2.5",
+            "cmb-gpt-image-2.5-lite",
+            "cmb-gpt-image-2.5-pro",
+            "cmb-gpt-image-2.5-flare-vip",
+            "cmb-gpt-image-2.5-sunburst-vip",
+            "cmb-gpt-image-2.6",
+            "cmb-gpt-image-2.6-lite",
+            "cmb-gpt-image-2.6-pro",
+            "cmb-gpt-image-2.6-flare-vip",
+            "cmb-gpt-image-2.6-sunburst-vip",
+            "cmb-gemini-3-pro-image-preview",
+            "cmb-gemini-3.1-flash-image-preview",
+            "cmb-gemini-2.5-flash-image-fast",
+            "cmb-gemini-nano-banana-2.1"
+          ]
+        }
+      ],
+      "usageSchema": {
+        "count": {
+          "type": "number",
+          "unit": "count",
+          "unitLabel": {
+            "en": "image",
+            "zh": "张"
+          },
+          "description": {
+            "en": "Images billed by the vendor",
+            "zh": "上游计费的图片张数"
+          }
+        }
+      },
+      "usageExamples": [
+        {
+          "label": "1 image",
+          "facts": {
+            "count": 1
+          }
+        },
+        {
+          "label": "2 images",
+          "facts": {
+            "count": 2
+          }
+        }
+      ],
+      "usageProfiles": null,
+      "models": [
+        "cmb-gpt-image-2",
+        "cmb-gpt-image-2-lite",
+        "cmb-gpt-image-2-pro",
+        "cmb-gpt-image-2-vip",
+        "cmb-gpt-image-2.5",
+        "cmb-gpt-image-2.5-lite",
+        "cmb-gpt-image-2.5-pro",
+        "cmb-gpt-image-2.5-flare-vip",
+        "cmb-gpt-image-2.5-sunburst-vip",
+        "cmb-gpt-image-2.6",
+        "cmb-gpt-image-2.6-lite",
+        "cmb-gpt-image-2.6-pro",
+        "cmb-gpt-image-2.6-flare-vip",
+        "cmb-gpt-image-2.6-sunburst-vip",
+        "cmb-gemini-3-pro-image-preview",
+        "cmb-gemini-3.1-flash-image-preview",
+        "cmb-gemini-2.5-flash-image-fast",
+        "cmb-gemini-nano-banana-2.1"
+      ],
+      "task": true,
+      "provider": false,
+      "transform": false,
+      "latest": "1.0.3",
+      "versions": [
+        {
+          "version": "1.0.3",
+          "path": "plugins/tasks/zidunet_cmb-image/1.0.3/plugin.js",
+          "sha256": "29f2125d4a0473e448bb64712aa9b49548a07449a186dd9c18e93f3ee8e00a78",
+          "minApiVersion": 1,
+          "kind": "task",
+          "allowedHosts": [
+            "api.cumob.com",
+            "img.hasaw.xyz",
+            "img.jdus2.xyz",
+            "file7.anthropos.top"
+          ],
+          "baseUrl": "https://api.cumob.com",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_cmb-image/README.md",
+            "sha256": "edd52249e355b378fe7e5d1007e0a2970e0d22cb32877da98e52ebe8a2522a58",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_cmb-image/README.zh-CN.md",
+                "sha256": "4cefdf712ed5e442ddebb6c5fd2ee7e26c8cb851903631139847438ec52228b3"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_cmb-image/1.0.3/CHANGELOG.md",
+            "sha256": "17aff8087449c393a20b135d6006a23621aed19403f532cd3ef3f03d5d831b3b",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_cmb-image/1.0.3/CHANGELOG.zh-CN.md",
+                "sha256": "60dd928111704f111bd6665f78e44fb0bebce30f4b0cb2f2ccb0445090867d3d"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "key": "zidunet_cmb-video",
       "name": "CMB Video",
       "icon": "text:CMB",
@@ -573,132 +699,6 @@
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_cmb-video/1.7.0/CHANGELOG.zh-CN.md",
                 "sha256": "3cafd6591f93cdd44d655e28681d40204d2c32b555297b77ada657789ea55505"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "zidunet_cumob",
-      "name": "CUMOB Image",
-      "icon": "text:CM",
-      "website": "https://api.cumob.com",
-      "description": {
-        "en": "CUMOB image generation and reference editing with strict failure detection",
-        "zh": "CUMOB 文生图与参考图编辑，严格识别上游失败"
-      },
-      "routes": [],
-      "protocols": [
-        {
-          "name": "openai_image",
-          "models": [
-            "cmb-gpt-image-2",
-            "cmb-gpt-image-2-lite",
-            "cmb-gpt-image-2-pro",
-            "cmb-gpt-image-2-vip",
-            "cmb-gpt-image-2.5",
-            "cmb-gpt-image-2.5-lite",
-            "cmb-gpt-image-2.5-pro",
-            "cmb-gpt-image-2.5-flare-vip",
-            "cmb-gpt-image-2.5-sunburst-vip",
-            "cmb-gpt-image-2.6",
-            "cmb-gpt-image-2.6-lite",
-            "cmb-gpt-image-2.6-pro",
-            "cmb-gpt-image-2.6-flare-vip",
-            "cmb-gpt-image-2.6-sunburst-vip",
-            "cmb-gemini-3-pro-image-preview",
-            "cmb-gemini-3.1-flash-image-preview",
-            "cmb-gemini-2.5-flash-image-fast",
-            "cmb-gemini-nano-banana-2.1"
-          ]
-        }
-      ],
-      "usageSchema": {
-        "count": {
-          "type": "number",
-          "unit": "count",
-          "unitLabel": {
-            "en": "image",
-            "zh": "张"
-          },
-          "description": {
-            "en": "Images billed by the vendor",
-            "zh": "上游计费的图片张数"
-          }
-        }
-      },
-      "usageExamples": [
-        {
-          "label": "1 image",
-          "facts": {
-            "count": 1
-          }
-        },
-        {
-          "label": "2 images",
-          "facts": {
-            "count": 2
-          }
-        }
-      ],
-      "usageProfiles": null,
-      "models": [
-        "cmb-gpt-image-2",
-        "cmb-gpt-image-2-lite",
-        "cmb-gpt-image-2-pro",
-        "cmb-gpt-image-2-vip",
-        "cmb-gpt-image-2.5",
-        "cmb-gpt-image-2.5-lite",
-        "cmb-gpt-image-2.5-pro",
-        "cmb-gpt-image-2.5-flare-vip",
-        "cmb-gpt-image-2.5-sunburst-vip",
-        "cmb-gpt-image-2.6",
-        "cmb-gpt-image-2.6-lite",
-        "cmb-gpt-image-2.6-pro",
-        "cmb-gpt-image-2.6-flare-vip",
-        "cmb-gpt-image-2.6-sunburst-vip",
-        "cmb-gemini-3-pro-image-preview",
-        "cmb-gemini-3.1-flash-image-preview",
-        "cmb-gemini-2.5-flash-image-fast",
-        "cmb-gemini-nano-banana-2.1"
-      ],
-      "task": true,
-      "provider": false,
-      "transform": false,
-      "latest": "1.0.2",
-      "versions": [
-        {
-          "version": "1.0.2",
-          "path": "plugins/tasks/zidunet_cumob/1.0.2/plugin.js",
-          "sha256": "729e1b80e8ad339e1f65df8cb5974dc8be8df51ac038f00c7358f7907eab938c",
-          "minApiVersion": 1,
-          "kind": "task",
-          "allowedHosts": [
-            "api.cumob.com",
-            "img.hasaw.xyz",
-            "img.jdus2.xyz",
-            "file7.anthropos.top"
-          ],
-          "baseUrl": "https://api.cumob.com",
-          "auth": "api_key",
-          "readme": {
-            "path": "plugins/tasks/zidunet_cumob/README.md",
-            "sha256": "0eba13a1c3a93b8fa8844a98571443cf6882e7e842bd32b81debd54d84c92b90",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_cumob/README.zh-CN.md",
-                "sha256": "43010b671b1c9613a25c3cfe0d177c84c0748ee274965af3d90e44be377675bd"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/tasks/zidunet_cumob/1.0.2/CHANGELOG.md",
-            "sha256": "4efdb03dd447cd440f2fe79074d5b1e05bff764483de00e1704889bcbf269f0f",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/zidunet_cumob/1.0.2/CHANGELOG.zh-CN.md",
-                "sha256": "0f78c899cc0f61cc8576d30a22c7e63500db8f6a64b128cab367c4d948884216"
               }
             }
           }

@@ -17,7 +17,7 @@ translations:
 | 接口 | 作用 | 适用模型 |
 | --- | --- | --- |
 | `POST /v1/images/generations` | 按提示词生成 1–3 张图，或对参考图做改造 | 全部 |
-| `POST /v1/tasks/zidunet_cumob` | 同一件事的任务入口，适合自己轮询的客户端 | 全部 |
+| `POST /v1/tasks/zidunet_cmb-image` | 同一件事的任务入口，适合自己轮询的客户端 | 全部 |
 | `GET /v1/tasks/{id}` | 查任务：`QUEUED`、`IN_PROGRESS`、`SUCCESS`、`FAILURE` | 全部 |
 | `GET /v1/tasks/{id}/artifacts/image-0/content` | 取图，后续图片用 `image-1`、`image-2` | 全部 |
 

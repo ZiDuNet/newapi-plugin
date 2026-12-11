@@ -53,14 +53,14 @@ Failures arrive as `HTTP 200` with `status: "failed"` and empty `error` and `fai
 ## Lint and fixtures
 
 ```bash
-node scripts/plugin_lint.mjs plugins/tasks/zidunet_cumob/1.0.2/plugin.js
-node scripts/fixture_test.mjs plugins/tasks/zidunet_cumob/1.0.2/plugin.js dev/fixtures/zidunet_cumob.golden.json
+node scripts/plugin_lint.mjs plugins/tasks/zidunet_cmb-image/1.0.2/plugin.js
+node scripts/fixture_test.mjs plugins/tasks/zidunet_cmb-image/1.0.2/plugin.js dev/fixtures/zidunet_cmb-image.golden.json
 ```
 
 Twenty-eight cases cover the submit body, ratio and size derivation, `n` and prompt validation, the reference-URL guard, task-id handling, both failure shapes, status mapping including `UNKNOWN`, artifact keys, and usage facts.
 
 ## Release steps
 
-1. Copy `plugin.js` into a new `plugins/tasks/zidunet_cumob/<version>/`, bump `meta.version`, and add `CHANGELOG.md` plus a translation.
+1. Copy `plugin.js` into a new `plugins/tasks/zidunet_cmb-image/<version>/`, bump `meta.version`, and add `CHANGELOG.md` plus a translation.
 2. Run lint and fixtures.
 3. From `tools/pluginindex`, run `go run . generate ../..` and commit the regenerated `index.json` together with the new version.
