@@ -21,7 +21,7 @@ The whole Shengyun (TalentedSoft) demo service behind one channel: synthesis, vo
 | `sy-tts-clone` | `POST /v1/audio/translations` | Voice cloning from a reference WAV |
 | `sy-asr` | `POST /v1/audio/transcriptions` | One sentence: Mandarin or Southern Min |
 | `sy-asr-zh-en-yue` | `POST /v1/audio/transcriptions` | Mandarin / English / Cantonese |
-| `sy-asr-multilingual` | `POST /v1/audio/transcriptions` | 119 languages, or `auto` detect |
+| `sy-asr-multilingual` | `POST /v1/audio/transcriptions` | 119 languages, or `auto` detect-then-transcribe |
 | `sy-transcribe` | `POST /v1/audio/transcriptions` | Audio or video, with timings and subtitles |
 | `sy-transcribe-submit` | `POST /v1/audio/transcriptions` | Two-phase: submit, get a task id |
 | `sy-transcribe-result` | `POST /v1/chat/completions` | Two-phase: poll the task id for the transcript |
@@ -87,7 +87,7 @@ Aimed at short clips (one sentence); for long recordings use `sy-transcribe`.
 | `language` | id from the 119-entry table, an alias such as `en`, or `auto` |
 | `response_format` | `json` or `text` |
 
-With `auto` the plugin asks the vendor to detect the language first and returns `{language:{id,code,name},confidence}` instead of a transcript — pass the returned id in a second request. A wrong language does not error; it returns a plausible-looking transcript in the wrong language, so ids are validated against the table.
+With `auto` the plugin detects the language first and then transcribes the same audio with the detected id, so the client gets a transcript; the JSON reply also carries the detected `language`. A wrong language does not error; it returns a plausible-looking transcript in the wrong language, so ids are validated against the table.
 
 Long text does not fit one call: the vendor keeps the text in a GET URL, so about 650 Chinese characters (6000 encoded characters) is the ceiling and 1000 characters is the hard limit. Split it the way the vendor's own front end does — accumulate characters until the encoded length approaches the budget, prefer breaking after `。！？.!?；;` or a newline — synth each piece, then concatenate the PCM (all pieces are 16 kHz mono 16 bit). `docs/shengyun-tts-long-text.py` in the API document folder does exactly that with three concurrent calls and a wave merge.
 

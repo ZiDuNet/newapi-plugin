@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_shengyun",
-  "version": "1.4.5",
+  "version": "1.5.0",
   "cases": [
     {
       "name": "tts: convertRequest defaults to the Mandarin voice at speed 1",
@@ -1293,7 +1293,8 @@
         },
         "state": {
           "mode": "asr-detect",
-          "format": "json"
+          "format": "json",
+          "chain": true
         }
       }
     },
@@ -2930,6 +2931,89 @@
         },
         "body": "task_id=202612%2F09%2F04%2Ftesttc_2719.33244.txt",
         "contentType": "application/x-www-form-urlencoded"
+      }
+    },
+    {
+      "name": "asr: convertResponse chains detection into recognition",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-detect",
+            "format": "json",
+            "chain": true
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"confidence_score\":\"1\",\"detected_language_info\":{\"code\":\"en\",\"id\":1,\"name\":\"English 英语\"},\"error_code\":\"0\",\"success\":true}"
+        }
+      ],
+      "expected": {
+        "next": {
+          "path": "/multilingual_asr/api/recognize",
+          "method": "POST",
+          "form": {
+            "fields": {
+              "language_id": "1"
+            },
+            "files": [
+              {
+                "field": "audio_file",
+                "from": "file"
+              }
+            ]
+          }
+        },
+        "state": {
+          "mode": "asr-recognize",
+          "format": "json",
+          "language": "1",
+          "detected": {
+            "id": "1",
+            "code": "en",
+            "name": "English 英语"
+          }
+        }
+      }
+    },
+    {
+      "name": "asr: convertResponse reports the detected language beside the transcript",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "asr-recognize",
+            "format": "json",
+            "language": "1",
+            "detected": {
+              "id": "1",
+              "code": "en",
+              "name": "English 英语"
+            }
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"error_code\":\"0\",\"language_id\":\"1\",\"result\":\"Hello world.\",\"success\":true}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": "Hello world.",
+          "language_id": "1",
+          "language": {
+            "id": "1",
+            "code": "en",
+            "name": "English 英语"
+          }
+        }
       }
     }
   ]
