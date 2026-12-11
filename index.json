@@ -1314,8 +1314,31 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.1.1",
+      "latest": "1.1.2",
       "versions": [
+        {
+          "version": "1.1.2",
+          "path": "plugins/tasks/zidunet_metaso/1.1.2/plugin.js",
+          "sha256": "546ac8c12f08f0f1edf5dfe81fc892558c56fbf5ab41374c61c54219e9e8ba42",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://metaso.cn/api/minimax",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_metaso/README.md",
+            "sha256": "44e394f341397f6dbc5bf5180c236f16e950033c462eda8f3679dc77a5c2c7ec"
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_metaso/1.1.2/CHANGELOG.md",
+            "sha256": "83cf8959676dd8c8897080f1136957979c378d595a19d41b0be8cf79c6218f11",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_metaso/1.1.2/CHANGELOG.zh-CN.md",
+                "sha256": "31ec315f7cc95ae8bcf20e45ee03c701f7edf0149136cf2c4ae3571837791720"
+              }
+            }
+          }
+        },
         {
           "version": "1.1.1",
           "path": "plugins/tasks/zidunet_metaso/1.1.1/plugin.js",
