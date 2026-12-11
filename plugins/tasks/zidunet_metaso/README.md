@@ -22,23 +22,33 @@
 | `input_images` | count | 参考图与首尾帧张数 |
 | `input_video_seconds` | second | 参考视频秒数 |
 
-按档位定价，直接粘到模型的计费表达式里（单价换成你自己的）：
+上游的收费结构（`GET /api/h3/prices` 实测，2026-12-11）：
+
+| 项 | 收费方式 |
+| --- | --- |
+| 输出视频 | 每秒单价随档位变，`baseCredit` 为 0 |
+| 参考视频 | **按同档位每秒单价收费**（不是免费） |
+| 参考图 / 首尾帧 | **前 5 张免费**，第 6 张起每张 4.37 积分 |
+| 音频 | 不额外收费 |
+| 超过 15 秒 | 整条视频总价翻倍，**含素材费**（Context IR 不翻倍） |
+
+H3 档位单价（积分/秒）：480p 6.82 · 512p 10.20 · 768P 10.20 · 1080p 15.91 · 2K 17.00。
+1 积分 ≈ 0.00686 元（10.80 元 / 1574 积分）。
+
+完整表达式（含参考视频与第 6 张起图片，单价换成你自己的）：
 
 ```
-u("resolution") == "480p"  ? tier("480p",  u("seconds") * 0.02) :
-u("resolution") == "512p"  ? tier("512p",  u("seconds") * 0.025) :
-u("resolution") == "720p"  ? tier("720p",  u("seconds") * 0.03) :
-u("resolution") == "768P"  ? tier("768P",  u("seconds") * 0.04) :
-u("resolution") == "1080p" ? tier("1080p", u("seconds") * 0.08) :
-u("resolution") == "2K"    ? tier("2K",    u("seconds") * 0.15) :
-                             tier("4k",    u("seconds") * 0.3)
+u("resolution") == "480p"  ? tier("480p",  (u("seconds") * 0.045 + u("input_video_seconds") * 0.045 + (u("input_images") > 5 ? (u("input_images") - 5) * 0.03 : 0)) * (u("seconds") > 15 ? 2 : 1)) :
+u("resolution") == "512p"  ? tier("512p",  (u("seconds") * 0.07  + u("input_video_seconds") * 0.07  + (u("input_images") > 5 ? (u("input_images") - 5) * 0.03 : 0)) * (u("seconds") > 15 ? 2 : 1)) :
+u("resolution") == "768P"  ? tier("768P",  (u("seconds") * 0.07  + u("input_video_seconds") * 0.07  + (u("input_images") > 5 ? (u("input_images") - 5) * 0.03 : 0)) * (u("seconds") > 15 ? 2 : 1)) :
+u("resolution") == "1080p" ? tier("1080p", (u("seconds") * 0.109 + u("input_video_seconds") * 0.109 + (u("input_images") > 5 ? (u("input_images") - 5) * 0.03 : 0)) * (u("seconds") > 15 ? 2 : 1)) :
+                     tier("2K",   (u("seconds") * 0.117 + u("input_video_seconds") * 0.117 + (u("input_images") > 5 ? (u("input_images") - 5) * 0.03 : 0)) * (u("seconds") > 15 ? 2 : 1))
 ```
 
-- 等值比较不区分大小写，`4K` 也能命中 `4k`，但**枚举必须照抄上游写法**：`768P` 和 `2K` 大写，`4k` 小写。
-- 兜底分支建议留最贵档：分辨率事实缺失时宁可多收，不要漏收。
-- `>15s 总价翻倍`（秘塔对 H3 的定价规则）可以叠在最外层：
-  `(上面整段) * (u("seconds") > 15 ? 2 : 1)`。
-- 参考视频按 `u("input_video_seconds") * 单价` 另加。
+- 只按输出秒数收、不管素材时，砍掉 `input_video_seconds` 与 `input_images` 两段即可。
+- 等值比较不区分大小写（`4K` 命中 `4k`），但枚举必须照抄上游：`768P`、`2K` 大写，`4k` 小写。
+- 兜底分支建议留最贵档，分辨率事实缺失时宁可多收。
+- Seedance 系列的参考视频是「参考秒数 + 生成秒数」合并计费（参考秒数不足 `⌈生成秒数 × 2/3⌉` 时按后者计），图片与音频不额外收。
 
 ## 模型与档位
 
