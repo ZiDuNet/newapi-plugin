@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "CMB 视频 · 接口文档",
-    "version": "1.1.0",
-    "description": "CUMOB（CMB）线路的图像与视频能力，经由 Shuo AI API 网关（New API v1.0.0-rc.52）对外提供。\n\n- 生图：`POST /v1/images/generations`，OpenAI Images 协议，**同步**返回 `data[].url`，建议客户端超时 ≥ 120 秒。\n- 生视频：`POST /v1/cmb/videos`（CMB 原生路由，推荐）或 `POST /v1/videos`（OpenAI Videos 兼容），**异步**返回 task_id，之后轮询查询。\n- 所有素材（参考图 / 参考视频 / 首尾帧）**只接受公网可访问的 http(s) URL**，不支持 base64、不吃 multipart。\n- 计费：图片按张（`count`），视频按秒（`seconds`）**并按分辨率档位分价**（`resolution`）；任务失败自动退款。\n- `webhook` 会被丢弃（本插件只走轮询），客户端传了也不报错，但收不到回调。\n- 视频定价示例（USD/秒）：`u(\"resolution\") == \"1080p\" ? tier(\"1080p\", u(\"seconds\") * 0.013) : tier(\"other\", u(\"seconds\") * 0.02)`，未识别的档位落到最贵的 `other`。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 选择本 JSON 文件或直接粘贴。导入后在环境变量里设置 `baseUrl` 与 `apiKey`。\n\n插件 `zidunet_cmb-video@1.8.0`（视频）与 `zidunet_cumob@1.0.2`（图像）；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
+    "version": "1.1.1",
+    "description": "CUMOB（CMB）线路的图像与视频能力，经由 Shuo AI API 网关（New API v1.0.0-rc.52）对外提供。\n\n- 生图：`POST /v1/images/generations`，OpenAI Images 协议，**同步**返回 `data[].url`，建议客户端超时 ≥ 120 秒。\n- 生视频：`POST /v1/cmb/videos`（CMB 原生路由，推荐）或 `POST /v1/videos`（OpenAI Videos 兼容），**异步**返回 task_id，之后轮询查询。\n- 所有素材（参考图 / 参考视频 / 首尾帧）**只接受公网可访问的 http(s) URL**，不支持 base64、不吃 multipart。\n- 计费：图片按张（`count`），视频按秒（`seconds`）**并按分辨率档位分价**（`resolution`）；任务失败自动退款。\n- `webhook` 会被丢弃（本插件只走轮询），客户端传了也不报错，但收不到回调。\n- 视频定价示例（USD/秒）：`u(\"resolution\") == \"1080p\" ? tier(\"1080p\", u(\"seconds\") * 0.013) : tier(\"other\", u(\"seconds\") * 0.02)`，未识别的档位落到最贵的 `other`。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 选择本 JSON 文件或直接粘贴。导入后在环境变量里设置 `baseUrl` 与 `apiKey`。\n\n插件 `zidunet_cmb-video@1.8.1`（视频）与 `zidunet_cumob@1.0.2`（图像）；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。",
     "contact": {
       "name": "Shuo AI API",
       "url": "https://aiapi.leefun.top"
@@ -685,7 +685,7 @@
           },
           "seconds": {
             "type": "integer",
-            "description": "时长（秒）。Seedance 2.0 系 4–15（默认 5），传 -1 由模型自选；Seedance 2.5 系 4–30（默认 10）；MiniMax H3 系 4–15（默认 10）。按秒计费。",
+            "description": "时长（秒），必须是明确数值。Seedance 2.0 系 4–15（默认 5）；Seedance 2.5 系 4–30（默认 10）；MiniMax H3 系 4–15（默认 10）。不支持 -1「由模型自选」：上游按实际产出秒数计费，但状态接口不回产出时长，自动时长无法结算，网关会直接拒绝。按秒计费。",
             "example": 5
           },
           "duration": {
@@ -783,14 +783,6 @@
             "type": "string",
             "example": "task_5c1f9a0b7e2d"
           },
-          "object": {
-            "type": "string",
-            "example": "video"
-          },
-          "model": {
-            "type": "string",
-            "example": "cmb-seedance-2.0"
-          },
           "status": {
             "type": "string",
             "example": "queued"
@@ -798,14 +790,6 @@
           "progress": {
             "type": "integer",
             "example": 0
-          },
-          "seconds": {
-            "type": "integer",
-            "example": 5
-          },
-          "created_at": {
-            "type": "integer",
-            "example": 1796423536
           }
         }
       },
@@ -822,7 +806,8 @@
           },
           "model": {
             "type": "string",
-            "example": "cmb-seedance-2.0"
+            "example": "cmb-seedance-2.0",
+            "description": "提交时使用的模型名（网关回填）"
           },
           "status": {
             "type": "string",
@@ -832,65 +817,26 @@
               "completed",
               "failed"
             ],
-            "description": "queued 排队 / in_progress 生成中 / completed 成功 / failed 失败（自动退款）"
+            "description": "queued / in_progress / completed / failed（网关归一化后的对外状态）"
           },
           "progress": {
             "type": "integer",
             "minimum": 0,
             "maximum": 100,
-            "example": 100
-          },
-          "seconds": {
-            "type": "integer",
-            "description": "实际时长（秒），按此计费",
-            "example": 5
-          },
-          "created_at": {
-            "type": "integer",
-            "example": 1796423536
-          },
-          "completed_at": {
-            "type": "integer",
-            "example": 1796423890
-          },
-          "data": {
-            "type": "array",
-            "description": "成片列表，成功时出现",
-            "items": {
-              "type": "object",
-              "properties": {
-                "video_url": {
-                  "type": "string",
-                  "format": "uri"
-                },
-                "url": {
-                  "type": "string",
-                  "format": "uri"
-                }
-              }
-            }
-          },
-          "results": {
-            "type": "array",
-            "description": "上游原始结果（部分情况只有这个字段）",
-            "items": {
-              "type": "object",
-              "properties": {
-                "url": {
-                  "type": "string",
-                  "format": "uri"
-                }
-              }
-            }
+            "example": 100,
+            "description": "0-100 整数"
           },
           "error": {
-            "type": "object",
-            "properties": {
-              "message": {
-                "type": "string",
-                "example": "prompt violated content policy"
-              }
-            }
+            "type": "string",
+            "description": "失败原因"
+          },
+          "video_url": {
+            "type": "string",
+            "description": "完成后可下载的成片地址"
+          },
+          "duration": {
+            "type": "integer",
+            "description": "成片秒数。**仅当上游回传时出现**；上游状态接口目前不回传时长，因此通常缺失，计费以提交时的秒数为准"
           }
         }
       },
