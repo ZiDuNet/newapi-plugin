@@ -2,14 +2,14 @@
 translations:
   zh-CN: README.zh-CN.md
 ---
-# CUMOB 图像
+# CMB 图像
 
-通过 CUMOB 按提示词生成图片，也可以用公网参考图做风格改造。共十八个模型：`gpt-image-2` 到 `gpt-image-2.6` 全系，以及四个 Gemini 图像模型。
+通过 CMB 按提示词生成图片，也可以用公网参考图做风格改造。共十八个模型：`gpt-image-2` 到 `gpt-image-2.6` 全系，以及四个 Gemini 图像模型。
 
 ## 渠道配置
 
 - 渠道类型选 **Task Plugin（61）**，本插件不声明其他渠道类型。
-- 渠道 Key 填 CUMOB 的 API Key。接口地址留空即使用 `https://api.cumob.com`。
+- 渠道 Key 填 CMB 的 API Key。接口地址留空即使用 `https://api.cmb.com`。
 - 渠道的模型栏只填你要卖的模型，不要点「填入相关模型」——那会把全部声明模型灌进来，没上架的模型对客户就是不可用。
 
 ## 接口
@@ -61,6 +61,6 @@ Task Plugin 渠道的模型在模型列表和价格页里默认归到 `openai` �
 
 ## 限制
 
-- 参考图必须能被公网直接拉到。base64 与 multipart 上传都会被拒；CUMOB 侧未开通 inbound transfer 时会回 `local media requires inbound transfer to be enabled on this channel`。
+- 参考图必须能被公网直接拉到。base64 与 multipart 上传都会被拒；CMB 侧未开通 inbound transfer 时会回 `local media requires inbound transfer to be enabled on this channel`。
 - 图片地址落在上游域名，不保证长期有效，需要留存请自行转存。
 - 同步出图耗时 20–30 秒，客户端与反向代理的读超时请设置到 60 秒以上。

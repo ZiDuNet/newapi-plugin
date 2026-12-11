@@ -2,18 +2,18 @@
 translations:
   zh-CN: DEVELOPMENT.zh-CN.md
 ---
-# CUMOB 图像 —— 开发说明
+# CMB 图像 —— 开发说明
 
 本插件怎么实现、为什么这么定、下个版本怎么发。面向使用者的说明见 [README.zh-CN.md](README.zh-CN.md)。
 
 ## 插件定位
 
-一个 task 插件（API v1）：把客户端请求翻译成 CUMOB 的图片任务，轮询上游状态接口，把实际交付张数作为计费事实上报。只服务 Task Plugin 渠道，不声明 `channelTypes`。
+一个 task 插件（API v1）：把客户端请求翻译成 CMB 的图片任务，轮询上游状态接口，把实际交付张数作为计费事实上报。只服务 Task Plugin 渠道，不声明 `channelTypes`。
 
 ```
-客户端 ── POST /v1/images/generations ──▶ 网关 ── buildSubmitRequest ──▶ CUMOB POST /v1/images/generations
+客户端 ── POST /v1/images/generations ──▶ 网关 ── buildSubmitRequest ──▶ CMB POST /v1/images/generations
                                           ◀── parseSubmitResponse ── 任务 id（async: true）
-客户端 ◀── 响应 ── 网关 ── buildQueryRequest ──▶ CUMOB GET /v1/status/{id}
+客户端 ◀── 响应 ── 网关 ── buildQueryRequest ──▶ CMB GET /v1/status/{id}
                         ◀── parseTaskResult ── 状态 + 图片地址
 客户端 ◀── GET /v1/tasks/{id}/artifacts/image-0/content ── buildContentRequest ──▶ 上游 CDN
 ```

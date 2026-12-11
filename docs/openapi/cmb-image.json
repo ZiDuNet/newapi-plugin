@@ -3,7 +3,7 @@
   "info": {
     "title": "CMB 图像 · 接口文档",
     "version": "1.0.0",
-    "description": "CMB 线路的图像能力，经由 Shuo AI API 网关（New API v1.0.0-rc.52）对外提供，插件 `zidunet_cmb-image@1.0.3`。\n\n**对外就是标准 OpenAI Images**：`POST /v1/images/generations`，`model` + `prompt`，返回 `{created, data:[{url}]}`。官方 OpenAI SDK 可直接调用。\n\n**上游是私有方言，以下四条必须知道（插件已处理，客户端只需照此使用）**：\n1. 参考图只接受公网 `http(s)` URL（`images: [...]` 或单张 `image`），**不吃 base64、不吃 multipart 上传**；要传本地图请先上传到任意公网图床。\n2. `size` 只用于推算比例，真正控制构图的是 `aspect_ratio`（`1:1|16:9|9:16|4:3|3:4|3:2|2:3|21:9`）。\n3. 尺寸档位 `1K/2K/4K` 只有 gemini 系模型认；`cmb-gpt-image-*` 忽略尺寸档，固定按比例出图（`1:1` 约 1254×1254，`16:9` 约 1672×941）。\n4. `response_format` 只支持 `url`，传 `b64_json` 会被直接拒绝；`n` 上限 3。\n\n**计费**：按张（`count`）计，只按上游真正交付的张数结算——少给少扣，上游失败自动退款。**已知限制**：gemini 系的 `1K/2K/4K` 档位目前不进用量事实，同模型不同档位同价；要按档位差价需在插件里加 `resolution` 事实后再定价。\n\n**同步接口**：建议客户端超时 ≥ 120 秒。上游失败时可能仍回 HTTP 200，插件会把这种响应转成真失败（不扣费）。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 选择本 JSON 文件或直接粘贴；环境变量里设置 `baseUrl` 与 `apiKey`（Bearer Token）。",
+    "description": "CMB 线路的图像能力，经由 Shuo AI API 网关（New API v1.0.0-rc.52）对外提供，插件 `zidunet_cmb-image@1.0.3`。\n\n**对外就是标准 OpenAI Images**：`POST /v1/images/generations`，`model` + `prompt`，返回 `{created, data:[{url}]}`。官方 OpenAI SDK 可直接调用。\n\n**上游是私有方言，以下四条必须知道（插件已处理，客户端只需照此使用）**：\n1. 参考图只接受公网 `http(s)` URL（`images: [...]` 或单张 `image`），**不吃 base64、不吃 multipart 上传**；要传本地图请先上传到任意公网图床。\n2. `size` 只用于推算比例，真正控制构图的是 `aspect_ratio`（`1:1|16:9|9:16|4:3|3:4|3:2|2:3|21:9`）。\n3. 尺寸档位 `1K/2K/4K` 只对支持它的模型生效，各模型认哪一档以官方说明为准；实际输出像素由上游决定，**不要按固定像素预算带宽或成本，以返回图片的真实尺寸为准**。\n4. `response_format` 只支持 `url`，传 `b64_json` 会被直接拒绝；一次请求最多 3 张，传更多会被拒绝——单模型实际可用张数以返回为准。\n\n**计费**：按张（`count`）计，只按上游真正交付的张数结算——少给少扣，上游失败自动退款。**已知限制**：gemini 系的 `1K/2K/4K` 档位目前不进用量事实，同模型不同档位同价；要按档位差价需在插件里加 `resolution` 事实后再定价。\n\n**同步接口**：建议客户端超时 ≥ 120 秒。上游失败时可能仍回 HTTP 200，插件会把这种响应转成真失败（不扣费）。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 选择本 JSON 文件或直接粘贴；环境变量里设置 `baseUrl` 与 `apiKey`（Bearer Token）。",
     "contact": {
       "name": "Shuo AI API",
       "url": "https://aiapi.leefun.top"
@@ -92,7 +92,7 @@
           "01 图像"
         ],
         "summary": "CMB 生图（同步）",
-        "description": "OpenAI Images 协议，同步返回。`size` 只用来推算比例，实际尺寸由上游按「比例 + 档位」决定：`1:1` 出 1254×1254，`16:9` 出约 1672×941。要控构图请用 `aspect_ratio`。\n\n参考图只能传公网 URL；`stream` / `partial_images` 会被静默忽略，不会报错。`n` 上限 3，传 4 直接报错。",
+        "description": "OpenAI Images 协议，同步返回。`size` 只用来推算比例，实际输出尺寸由上游决定，**不要按固定像素估算带宽或成本，以返回图片的真实尺寸为准**。要控构图请用 `aspect_ratio`。\n\n参考图只能传公网 URL；`stream` 等未支持的字段会被忽略，不报错；`n` 请求上限 3，按上游实际交付张数计费。",
         "operationId": "cmbImageGenerate",
         "requestBody": {
           "required": true,
@@ -228,11 +228,11 @@
             "minimum": 1,
             "maximum": 3,
             "default": 1,
-            "description": "生成张数，上限 3。传 4 会报错（上游会静默只给 2 张）。按张计费。"
+            "description": "生成张数，请求上限 3，超过直接报错。按张计费，只按上游实际交付张数结算。"
           },
           "size": {
             "type": "string",
-            "description": "如 1024x1024 / 1536x1024 / 3840x2160。**只用于推算比例**，不会按像素出图；与 aspect_ratio 同时传时以 aspect_ratio 为准。",
+            "description": "如 1024x1024 / 1536x1024 / 3840x2160。**只用于推算比例**，不会按像素出图；与 aspect_ratio 同时传时以 aspect_ratio 为准。实际输出尺寸以返回图片为准。",
             "example": "1024x1024"
           },
           "aspect_ratio": {

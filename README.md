@@ -23,10 +23,10 @@
 
 | Key | 名称 | 做什么 |
 | --- | --- | --- |
-| `zidunet_cmb-video` | CMB Video | 通过 CUMOB 调用 Seedance 2.0 / 2.5 与 MiniMax H3 生成视频。12 个 `cmb-` 前缀模型，按秒计费，轮询取任务、下载成片。 |
+| `zidunet_cmb-video` | CMB Video | 通过 CMB 调用 Seedance 2.0 / 2.5 与 MiniMax H3 生成视频。12 个 `cmb-` 前缀模型，按秒计费，轮询取任务、下载成片。 |
 | `zidunet_cmb-image` | CMB Image | 通过 CMB 生图与参考图编辑，对外标准 OpenAI Images，18 个 `cmb-` 前缀模型。 |
 | `zidunet_chanjing` | 蝉镜 AI 创作 | 蝉镜的文生视频、图生视频、参考视频与文生图，经 Cloudflare Worker 维持 MCP 会话。Worker 地址可在渠道设置里覆盖。 |
-| `zidunet_metaso` | 秘塔 AI 视频 | 秘塔的 MiniMax-H3 / happywan / Seedance 视频生成，6 个模型，按「秒数 × 分辨率档位」计价，原生 v2 路由加 OpenAI Video 协议。 |
+| `zidunet_metaso` | MT 视频 | 上游的 MiniMax-H3 / happywan / Seedance 视频生成，6 个模型，按「秒数 × 分辨率档位」计价，原生 v2 路由加 OpenAI Video 协议。 |
 | `zidunet_shengyun` | 声云语音平台 | 声云全套语音能力，10 个模型：合成（17 音色）、克隆、降噪、三路识别（含 119 语种）、同步转写与两段式转写、视频摘要。三条原生音频路径加 chat 路径，按次计费。 |
 
 声云早期的三个独立插件（`zidunet_sy-tts`、`zidunet_sy-asr`、`zidunet_sy-transcribe`）已全部并入 `zidunet_shengyun`，目录已移除，历史版本留在 git 记录里。
@@ -39,7 +39,7 @@
 | `shengyun.json` | `zidunet_shengyun` | 语音合成、克隆、降噪、三路识别、转写、摘要 |
 | `cmb-video.json` | `zidunet_cmb-video` | 视频任务提交、轮询、下载与生图 |
 | `chanjing.json` | `zidunet_chanjing` | 蝉镜视频/图片任务与产物下载 |
-| `metaso.json` | `zidunet_metaso` | 秘塔视频任务提交、轮询、下载，含分辨率档位与计费口径 |
+| `metaso.json` | `zidunet_metaso` | 上游视频任务提交、轮询、下载，含分辨率档位与计费口径 |
 
 服务器地址写在 `servers` 里（主站与备用站），导入后选环境即可；鉴权用 Bearer Token。
 

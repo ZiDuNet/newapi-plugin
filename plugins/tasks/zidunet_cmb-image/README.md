@@ -2,14 +2,14 @@
 translations:
   zh-CN: README.zh-CN.md
 ---
-# CUMOB Image
+# CMB Image
 
-Generates images through CUMOB from a prompt, optionally restyled from a public reference image. Eighteen models: the `gpt-image-2` family up to `gpt-image-2.6`, and four Gemini image models.
+Generates images through CMB from a prompt, optionally restyled from a public reference image. Eighteen models: the `gpt-image-2` family up to `gpt-image-2.6`, and four Gemini image models.
 
 ## Channel setup
 
 - Choose the **Task Plugin (61)** channel type. This plugin declares no other channel type.
-- The key is a CUMOB API key. Leave the API address empty to use `https://api.cumob.com`.
+- The key is a CMB API key. Leave the API address empty to use `https://api.cmb.com`.
 - List only the models you sell in the channel's model field. Do not use the "fill related models" action: it copies every declared model and the ones you did not enable stay unusable.
 
 ## Endpoints
@@ -61,6 +61,6 @@ The vendor decides the long edge; the plugin only controls the ratio. A `1024x10
 
 ## Limits
 
-- Reference images must be reachable from the internet. Base64 payloads and multipart uploads are rejected; CUMOB answers `local media requires inbound transfer to be enabled on this channel` when its inbound transfer is off.
+- Reference images must be reachable from the internet. Base64 payloads and multipart uploads are rejected; CMB answers `local media requires inbound transfer to be enabled on this channel` when its inbound transfer is off.
 - Image URLs live on vendor hosts and are not permanent. Store a copy if you need one.
 - Synchronous generation takes twenty to thirty seconds. Client and proxy read timeouts must allow at least sixty.

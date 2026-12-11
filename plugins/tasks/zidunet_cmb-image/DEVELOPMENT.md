@@ -2,18 +2,18 @@
 translations:
   zh-CN: DEVELOPMENT.zh-CN.md
 ---
-# CUMOB Image — development notes
+# CMB Image — development notes
 
 How the plugin is built, why each decision was made, and how to ship the next version. The user-facing guide is [README.md](README.md).
 
 ## What the plugin is
 
-A task plugin (API v1) that turns a client request into a CUMOB image task, polls the vendor's status endpoint, and reports the delivered image count as the billing fact. It serves Task Plugin channels only — it declares no `channelTypes`.
+A task plugin (API v1) that turns a client request into a CMB image task, polls the vendor's status endpoint, and reports the delivered image count as the billing fact. It serves Task Plugin channels only — it declares no `channelTypes`.
 
 ```
-client ── POST /v1/images/generations ──▶ gateway ── buildSubmitRequest ──▶ CUMOB POST /v1/images/generations
+client ── POST /v1/images/generations ──▶ gateway ── buildSubmitRequest ──▶ CMB POST /v1/images/generations
                                               ◀── parseSubmitResponse ── task id (async: true)
-client ◀── response ── gateway ── buildQueryRequest ──▶ CUMOB GET /v1/status/{id}
+client ◀── response ── gateway ── buildQueryRequest ──▶ CMB GET /v1/status/{id}
                               ◀── parseTaskResult ── status + url
 client ◀── GET /v1/tasks/{id}/artifacts/image-0/content ── buildContentRequest ──▶ vendor CDN
 ```
