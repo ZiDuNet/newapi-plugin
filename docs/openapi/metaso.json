@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "AI 视频生成 · 接口文档",
-    "version": "1.0.4",
-    "description": "MiniMax-H3 / Seedance 视频生成，经 New API 插件 `zidunet_metaso` 1.0.4 接入，**全异步任务**。\n\n- 提交 `POST /metaso/v2/video_generation`（原生 body）或 `POST /v1/videos`（OpenAI 协议），拿 task_id。\n- 轮询 `GET /metaso/v2/query/video_generation/{task_id}` 或 `GET /v1/videos/{task_id}`。\n- 完成后产物是带时效签名的 MP4，直接透传下载，不带渠道密钥。\n\n**计费口径**：上游只回输出秒数，不回分辨率，插件把提交时的档位缓存到任务里，结算上报四个事实 ——\n`u(\"seconds\")`（输出秒数）、`u(\"resolution\")`（档位）、`u(\"input_video_seconds\")`、`u(\"input_images\")`。\n\n上游收费结构（按上游价格表）：输出按档位每秒计价；**参考视频按同档位每秒价收费**；**参考图前 5 张免费**，第 6 张起每张 4.37 积分；音频不收费；**超过 15 秒整条总价翻倍（含素材费）**。\nH3 每秒单价（积分）：480p 6.82 · 512p 10.20 · 768P 10.20 · 1080p 15.91 · 2K 17.00。\n后台表达式按档位乘单价，例如 `u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"seconds\") * 单价) : ...`；素材费另加 `u(\"input_video_seconds\") * 单价 + (u(\"input_images\") > 5 ? (u(\"input_images\") - 5) * 0.03 : 0)`，再整体乘 `(u(\"seconds\") > 15 ? 2 : 1)`。\n\n**分辨率档位（大小写必须照抄）**：`480p` `512p` `720p` `768P` `1080p` `2K` `4k` 是全部模型的并集，单个模型只接受自己那几档，传别的在网关侧直接报错。\n等值比较不区分大小写，但枚举值本身必须与上游一致（768P、2K 大写，4k 小写）。\n\n**1.0.1 起定价页按模型分表**：每个模型只列自己会输出的档位，`MiniMax-H3` 的定价表是 480p / 512p / 768P / 1080p / 2K 五行，不再混进 720p 和 4k。只用 H3 的话，渠道里只勾这一个模型即可。\n\n**各模型档位与时长**（超出在网关侧直接报错，不会白扣费）：\n- `MiniMax-H3`：480p/512p/768P/1080p/2K，4–30 秒，2K 只能 4–15 秒；图 9 / 视频 3 / 音频 3\n- `happywan`：480p/720p/1080p，2–45 秒；图 50 / 视频 10 / 音频 10\n- `seedance-2.0-mini` `seedance-2.0-fast`：480p/720p，4–15 秒\n- `seedance-2.0`：480p/720p/1080p/4k，4–15 秒\n- `seedance-2.5`：480p/720p/1080p，4–30 秒；图 30 / 视频 10 / 音频 10\n\n**Context IR**：H3 的提示词增强按请求固定收 8.74 积分，与时长/分辨率/图片数无关。请求体传 `context_ir_enabled: false` 可按条关掉，不传则跟随上游控制台的全局开关；**1.0.4 起可在渠道设置页选「Context IR 提示词增强」**（跟随控制台 / 强制开启 / 强制关闭，默认强制关闭），整条渠道一次生效，无需改调用方代码。\n\n**素材限制**：只吃公网 http(s) URL、Base64 Data URI、`mm_file://<file_id>`；首尾帧与参考素材不能混用；不支持 `callback_url`，请轮询。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。环境选主站或备用站，鉴权填 Bearer Token。",
+    "version": "1.1.0",
+    "description": "mt-minimax-h3 / Seedance 视频生成，经 New API 插件 `zidunet_metaso` 1.0.4 接入，**全异步任务**。\n\n- 提交 `POST /metaso/v2/video_generation`（原生 body）或 `POST /v1/videos`（OpenAI 协议），拿 task_id。\n- 轮询 `GET /metaso/v2/query/video_generation/{task_id}` 或 `GET /v1/videos/{task_id}`。\n- 完成后产物是带时效签名的 MP4，直接透传下载，不带渠道密钥。\n\n**计费口径**：上游只回输出秒数，不回分辨率，插件把提交时的档位缓存到任务里，结算上报四个事实 ——\n`u(\"seconds\")`（输出秒数）、`u(\"resolution\")`（档位）、`u(\"input_video_seconds\")`、`u(\"input_images\")`。\n\n上游收费结构（按上游价格表）：输出按档位每秒计价；**参考视频按同档位每秒价收费**；**参考图前 5 张免费**，第 6 张起每张 4.37 积分；音频不收费；**超过 15 秒整条总价翻倍（含素材费）**。\nH3 每秒单价（积分）：480p 6.82 · 512p 10.20 · 768P 10.20 · 1080p 15.91 · 2K 17.00。\n后台表达式按档位乘单价，例如 `u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"seconds\") * 单价) : ...`；素材费另加 `u(\"input_video_seconds\") * 单价 + (u(\"input_images\") > 5 ? (u(\"input_images\") - 5) * 0.03 : 0)`，再整体乘 `(u(\"seconds\") > 15 ? 2 : 1)`。\n\n**分辨率档位（大小写必须照抄）**：`480p` `512p` `720p` `768P` `1080p` `2K` `4k` 是全部模型的并集，单个模型只接受自己那几档，传别的在网关侧直接报错。\n等值比较不区分大小写，但枚举值本身必须与上游一致（768P、2K 大写，4k 小写）。\n\n**1.0.1 起定价页按模型分表**：每个模型只列自己会输出的档位，`mt-minimax-h3` 的定价表是 480p / 512p / 768P / 1080p / 2K 五行，不再混进 720p 和 4k。只用 H3 的话，渠道里只勾这一个模型即可。\n\n**各模型档位与时长**（超出在网关侧直接报错，不会白扣费）：\n- `mt-minimax-h3`：480p/512p/768P/1080p/2K，4–30 秒，2K 只能 4–15 秒；图 9 / 视频 3 / 音频 3\n- `mt-happywan`：480p/720p/1080p，2–45 秒；图 50 / 视频 10 / 音频 10\n- `mt-seedance-2.0-mini` `mt-seedance-2.0-fast`：480p/720p，4–15 秒\n- `mt-seedance-2.0`：480p/720p/1080p/4k，4–15 秒\n- `mt-seedance-2.5`：480p/720p/1080p，4–30 秒；图 30 / 视频 10 / 音频 10\n\n**Context IR**：H3 的提示词增强按请求固定收 8.74 积分，与时长/分辨率/图片数无关。请求体传 `context_ir_enabled: false` 可按条关掉，不传则跟随上游控制台的全局开关；**1.0.4 起可在渠道设置页选「Context IR 提示词增强」**（跟随控制台 / 强制开启 / 强制关闭，默认强制关闭），整条渠道一次生效，无需改调用方代码。\n\n**素材限制**：只吃公网 http(s) URL、Base64 Data URI、`mm_file://<file_id>`；首尾帧与参考素材不能混用；不支持 `callback_url`，请轮询。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。环境选主站或备用站，鉴权填 Bearer Token。",
     "contact": {
       "name": "Shuo AI API",
       "url": "https://aiapi.leefun.top"
@@ -74,12 +74,12 @@
                           "id": {
                             "type": "string",
                             "enum": [
-                              "MiniMax-H3",
-                              "happywan",
-                              "seedance-2.0-mini",
-                              "seedance-2.0-fast",
-                              "seedance-2.0",
-                              "seedance-2.5"
+                              "mt-minimax-h3",
+                              "mt-happywan",
+                              "mt-seedance-2.0-mini",
+                              "mt-seedance-2.0-fast",
+                              "mt-seedance-2.0",
+                              "mt-seedance-2.5"
                             ]
                           },
                           "object": {
@@ -92,7 +92,7 @@
                           }
                         },
                         "example": {
-                          "id": "MiniMax-H3",
+                          "id": "mt-minimax-h3",
                           "object": "model",
                           "owned_by": "task plugin"
                         }
@@ -103,7 +103,7 @@
                     "object": "list",
                     "data": [
                       {
-                        "id": "MiniMax-H3",
+                        "id": "mt-minimax-h3",
                         "object": "model",
                         "owned_by": "task plugin"
                       }
@@ -148,14 +148,14 @@
                   "model": {
                     "type": "string",
                     "enum": [
-                      "MiniMax-H3",
-                      "happywan",
-                      "seedance-2.0-mini",
-                      "seedance-2.0-fast",
-                      "seedance-2.0",
-                      "seedance-2.5"
+                      "mt-minimax-h3",
+                      "mt-happywan",
+                      "mt-seedance-2.0-mini",
+                      "mt-seedance-2.0-fast",
+                      "mt-seedance-2.0",
+                      "mt-seedance-2.5"
                     ],
-                    "example": "MiniMax-H3"
+                    "example": "mt-minimax-h3"
                   },
                   "prompt": {
                     "type": "string",
@@ -173,7 +173,7 @@
                       "4k"
                     ],
                     "example": "1080p",
-                    "description": "分辨率档位，不是宽高像素。只接受本模型的档位，例如 MiniMax-H3 可用 480p/512p/768P/1080p/2K。"
+                    "description": "分辨率档位，不是宽高像素。只接受本模型的档位，例如 mt-minimax-h3 可用 480p/512p/768P/1080p/2K。"
                   },
                   "seconds": {
                     "type": "integer",
@@ -221,7 +221,7 @@
                   }
                 },
                 "example": {
-                  "model": "MiniMax-H3",
+                  "model": "mt-minimax-h3",
                   "prompt": "一只猫在窗台打盹，午后阳光",
                   "size": "1080p",
                   "seconds": 6
@@ -241,7 +241,7 @@
                 "example": {
                   "id": "424010985738629",
                   "object": "video",
-                  "model": "MiniMax-H3",
+                  "model": "mt-minimax-h3",
                   "status": "queued",
                   "progress": 0,
                   "created_at": 1765468800
@@ -384,7 +384,7 @@
                 "原生 body": {
                   "summary": "原生接口 body",
                   "value": {
-                    "model": "MiniMax-H3",
+                    "model": "mt-minimax-h3",
                     "content": [
                       {
                         "type": "text",
@@ -399,7 +399,7 @@
                 "首尾帧": {
                   "summary": "首尾帧 + 2K 10 秒",
                   "value": {
-                    "model": "MiniMax-H3",
+                    "model": "mt-minimax-h3",
                     "content": [
                       {
                         "type": "text",
@@ -428,7 +428,7 @@
                 "简写 body": {
                   "summary": "只给 prompt",
                   "value": {
-                    "model": "MiniMax-H3",
+                    "model": "mt-minimax-h3",
                     "prompt": "一只猫在窗台打盹",
                     "resolution": "1080p",
                     "duration": 8,
@@ -440,7 +440,7 @@
                 "关掉 Context IR": {
                   "summary": "省掉每次 8.74 积分的提示词增强",
                   "value": {
-                    "model": "MiniMax-H3",
+                    "model": "mt-minimax-h3",
                     "content": [
                       {
                         "type": "text",
@@ -490,7 +490,7 @@
                   },
                   "example": {
                     "task_id": "424010985738629",
-                    "declared_model": "MiniMax-H3",
+                    "declared_model": "mt-minimax-h3",
                     "resolution": "768P",
                     "duration": 5
                   }
@@ -560,7 +560,7 @@
                 "example": {
                   "task": {
                     "id": "424010985738629",
-                    "model": "MiniMax-H3",
+                    "model": "mt-minimax-h3",
                     "status": "succeeded",
                     "content": {
                       "url": "https://cdn.example.com/out/xxx.mp4?sign=..."
@@ -807,14 +807,14 @@
           "model": {
             "type": "string",
             "enum": [
-              "MiniMax-H3",
-              "happywan",
-              "seedance-2.0-mini",
-              "seedance-2.0-fast",
-              "seedance-2.0",
-              "seedance-2.5"
+              "mt-minimax-h3",
+              "mt-happywan",
+              "mt-seedance-2.0-mini",
+              "mt-seedance-2.0-fast",
+              "mt-seedance-2.0",
+              "mt-seedance-2.5"
             ],
-            "example": "MiniMax-H3"
+            "example": "mt-minimax-h3"
           },
           "content": {
             "type": "array",
@@ -836,14 +836,14 @@
               "4k"
             ],
             "example": "768P",
-            "description": "输出档位。只接受本模型自己的档位：MiniMax-H3 为 480p/512p/768P/1080p/2K；happywan 为 480p/720p/1080p；seedance-2.0 为 480p/720p/1080p/4k；seedance-2.0-mini/fast 与 2.5 为 480p/720p(/1080p)。大小写照抄：768P 与 2K 大写，4k 小写。"
+            "description": "输出档位。只接受本模型自己的档位：mt-minimax-h3 为 480p/512p/768P/1080p/2K；mt-happywan 为 480p/720p/1080p；mt-seedance-2.0 为 480p/720p/1080p/4k；mt-seedance-2.0-mini/fast 与 2.5 为 480p/720p(/1080p)。大小写照抄：768P 与 2K 大写，4k 小写。"
           },
           "duration": {
             "type": "integer",
             "minimum": 2,
             "maximum": 45,
             "example": 5,
-            "description": "视频秒数。MiniMax-H3 4–30（2K 只能 4–15）；happywan 2–45；seedance 系列 4–15 / 4–30。"
+            "description": "视频秒数。mt-minimax-h3 4–30（2K 只能 4–15）；mt-happywan 2–45；seedance 系列 4–15 / 4–30。"
           },
           "ratio": {
             "type": "string",
@@ -865,7 +865,7 @@
           },
           "fast_mode": {
             "type": "boolean",
-            "description": "严格布尔，MiniMax-H3 支持。"
+            "description": "严格布尔，mt-minimax-h3 支持。"
           },
           "aigc_watermark": {
             "type": "boolean",
@@ -892,14 +892,14 @@
           "model": {
             "type": "string",
             "enum": [
-              "MiniMax-H3",
-              "happywan",
-              "seedance-2.0-mini",
-              "seedance-2.0-fast",
-              "seedance-2.0",
-              "seedance-2.5"
+              "mt-minimax-h3",
+              "mt-happywan",
+              "mt-seedance-2.0-mini",
+              "mt-seedance-2.0-fast",
+              "mt-seedance-2.0",
+              "mt-seedance-2.5"
             ],
-            "example": "MiniMax-H3"
+            "example": "mt-minimax-h3"
           },
           "prompt": {
             "type": "string",

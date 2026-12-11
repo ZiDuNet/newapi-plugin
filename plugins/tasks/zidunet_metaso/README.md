@@ -1,6 +1,6 @@
 # 秘塔 AI 视频（zidunet_metaso）
 
-把秘塔的 MiniMax-H3 / Seedance 视频能力接进 New API，按**秒数 × 分辨率档位**计价。
+把秘塔的 mt-minimax-h3 / Seedance 视频能力接进 New API，按**秒数 × 分辨率档位**计价。
 
 ## 接入
 
@@ -53,9 +53,9 @@ u("resolution") == "1080p" ? tier("1080p", (u("seconds") * 0.109 + u("input_vide
 
 ## 定价页只列本模型的档位
 
-1.0.1 起每个模型带自己的用量档位（`usageProfiles`）：给 `MiniMax-H3` 定价时表格只有 **480p / 512p / 768P / 1080p / 2K** 五行，不会出现 720p 和 4k 这类它根本不输出的行。其它模型同理，各显示自己的档位。
+1.0.1 起每个模型带自己的用量档位（`usageProfiles`）：给 `mt-minimax-h3` 定价时表格只有 **480p / 512p / 768P / 1080p / 2K** 五行，不会出现 720p 和 4k 这类它根本不输出的行。其它模型同理，各显示自己的档位。
 
-不用 H3 以外的模型的话，渠道里只勾 `MiniMax-H3` 就行，别的行连出现的机会都没有。
+不用 H3 以外的模型的话，渠道里只勾 `mt-minimax-h3` 就行，别的行连出现的机会都没有。
 
 ## Context IR 开关（1.0.3 / 1.0.4）
 
@@ -74,7 +74,7 @@ H3 的提示词增强是**按请求固定收 8.74 积分**（`GET /api/h3/prices
 顶层字段或 `metadata` 里都认，非布尔值会被忽略（不会当成 true）：
 
 ```json
-{ "model": "MiniMax-H3", "prompt": "一只猫在窗台打盹", "context_ir_enabled": false }
+{ "model": "mt-minimax-h3", "prompt": "一只猫在窗台打盹", "context_ir_enabled": false }
 ```
 
 顺带：`generate_tail_frame: true` 会在任务完成后额外提取尾帧 JPEG。
@@ -83,12 +83,12 @@ H3 的提示词增强是**按请求固定收 8.74 积分**（`GET /api/h3/prices
 
 | 模型 | 分辨率 | 时长 | 素材上限 |
 | --- | --- | --- | --- |
-| `MiniMax-H3` | 480p / 512p / 768P / 1080p / 2K | 4–30s（2K 只能 4–15s） | 图 9 / 视频 3 / 音频 3 |
-| `happywan` | 480p / 720p / 1080p | 2–45s | 图 50 / 视频 10 / 音频 10 |
-| `seedance-2.0-mini` | 480p / 720p | 4–15s | 图 9 / 视频 3 / 音频 3 |
-| `seedance-2.0-fast` | 480p / 720p | 4–15s | 图 9 / 视频 3 / 音频 3 |
-| `seedance-2.0` | 480p / 720p / 1080p / 4k | 4–15s | 图 9 / 视频 3 / 音频 3 |
-| `seedance-2.5` | 480p / 720p / 1080p | 4–30s | 图 30 / 视频 10 / 音频 10 |
+| `mt-minimax-h3` | 480p / 512p / 768P / 1080p / 2K | 4–30s（2K 只能 4–15s） | 图 9 / 视频 3 / 音频 3 |
+| `mt-happywan` | 480p / 720p / 1080p | 2–45s | 图 50 / 视频 10 / 音频 10 |
+| `mt-seedance-2.0-mini` | 480p / 720p | 4–15s | 图 9 / 视频 3 / 音频 3 |
+| `mt-seedance-2.0-fast` | 480p / 720p | 4–15s | 图 9 / 视频 3 / 音频 3 |
+| `mt-seedance-2.0` | 480p / 720p / 1080p / 4k | 4–15s | 图 9 / 视频 3 / 音频 3 |
+| `mt-seedance-2.5` | 480p / 720p / 1080p | 4–30s | 图 30 / 视频 10 / 音频 10 |
 
 ## 调用方式
 
@@ -103,7 +103,7 @@ GET  /metaso/v2/query/video_generation/{task_id}
 
 ```json
 {
-  "model": "MiniMax-H3",
+  "model": "mt-minimax-h3",
   "content": [{ "type": "text", "text": "一只猫在窗台打盹" }],
   "resolution": "768P",
   "duration": 5,
@@ -114,7 +114,7 @@ GET  /metaso/v2/query/video_generation/{task_id}
 **B. OpenAI Video 协议**
 
 ```
-POST /v1/videos          { "model": "MiniMax-H3", "prompt": "...", "size": "1080p", "seconds": 6 }
+POST /v1/videos          { "model": "mt-minimax-h3", "prompt": "...", "size": "1080p", "seconds": 6 }
 GET  /v1/videos/{id}
 GET  /v1/videos/{id}/content
 ```
@@ -125,7 +125,7 @@ GET  /v1/videos/{id}/content
 
 ```json
 {
-  "model": "MiniMax-H3",
+  "model": "mt-minimax-h3",
   "prompt": "一只猫在窗台打盹",
   "resolution": "2K",
   "duration": 10,
