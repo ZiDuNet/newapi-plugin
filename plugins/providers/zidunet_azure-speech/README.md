@@ -108,3 +108,7 @@ curl -sS -X POST "https://eastus.tts.speech.microsoft.com/cognitiveservices/v1" 
 curl -sS -X POST "https://eastus.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=2024-11-15" \
   -H "Ocp-Apim-Subscription-Key: $KEY" -F 'audio=@out.mp3;type=audio/mpeg' -F 'definition={"locales":["zh-CN"]}'
 ```
+
+## Voice and language list
+
+`docs/voices/azure-speech-voices.md` lists all 1 041 voices and 154 locales (99 Chinese voices, with gender, voice type and styles); `docs/voices/azure-speech-voices.json` holds the same as data. Refresh it with the `voices/list` curl in that file.

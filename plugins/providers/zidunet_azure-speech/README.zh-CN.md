@@ -108,3 +108,7 @@ curl -sS -X POST "https://eastus.tts.speech.microsoft.com/cognitiveservices/v1" 
 curl -sS -X POST "https://eastus.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=2024-11-15" \
   -H "Ocp-Apim-Subscription-Key: $KEY" -F 'audio=@out.mp3;type=audio/mpeg' -F 'definition={"locales":["zh-CN"]}'
 ```
+
+## 发音人与语种名单
+
+`docs/voices/azure-speech-voices.md` 是全部 1041 个发音人、154 个语种（中文 99 个，带性别、类型、风格）；同名 `.json` 是同一份数据。用文件里的 `voices/list` curl 随时重拉。

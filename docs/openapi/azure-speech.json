@@ -2,14 +2,14 @@
   "openapi": "3.0.3",
   "info": {
     "title": "语音合成与识别 · 接口文档",
-    "version": "1.0.2",
-    "description": "标准 OpenAI 音频协议，两个模型：`azure-tts` 走 `POST /v1/audio/speech`，`azure-stt` 走 `POST /v1/audio/transcriptions`。复制到 Apifox 后：环境里把「服务地址」填成你自己的网关地址，鉴权用 Bearer Token。文件一律 multipart 上传，不接受 URL 链接。\n\n**能力**：`azure-tts` 文字转语音，mp3 / wav / opus / pcm 四种输出，1041 个发音人、154 种语言，中文 99 个，支持语速 0.25–4、`style` 风格、`pitch` 音高；`azure-stt` 语音转文字，同步返回，单文件小于 5 小时、500 MB，输出 json / text / verbose_json / srt / vtt，可自动探测语种、可做说话人分离。\n\n**实测（2026-12-12，真实调用）**：合成 1 500 字 4.8 秒 / 2.8 MB，3 000 字 5.8 秒 / 5.7 MB，6 000 字 12.5 秒 / 11 MB；单次上限 10 000 字符。转写 3.5 分钟 mp3 3.8 秒返回，带标点与字级时间戳；`verbose_json` 的分段带起止秒数，开启说话人分离后每段带 `speaker`。\n\n**计费口径**：`azure-tts` 按输入字符（1 字符 = 1 输入 token，音频输出不计价）；`azure-stt` 按次计价，长音频按你常见片段长度折算单价。\n\n**注意**：合成响应头按 `response_format` 给（mp3 → audio/mpeg，wav → audio/wav，opus → audio/ogg，pcm → audio/pcm）。合成单次最多 10 000 字符，更长请分段请求；转写是同步接口，几十分钟的音频请把客户端超时给到 120 秒以上。",
+    "version": "1.0.3",
+    "description": "标准 OpenAI 音频协议，两个模型：`azure-tts` 走 `POST /v1/audio/speech`，`azure-stt` 走 `POST /v1/audio/transcriptions`。复制到 Apifox 后：环境里把「服务地址」填成你自己的网关地址，鉴权用 Bearer Token。文件一律 multipart 上传，不接受 URL 链接。\n\n**能力**：`azure-tts` 文字转语音，mp3 / wav / opus / pcm 四种输出，1041 个发音人、154 种语言，中文 99 个，支持语速 0.25–4、`style` 风格、`pitch` 音高；`azure-stt` 语音转文字，同步返回，单文件小于 5 小时、500 MB，输出 json / text / verbose_json / srt / vtt，可自动探测语种、可做说话人分离。\n\n**实测（2026-12-12，真实调用）**：合成 1 500 字 4.8 秒 / 2.8 MB，3 000 字 5.8 秒 / 5.7 MB，6 000 字 12.5 秒 / 11 MB；单次上限 10 000 字符。转写 3.5 分钟 mp3 3.8 秒返回，带标点与字级时间戳；`verbose_json` 的分段带起止秒数，开启说话人分离后每段带 `speaker`。\n\n**发音人与语种名单**：`docs/voices/azure-speech-voices.md`（中文 99 个 + 154 个语种），完整字段见同名 `.json`。\n\n**计费口径**：`azure-tts` 按输入字符（1 字符 = 1 输入 token，音频输出不计价）；`azure-stt` 按次计价，长音频按你常见片段长度折算单价。\n\n**注意**：合成响应头按 `response_format` 给（mp3 → audio/mpeg，wav → audio/wav，opus → audio/ogg，pcm → audio/pcm）。合成单次最多 10 000 字符，更长请分段请求；转写是同步接口，几十分钟的音频请把客户端超时给到 120 秒以上。",
     "contact": {
       "name": "ZiDuNet",
       "url": "https://github.com/ZiDuNet"
     },
     "x-plugin": "zidunet_azure-speech",
-    "x-plugin-version": "1.0.2",
+    "x-plugin-version": "1.0.3",
     "x-plugin-kind": "provider"
   },
   "servers": [

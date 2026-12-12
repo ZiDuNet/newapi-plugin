@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_azure-speech",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "cases": [
     {
       "name": "tts: defaults to Xiaoxiao, mp3, plain SSML",
@@ -223,6 +223,37 @@
           "locale": "en-US",
           "format": "mp3",
           "characters": 12
+        }
+      }
+    },
+    {
+      "name": "tts: HD voice names with a colon are accepted",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "你好，世界。",
+            "voice": "zh-CN-Xiaoxiao:DragonHDFlashLatestNeural"
+          }
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "body": "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"zh-CN\"><voice name=\"zh-CN-Xiaoxiao:DragonHDFlashLatestNeural\">你好，世界。</voice></speak>",
+        "contentType": "application/ssml+xml",
+        "headers": {
+          "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3"
+        },
+        "state": {
+          "mode": "tts",
+          "voice": "zh-CN-Xiaoxiao:DragonHDFlashLatestNeural",
+          "locale": "zh-CN",
+          "format": "mp3",
+          "characters": 6
         }
       }
     },
