@@ -21,8 +21,40 @@
       "task": false,
       "provider": true,
       "transform": false,
-      "latest": "1.0.0",
+      "latest": "1.0.1",
       "versions": [
+        {
+          "version": "1.0.1",
+          "path": "plugins/providers/zidunet_azure-speech/1.0.1/plugin.js",
+          "sha256": "76c561a1ba138233568d6b5b10b1964bb770aa9e811e6f312dce0b392af0f13d",
+          "minApiVersion": 1,
+          "kind": "task",
+          "allowedHosts": [
+            "eastus.tts.speech.microsoft.com",
+            "eastus.api.cognitive.microsoft.com"
+          ],
+          "baseUrl": "https://eastus.api.cognitive.microsoft.com",
+          "readme": {
+            "path": "plugins/providers/zidunet_azure-speech/README.md",
+            "sha256": "d86ba72469110f235d7c0b75f6354129b29f2139f2becfebac7e1846331daaa6",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_azure-speech/README.zh-CN.md",
+                "sha256": "a6e70293260d6b2b0eddc37667e6fa90647e1f27dd414b0597a630a8359873a9"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/providers/zidunet_azure-speech/1.0.1/CHANGELOG.md",
+            "sha256": "f4168e42a79519adc72403ede0475adca2c1675e7069e0f4225caaefb971d5c9",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_azure-speech/1.0.1/CHANGELOG.zh-CN.md",
+                "sha256": "6a9fb62f3b4a4fc001e2139238ded03d6378b9dd330a87fac60fc240a87fd7e8"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.0",
           "path": "plugins/providers/zidunet_azure-speech/1.0.0/plugin.js",

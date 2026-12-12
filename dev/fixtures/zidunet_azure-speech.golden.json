@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_azure-speech",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "cases": [
     {
       "name": "tts: defaults to Xiaoxiao, mp3, plain SSML",
@@ -778,6 +778,90 @@
           "message": "Azure rejected the subscription key: Invalid subscription key",
           "code": "azure_unauthorized"
         }
+      }
+    },
+    {
+      "name": "tts: wav bytes carry audio/wav",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "tts",
+            "format": "wav"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "audio/x-wav"
+          },
+          "bodyBase64": "UklGRiQAAABXQVZF"
+        }
+      ],
+      "expected": {
+        "bodyBase64": "UklGRiQAAABXQVZF",
+        "contentType": "audio/wav"
+      }
+    },
+    {
+      "name": "tts: pcm bytes carry audio/pcm",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "tts",
+            "format": "pcm"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "audio/basic"
+          },
+          "bodyBase64": "AAAAAA=="
+        }
+      ],
+      "expected": {
+        "bodyBase64": "AAAAAA==",
+        "contentType": "audio/pcm"
+      }
+    },
+    {
+      "name": "stt: auto reports the detected locale and speaker",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "stt",
+            "format": "verbose_json",
+            "language": "auto"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"durationMilliseconds\":1872,\"combinedPhrases\":[{\"text\":\"你好。\"}],\"phrases\":[{\"offsetMilliseconds\":80,\"durationMilliseconds\":680,\"text\":\"你好。\",\"speaker\":1,\"locale\":\"zh-CN\"}]}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task": "transcribe",
+          "language": "zh-CN",
+          "duration": 1.9,
+          "text": "你好。",
+          "segments": [
+            {
+              "id": 0,
+              "start": 0.1,
+              "end": 0.8,
+              "text": "你好。",
+              "speaker": 1
+            }
+          ]
+        },
+        "contentType": "application/json"
       }
     },
     {
