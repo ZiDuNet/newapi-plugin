@@ -15,6 +15,7 @@
 | 3 | `dist/<key>-<新版本>.zip` | `zip -X` 版本目录里的三个文件，历史 zip 不删 |
 | 4 | `index.json` | 只能用 `cd tools/pluginindex && go run . generate ../..` 生成，禁止手改 |
 | 5 | `docs/openapi/<插件>.json` | **最容易漏。** `info.x-plugin-version` 必须等于插件最新版；接口契约变了正文也要改 |
+| 6 | `docs/voices/`（语音类插件） | 发音人/语种变了要同步三处：名册 md+json、接口文档的 `voice.enum` / `x-voices`、`language.x-locales` |
 
 ## 接口文档 JSON 要检查什么
 
@@ -38,8 +39,16 @@ node <skill>/scripts/fixture_test.mjs plugins/<kind>/<key>/<版本>/plugin.js de
 # 2. 索引
 cd tools/pluginindex && go run . generate ../.. && go run . check ../..
 
-# 3. 接口文档与插件版本是否对齐
+# 3. 接口文档与插件版本是否对齐（含"每个插件是否有文档"）
 python3 scripts/check-openapi-versions.py
+
+# 4. 语音类插件：枚举里每个取值是否有中文含义
+python3 - <<'EOF'
+import json; d=json.load(open("docs/openapi/azure-speech.json"))
+v=d["components"]["schemas"]["TtsRequest"]["properties"]["voice"]
+assert len(v["enum"])==len(v["x-voices"]) and all("label" in x for x in v["x-voices"])
+print("OK", len(v["enum"]), "voices with labels")
+EOF
 ```
 
 `check-openapi-versions.py` 会同时报三种问题：文档版本落后、插件没有文档、文档指向不存在的插件。

@@ -1,6 +1,6 @@
 # 语音合成发音人 · 使用说明书
 
-面向调用方和运营：怎么挑音色、怎么填参数、哪些坑会白花钱。名册本体在同目录 `azure-speech-voices.md`（人读）和 `azure-speech-voices.json`（机读）。
+面向调用方和运营：怎么挑音色、怎么填参数、哪些坑会白花钱。名册本体在同目录 `azure-speech-voices.md`（人读）和 `azure-speech-voices.json`（机读）。**接口文档 `docs/openapi/azure-speech.json` 里已经把 1041 个音色做成 `voice` 的下拉枚举，每个取值带中文含义（语种 · 性别 · 类型 · 风格数），154 个语种也带中文名——调接口时不用回来翻这份名单。**
 
 ## 一、先弄明白三件事
 
@@ -78,7 +78,7 @@ curl -s 'https://eastus.tts.speech.microsoft.com/cognitiveservices/voices/list' 
   -H "Ocp-Apim-Subscription-Key: $KEY" -o voices.json
 ```
 
-拿到 JSON 后覆盖 `azure-speech-voices.json` 并按同一结构重生成 Markdown 即可。换区域只改主机名里的 `eastus`。
+拿到 JSON 后覆盖 `azure-speech-voices.json`，重生成 Markdown，并把新名单同步进 `docs/openapi/azure-speech.json` 的 `voice.enum` / `x-voices` 和 `language.x-locales`——三处不同步，接口文档就会和实际能力对不上。换区域只改主机名里的 `eastus`。
 
 ## 七、为什么没有在线 `list` 接口
 
