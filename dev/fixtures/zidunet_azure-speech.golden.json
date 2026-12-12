@@ -1,0 +1,810 @@
+{
+  "plugin": "zidunet_azure-speech",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "name": "tts: defaults to Xiaoxiao, mp3, plain SSML",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "你好，世界。"
+          }
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "body": "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"zh-CN\"><voice name=\"zh-CN-XiaoxiaoNeural\">你好，世界。</voice></speak>",
+        "contentType": "application/ssml+xml",
+        "headers": {
+          "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3"
+        },
+        "state": {
+          "mode": "tts",
+          "voice": "zh-CN-XiaoxiaoNeural",
+          "locale": "zh-CN",
+          "format": "mp3",
+          "characters": 6
+        }
+      }
+    },
+    {
+      "name": "tts: OpenAI alias nova maps to Xiaoxiao, the channel default is untouched",
+      "hook": "convertRequest",
+      "args": [
+        {
+          "config": {
+            "default_voice": "zh-CN-YunxiNeural"
+          }
+        },
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "你好，世界。",
+            "voice": "nova"
+          }
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "body": "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"zh-CN\"><voice name=\"zh-CN-XiaoxiaoNeural\">你好，世界。</voice></speak>",
+        "contentType": "application/ssml+xml",
+        "headers": {
+          "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3"
+        },
+        "state": {
+          "mode": "tts",
+          "voice": "zh-CN-XiaoxiaoNeural",
+          "locale": "zh-CN",
+          "format": "mp3",
+          "characters": 6
+        }
+      }
+    },
+    {
+      "name": "tts: wav format, 1.5x speed and a style",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "你好，世界。",
+            "voice": "zh-CN-YunxiNeural",
+            "response_format": "wav",
+            "speed": 1.5,
+            "style": "cheerful"
+          }
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "body": "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"zh-CN\"><voice name=\"zh-CN-YunxiNeural\"><mstts:express-as style=\"cheerful\"><prosody rate=\"+50%\">你好，世界。</prosody></mstts:express-as></voice></speak>",
+        "contentType": "application/ssml+xml",
+        "headers": {
+          "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm"
+        },
+        "state": {
+          "mode": "tts",
+          "voice": "zh-CN-YunxiNeural",
+          "locale": "zh-CN",
+          "format": "wav",
+          "characters": 6
+        }
+      }
+    },
+    {
+      "name": "tts: xml is escaped",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "a<b & \"c\""
+          }
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "body": "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"zh-CN\"><voice name=\"zh-CN-XiaoxiaoNeural\">a&lt;b &amp; &quot;c&quot;</voice></speak>",
+        "contentType": "application/ssml+xml",
+        "headers": {
+          "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3"
+        },
+        "state": {
+          "mode": "tts",
+          "voice": "zh-CN-XiaoxiaoNeural",
+          "locale": "zh-CN",
+          "format": "mp3",
+          "characters": 9
+        }
+      }
+    },
+    {
+      "name": "tts: opus format",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "你好，世界。",
+            "response_format": "opus"
+          }
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "body": "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"zh-CN\"><voice name=\"zh-CN-XiaoxiaoNeural\">你好，世界。</voice></speak>",
+        "contentType": "application/ssml+xml",
+        "headers": {
+          "X-Microsoft-OutputFormat": "ogg-24khz-16bit-mono-opus"
+        },
+        "state": {
+          "mode": "tts",
+          "voice": "zh-CN-XiaoxiaoNeural",
+          "locale": "zh-CN",
+          "format": "opus",
+          "characters": 6
+        }
+      }
+    },
+    {
+      "name": "tts: empty input",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "   "
+          }
+        }
+      ],
+      "expectedError": "the request needs a non-empty \"input\" string"
+    },
+    {
+      "name": "tts: unknown voice",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "你好，世界。",
+            "voice": "not-a-voice"
+          }
+        }
+      ],
+      "expectedError": "azure-tts has no voice \"not-a-voice\""
+    },
+    {
+      "name": "tts: flac is refused",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "你好，世界。",
+            "response_format": "flac"
+          }
+        }
+      ],
+      "expectedError": "azure-tts returns mp3, wav, opus or pcm"
+    },
+    {
+      "name": "tts: speed out of range",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "你好，世界。",
+            "speed": 9
+          }
+        }
+      ],
+      "expectedError": "speed must be between 0.25 and 4"
+    },
+    {
+      "name": "tts: more than 10000 characters",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+          }
+        }
+      ],
+      "expectedError": "azure-tts reads at most 10000 characters per call"
+    },
+    {
+      "name": "tts: multipart body is refused",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "form": {
+            "fields": {
+              "input": "x"
+            },
+            "files": []
+          }
+        }
+      ],
+      "expectedError": "azure-tts takes a JSON body"
+    },
+    {
+      "name": "tts: unknown model",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-voice",
+          "stream": false,
+          "body": {}
+        }
+      ],
+      "expectedError": "Azure Speech serves \"azure-tts\" (speech) and \"azure-stt\" (transcriptions)"
+    },
+    {
+      "name": "stt: explicit zh-CN, json",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-stt",
+          "stream": false,
+          "form": {
+            "fields": {
+              "language": "zh-CN",
+              "response_format": "json"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "meeting.mp3",
+                "contentType": "audio/mpeg",
+                "size": 812345
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "definition": "{\"profanityFilterMode\":\"None\",\"locales\":[\"zh-CN\"]}"
+          },
+          "files": [
+            {
+              "field": "audio",
+              "from": "file",
+              "contentType": "audio/mpeg"
+            }
+          ]
+        },
+        "state": {
+          "mode": "stt",
+          "format": "json",
+          "language": "zh-CN"
+        }
+      }
+    },
+    {
+      "name": "stt: auto detection sends no locales",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-stt",
+          "stream": false,
+          "form": {
+            "fields": {
+              "language": "auto"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "meeting.mp3",
+                "contentType": "audio/mpeg",
+                "size": 812345
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "definition": "{\"profanityFilterMode\":\"None\"}"
+          },
+          "files": [
+            {
+              "field": "audio",
+              "from": "file",
+              "contentType": "audio/mpeg"
+            }
+          ]
+        },
+        "state": {
+          "mode": "stt",
+          "format": "json",
+          "language": "auto"
+        }
+      }
+    },
+    {
+      "name": "stt: ISO-639-1 zh maps to zh-CN",
+      "hook": "convertRequest",
+      "args": [
+        {
+          "config": {
+            "default_locale": "zh-CN"
+          }
+        },
+        {
+          "model": "azure-stt",
+          "stream": false,
+          "form": {
+            "fields": {
+              "language": "zh"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "meeting.mp3",
+                "contentType": "audio/mpeg",
+                "size": 812345
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "definition": "{\"profanityFilterMode\":\"None\",\"locales\":[\"zh-CN\"]}"
+          },
+          "files": [
+            {
+              "field": "audio",
+              "from": "file",
+              "contentType": "audio/mpeg"
+            }
+          ]
+        },
+        "state": {
+          "mode": "stt",
+          "format": "json",
+          "language": "zh-CN"
+        }
+      }
+    },
+    {
+      "name": "stt: verbose_json with diarization and a prompt",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-stt",
+          "stream": false,
+          "form": {
+            "fields": {
+              "language": "en-US",
+              "response_format": "verbose_json",
+              "diarization": "true",
+              "prompt": "Leefun"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "meeting.mp3",
+                "contentType": "audio/mpeg",
+                "size": 812345
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "form": {
+          "fields": {
+            "definition": "{\"profanityFilterMode\":\"None\",\"locales\":[\"en-US\"],\"diarization\":{\"enabled\":true,\"maxSpeakers\":8},\"biasing\":{\"phrases\":[\"Leefun\"]}}"
+          },
+          "files": [
+            {
+              "field": "audio",
+              "from": "file",
+              "contentType": "audio/mpeg"
+            }
+          ]
+        },
+        "state": {
+          "mode": "stt",
+          "format": "verbose_json",
+          "language": "en-US"
+        }
+      }
+    },
+    {
+      "name": "stt: missing file",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-stt",
+          "stream": false,
+          "form": {
+            "fields": {
+              "language": "zh-CN"
+            },
+            "files": []
+          }
+        }
+      ],
+      "expectedError": "multipart part named \"file\""
+    },
+    {
+      "name": "stt: over 500 MB",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-stt",
+          "stream": false,
+          "form": {
+            "fields": {
+              "language": "zh-CN"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "big.wav",
+                "contentType": "audio/wav",
+                "size": 629145600
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "Azure fast transcription reads files under 500 MB"
+    },
+    {
+      "name": "stt: odd response_format",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-stt",
+          "stream": false,
+          "form": {
+            "fields": {
+              "language": "zh-CN",
+              "response_format": "xml"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "meeting.mp3",
+                "contentType": "audio/mpeg",
+                "size": 812345
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "azure-stt answers json, text, verbose_json, srt or vtt"
+    },
+    {
+      "name": "stt: unknown locale",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-stt",
+          "stream": false,
+          "form": {
+            "fields": {
+              "language": "klingon"
+            },
+            "files": [
+              {
+                "field": "file",
+                "filename": "meeting.mp3",
+                "contentType": "audio/mpeg",
+                "size": 812345
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "azure-stt has no locale \"klingon\""
+    },
+    {
+      "name": "stt: json response",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "stt",
+            "format": "json",
+            "language": "zh-CN"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"durationMilliseconds\":5040,\"combinedPhrases\":[{\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}],\"phrases\":[{\"offsetMilliseconds\":190,\"durationMilliseconds\":4440,\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}]}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "text": "今天下午3:00开会，讨论接口联调和计费口径。"
+        },
+        "contentType": "application/json"
+      }
+    },
+    {
+      "name": "stt: text response",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "stt",
+            "format": "text",
+            "language": "zh-CN"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"durationMilliseconds\":5040,\"combinedPhrases\":[{\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}],\"phrases\":[{\"offsetMilliseconds\":190,\"durationMilliseconds\":4440,\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}]}"
+        }
+      ],
+      "expected": {
+        "body": "今天下午3:00开会，讨论接口联调和计费口径。",
+        "contentType": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "name": "stt: verbose_json response",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "stt",
+            "format": "verbose_json",
+            "language": "zh-CN"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"durationMilliseconds\":5040,\"combinedPhrases\":[{\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}],\"phrases\":[{\"offsetMilliseconds\":190,\"durationMilliseconds\":4440,\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}]}"
+        }
+      ],
+      "expected": {
+        "body": {
+          "task": "transcribe",
+          "language": "zh-CN",
+          "duration": 5,
+          "text": "今天下午3:00开会，讨论接口联调和计费口径。",
+          "segments": [
+            {
+              "id": 0,
+              "start": 0.2,
+              "end": 4.6,
+              "text": "今天下午3:00开会，讨论接口联调和计费口径。"
+            }
+          ]
+        },
+        "contentType": "application/json"
+      }
+    },
+    {
+      "name": "stt: srt response",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "stt",
+            "format": "srt",
+            "language": "zh-CN"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"durationMilliseconds\":5040,\"combinedPhrases\":[{\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}],\"phrases\":[{\"offsetMilliseconds\":190,\"durationMilliseconds\":4440,\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}]}"
+        }
+      ],
+      "expected": {
+        "body": "1\n00:00:00,190 --> 00:00:04,630\n今天下午3:00开会，讨论接口联调和计费口径。\n",
+        "contentType": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "name": "stt: vtt response",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "stt",
+            "format": "vtt",
+            "language": "zh-CN"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"durationMilliseconds\":5040,\"combinedPhrases\":[{\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}],\"phrases\":[{\"offsetMilliseconds\":190,\"durationMilliseconds\":4440,\"text\":\"今天下午3:00开会，讨论接口联调和计费口径。\"}]}"
+        }
+      ],
+      "expected": {
+        "body": "WEBVTT\n\n00:00:00.190 --> 00:00:04.630\n今天下午3:00开会，讨论接口联调和计费口径。\n",
+        "contentType": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "name": "stt: 429 becomes a rate limit error",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "stt",
+            "format": "json"
+          }
+        },
+        {
+          "status": 429,
+          "headers": {},
+          "body": "{\"error\":{\"code\":\"429\",\"message\":\"Too many requests\"}}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 429,
+          "message": "Azure Speech is rate limiting this resource: Too many requests",
+          "code": "azure_rate_limited"
+        }
+      }
+    },
+    {
+      "name": "stt: html error body",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "stt",
+            "format": "json"
+          }
+        },
+        {
+          "status": 502,
+          "headers": {},
+          "body": "<html>bad gateway</html>"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "Azure Speech answered 502",
+          "code": "azure_upstream_error"
+        }
+      }
+    },
+    {
+      "name": "tts: returns the mp3 bytes",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "tts",
+            "format": "mp3"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "audio/mpeg"
+          },
+          "bodyBase64": "SUQzBAAAAAAA"
+        }
+      ],
+      "expected": {
+        "bodyBase64": "SUQzBAAAAAAA",
+        "contentType": "audio/mpeg"
+      }
+    },
+    {
+      "name": "tts: 401 names the key",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "tts",
+            "format": "mp3"
+          }
+        },
+        {
+          "status": 401,
+          "headers": {},
+          "body": "{\"error\":{\"code\":\"401\",\"message\":\"Invalid subscription key\"}}"
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 401,
+          "message": "Azure rejected the subscription key: Invalid subscription key",
+          "code": "azure_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "tts: empty audio body",
+      "hook": "convertResponse",
+      "args": [
+        {
+          "state": {
+            "mode": "tts",
+            "format": "mp3"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "audio/mpeg"
+          },
+          "bodyBase64": ""
+        }
+      ],
+      "expected": {
+        "error": {
+          "status": 502,
+          "message": "Azure Speech returned an empty audio body",
+          "code": "azure_empty_audio"
+        }
+      }
+    }
+  ]
+}

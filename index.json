@@ -3,6 +3,61 @@
   "name": "ZiDuNet Plugins",
   "plugins": [
     {
+      "key": "zidunet_azure-speech",
+      "name": "Azure Speech",
+      "website": "https://learn.microsoft.com/azure/ai-services/speech-service/",
+      "description": {
+        "en": "Synthesis and fast transcription on Azure AI Speech, OpenAI audio paths.",
+        "zh": "一个渠道接入 Azure 语音合成与快速转写，对外是 OpenAI 音频协议。"
+      },
+      "routes": [],
+      "usageSchema": null,
+      "usageExamples": null,
+      "usageProfiles": null,
+      "models": [
+        "azure-tts",
+        "azure-stt"
+      ],
+      "task": false,
+      "provider": true,
+      "transform": false,
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "plugins/providers/zidunet_azure-speech/1.0.0/plugin.js",
+          "sha256": "e8b9a4ff0506b05e06c7a72a20c9f356902e4707b9b09dd4908d2107dcd0a90c",
+          "minApiVersion": 1,
+          "kind": "task",
+          "allowedHosts": [
+            "eastus.tts.speech.microsoft.com",
+            "eastus.api.cognitive.microsoft.com"
+          ],
+          "baseUrl": "https://eastus.api.cognitive.microsoft.com",
+          "readme": {
+            "path": "plugins/providers/zidunet_azure-speech/README.md",
+            "sha256": "d86ba72469110f235d7c0b75f6354129b29f2139f2becfebac7e1846331daaa6",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_azure-speech/README.zh-CN.md",
+                "sha256": "a6e70293260d6b2b0eddc37667e6fa90647e1f27dd414b0597a630a8359873a9"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/providers/zidunet_azure-speech/1.0.0/CHANGELOG.md",
+            "sha256": "2d741490d4e888ac64d8a8183a33e06924992ec8f5a6659bcac96d11208ca84f",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_azure-speech/1.0.0/CHANGELOG.zh-CN.md",
+                "sha256": "47715c2f2ab59927b90321904607635c33b5cfad2fdc56960213512f564705ee"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "key": "zidunet_chanjing",
       "name": "蝉镜 AI 创作",
       "icon": "text:CJ",

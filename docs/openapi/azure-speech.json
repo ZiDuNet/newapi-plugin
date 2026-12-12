@@ -1,0 +1,405 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "语音合成与识别 · 接口文档",
+    "version": "1.0.0",
+    "description": "标准 OpenAI 音频协议，两个模型：`azure-tts` 走 `POST /v1/audio/speech`，`azure-stt` 走 `POST /v1/audio/transcriptions`。复制到 Apifox 后：环境里把「服务地址」填成你自己的网关地址，鉴权用 Bearer Token。文件一律 multipart 上传，不接受 URL 链接。\n\n**能力**：`azure-tts` 文字转语音，mp3 / wav / opus / pcm 四种输出，1041 个发音人、154 种语言，中文 99 个，支持语速 0.25–4、`style` 风格、`pitch` 音高；`azure-stt` 语音转文字，同步返回，单文件小于 5 小时、500 MB，输出 json / text / verbose_json / srt / vtt，可自动探测语种、可做说话人分离。\n\n**实测（2026-12-12，真实调用）**：合成 1 500 字 4.8 秒 / 2.8 MB，3 000 字 5.8 秒 / 5.7 MB，6 000 字 12.5 秒 / 11 MB；单次上限 10 000 字符。转写 3.5 分钟 mp3 3.8 秒返回，带标点与字级时间戳；`verbose_json` 的分段带起止秒数，开启说话人分离后每段带 `speaker`。\n\n**计费口径**：`azure-tts` 按输入字符（1 字符 = 1 输入 token，音频输出不计价）；`azure-stt` 按次计价，长音频按你常见片段长度折算单价。\n\n**注意**：合成单次最多 10 000 字符，更长请分段请求；转写是同步接口，几十分钟的音频请把客户端超时给到 120 秒以上。",
+    "contact": {
+      "name": "ZiDuNet",
+      "url": "https://github.com/ZiDuNet"
+    },
+    "x-plugin": "zidunet_azure-speech",
+    "x-plugin-version": "1.0.0",
+    "x-plugin-kind": "provider"
+  },
+  "servers": [
+    {
+      "url": "https://token.leefun.top",
+      "description": "网关地址（换成你自己的）"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "语音合成",
+      "description": "azure-tts：mp3 / wav / opus / pcm，1041 个发音人"
+    },
+    {
+      "name": "语音识别",
+      "description": "azure-stt：json / text / verbose_json / srt / vtt，最长 5 小时"
+    }
+  ],
+  "paths": {
+    "/v1/audio/speech": {
+      "post": {
+        "tags": [
+          "语音合成"
+        ],
+        "summary": "文字转语音",
+        "description": "JSON 请求，返回二进制音频，content-type 与 `response_format` 对应：`mp3` → `audio/mpeg`，`wav` → `audio/wav`（24 kHz 16 bit 单声道 PCM），`opus` → `audio/ogg`，`pcm` → `audio/pcm`（裸 24 kHz 16 bit 单声道）。\n\n- `input` 1–10 000 字符；实测 1 500 / 3 000 / 6 000 字的耗时分别为 4.8 / 5.8 / 12.5 秒。\n- `voice` 填发音人全名（如 `zh-CN-XiaoxiaoNeural`）；也接受 `alloy`、`nova`、`echo` 等 OpenAI 音色名，会映射到对应的中文发音人。拼错直接报错，不会静默换音色。\n- `speed` 0.25–4，`style` 是风格（如 `cheerful`、`newscast`，不是每个发音人都有），`pitch` 是音高（如 `+2st`）。\n- 超过 10 000 字符在网关本地就被拒，提示你分段。",
+        "operationId": "speechTts",
+        "x-native-path": "/v1/audio/speech",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TtsRequest"
+              },
+              "example": {
+                "model": "azure-tts",
+                "input": "各位同事，评审在十分钟后开始。",
+                "voice": "zh-CN-XiaoxiaoNeural",
+                "response_format": "mp3",
+                "speed": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "音频二进制",
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/ogg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/pcm": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/UpstreamError"
+          }
+        }
+      }
+    },
+    "/v1/audio/transcriptions": {
+      "post": {
+        "tags": [
+          "语音识别"
+        ],
+        "summary": "语音转文字（同步，最长 5 小时）",
+        "description": "multipart 上传，同步返回，比实时快：3.5 分钟录音实测 3.8 秒。\n\n- `file` 小于 5 小时、500 MB；支持 mp3、wav、flac、ogg/opus、m4a、wma、aac、amr、webm。\n- `language` 填 locale（`zh-CN`、`en-US`、`ja-JP`），也接受 `zh`、`en`、`yue` 这类短名；填 `auto` 或不填，由上游自动探测语种。\n- `response_format`：`json`（默认，只回 `text`）、`text`（纯文本）、`verbose_json`（含 `language`、`duration`、分段与起止秒）、`srt`、`vtt`（毫秒精度）。\n- `prompt` 作为热词表送入上游，专有名词、人名识别更准。\n- `diarization: true` 打开说话人分离（最多 8 人），`verbose_json` 每段带 `speaker`。",
+        "operationId": "speechStt",
+        "x-native-path": "/v1/audio/transcriptions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SttRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "转写结果，形状由 response_format 决定",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SttJson"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SttVerbose"
+                    }
+                  ]
+                },
+                "examples": {
+                  "json": {
+                    "value": {
+                      "text": "今天下午3:00开会，讨论接口联调和计费口径。"
+                    }
+                  },
+                  "verbose_json": {
+                    "value": {
+                      "task": "transcribe",
+                      "language": "zh-CN",
+                      "duration": 5.0,
+                      "text": "今天下午3:00开会，讨论接口联调和计费口径。",
+                      "segments": [
+                        {
+                          "id": 0,
+                          "start": 0.2,
+                          "end": 4.6,
+                          "text": "今天下午3:00开会，讨论接口联调和计费口径。"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/UpstreamError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "sk-…",
+        "description": "New API 令牌；可用模型里勾选 azure-tts / azure-stt"
+      }
+    },
+    "schemas": {
+      "TtsRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "input"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "azure-tts"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "description": "要合成的文本，1–10 000 字符"
+          },
+          "voice": {
+            "type": "string",
+            "description": "发音人全名，如 zh-CN-XiaoxiaoNeural、zh-CN-YunxiNeural、zh-CN-YunjianNeural；也接受 alloy / echo / fable / onyx / nova / shimmer 等 OpenAI 音色名",
+            "example": "zh-CN-XiaoxiaoNeural"
+          },
+          "language": {
+            "type": "string",
+            "description": "语种，影响 SSML 的 lang，如 zh-CN、zh-TW、en-US",
+            "example": "zh-CN"
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "mp3",
+              "wav",
+              "opus",
+              "pcm"
+            ],
+            "default": "mp3"
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 4,
+            "default": 1,
+            "description": "语速，1 为正常"
+          },
+          "style": {
+            "type": "string",
+            "description": "发音风格，如 cheerful、sad、newscast；不是每个发音人都支持"
+          },
+          "pitch": {
+            "type": "string",
+            "description": "音高，如 +2st、-1st",
+            "example": "+2st"
+          }
+        }
+      },
+      "SttRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "file"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "azure-stt"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "音频文件，小于 5 小时、500 MB"
+          },
+          "language": {
+            "type": "string",
+            "description": "locale 或短名，或 auto 自动探测",
+            "example": "zh-CN"
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "text",
+              "verbose_json",
+              "srt",
+              "vtt"
+            ],
+            "default": "json"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "热词/提示文本，提升专有名词识别"
+          },
+          "diarization": {
+            "type": "boolean",
+            "default": false,
+            "description": "true 打开说话人分离（最多 8 人）"
+          },
+          "timestamp_granularities[]": {
+            "type": "string",
+            "enum": [
+              "segment",
+              "word"
+            ],
+            "description": "兼容 OpenAI 客户端，可忽略"
+          }
+        }
+      },
+      "SttJson": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "SttVerbose": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "example": "transcribe"
+          },
+          "language": {
+            "type": "string",
+            "example": "zh-CN"
+          },
+          "duration": {
+            "type": "number",
+            "description": "音频时长（秒）"
+          },
+          "text": {
+            "type": "string"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "start": {
+                  "type": "number"
+                },
+                "end": {
+                  "type": "number"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "speaker": {
+                  "type": "integer",
+                  "description": "开启说话人分离时出现"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "参数被网关或上游拒绝",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "azure-tts reads at most 10000 characters per call",
+                "type": "invalid_request_error"
+              }
+            }
+          }
+        }
+      },
+      "UpstreamError": {
+        "description": "上游错误（密钥、限流、服务异常）",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "message": "Azure Speech answered 401: Invalid subscription key",
+                "type": "upstream_error",
+                "code": "azure_unauthorized"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
