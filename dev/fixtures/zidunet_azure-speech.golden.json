@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_azure-speech",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "cases": [
     {
       "name": "tts: defaults to Xiaoxiao, mp3, plain SSML",
@@ -177,6 +177,54 @@
         }
       ],
       "expectedError": "the request needs a non-empty \"input\" string"
+    },
+    {
+      "name": "tts: an English voice with Chinese text is refused",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "你好，世界。",
+            "voice": "en-US-AriaNeural"
+          }
+        }
+      ],
+      "expectedError": "the voice \"en-US-AriaNeural\" speaks en-US but the text contains Chinese"
+    },
+    {
+      "name": "tts: an English voice with English text keeps en-US",
+      "hook": "convertRequest",
+      "args": [
+        {},
+        {
+          "model": "azure-tts",
+          "stream": false,
+          "body": {
+            "model": "azure-tts",
+            "input": "Hello there.",
+            "voice": "en-US-AriaNeural"
+          }
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "body": "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"en-US\"><voice name=\"en-US-AriaNeural\">Hello there.</voice></speak>",
+        "contentType": "application/ssml+xml",
+        "headers": {
+          "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3"
+        },
+        "state": {
+          "mode": "tts",
+          "voice": "en-US-AriaNeural",
+          "locale": "en-US",
+          "format": "mp3",
+          "characters": 12
+        }
+      }
     },
     {
       "name": "tts: unknown voice",
@@ -885,7 +933,7 @@
       "expected": {
         "error": {
           "status": 502,
-          "message": "Azure Speech returned an empty audio body",
+          "message": "Azure Speech returned an empty audio body (a voice that does not match the text language does this)",
           "code": "azure_empty_audio"
         }
       }
