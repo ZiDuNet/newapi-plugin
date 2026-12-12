@@ -742,8 +742,36 @@
       "task": false,
       "provider": true,
       "transform": false,
-      "latest": "1.0.0",
+      "latest": "1.0.1",
       "versions": [
+        {
+          "version": "1.0.1",
+          "path": "plugins/providers/zidunet_funasr/1.0.1/plugin.js",
+          "sha256": "76d7f8a6606f765506eb5420cec0cc581c9d7375b5cffec5b6bc8f9de91270f1",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "http://funasr-gateway:8099",
+          "readme": {
+            "path": "plugins/providers/zidunet_funasr/README.md",
+            "sha256": "5a06ced22e7150c3b04b312e0dfcacef6109912acbcdc26662f0fc0c64e0f34f",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_funasr/README.zh-CN.md",
+                "sha256": "ffa14e98fe815bd2ea639443f8cb33db932616d6172a2228654753086e6a927e"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/providers/zidunet_funasr/1.0.1/CHANGELOG.md",
+            "sha256": "3cfbadd5f8b82c782f5477275d99536dd97ff1b242ac704ecdcb83ea8295ea4d",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/providers/zidunet_funasr/1.0.1/CHANGELOG.zh-CN.md",
+                "sha256": "39bf98f68a4542942386ce5836088bd316d23d1b3a467dbde4a591537e9baa82"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.0",
           "path": "plugins/providers/zidunet_funasr/1.0.0/plugin.js",
@@ -753,11 +781,11 @@
           "baseUrl": "http://127.0.0.1:8099",
           "readme": {
             "path": "plugins/providers/zidunet_funasr/README.md",
-            "sha256": "cfae4c698ce2677ab9592496e8a57cec448386735a22342523d73f412e5e7bdf",
+            "sha256": "5a06ced22e7150c3b04b312e0dfcacef6109912acbcdc26662f0fc0c64e0f34f",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_funasr/README.zh-CN.md",
-                "sha256": "2fea24655802c7c9081d8e6472b846e8435d64e404074cac1e3da0eb1ec9986c"
+                "sha256": "ffa14e98fe815bd2ea639443f8cb33db932616d6172a2228654753086e6a927e"
               }
             }
           },

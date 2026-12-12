@@ -14,7 +14,7 @@ Run the gateway (`funasr-asr-gateway`, a single Python file plus ffmpeg). It exp
 ## Channel setup
 
 1. Add a channel, choose the type that lists this plugin, and bind the key `zidunet_funasr`.
-2. Base URL: where the gateway listens, for example `http://10.0.0.5:8099`.
+2. Base URL: where the gateway listens. The default `http://funasr-gateway:8099` is the compose service name and resolves inside the same compose network; on another network use the host address, for example `http://10.0.0.5:8099`.
 3. Key: the gateway's `AUTH_TOKEN`; any value when the gateway sets none.
 4. Models: `funasr`, `funasr-2pass`.
 5. Price: charge per request. A transcript has no billable output tokens, and text length would need a character rule the gateway does not report.

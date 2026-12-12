@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_funasr",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "cases": [
     {
       "name": "request: funasr sends offline mode with the client file",

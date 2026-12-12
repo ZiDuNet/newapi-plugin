@@ -12,7 +12,7 @@ plugin: "zidunet_funasr"
 ## 渠道配置
 
 1. 新建渠道，选列出本插件的类型，绑定 `zidunet_funasr`。
-2. Base URL：网关地址，例如 `http://10.0.0.5:8099`。
+2. Base URL：网关地址。默认 `http://funasr-gateway:8099` 是 compose 服务名，同网络内可直接用；不在同一网络就填主机地址，例如 `http://10.0.0.5:8099`。
 3. 密钥：网关的 `AUTH_TOKEN`；网关没设就随便填。
 4. 模型：`funasr`、`funasr-2pass`。
 5. 计费：按次。转写没有可结算的输出量，按字符又需要网关不上报的长度。
