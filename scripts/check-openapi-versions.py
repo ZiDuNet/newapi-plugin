@@ -22,6 +22,10 @@ def latest_versions():
     for plugin in index.get("plugins", []):
         listed = [entry.get("version") for entry in plugin.get("versions", []) if isinstance(entry, dict)]
         listed = [version for version in listed if version]
+        # Request-processing-only plugins have no client-facing API, so they
+        # have no OpenAPI document to keep in step.
+        if plugin.get("transform") and not plugin.get("task") and not plugin.get("provider"):
+            continue
         versions[plugin["key"]] = plugin.get("latestVersion") or (sorted(listed)[-1] if listed else None)
     return versions
 
