@@ -36,11 +36,11 @@
           "baseUrl": "https://eastus.api.cognitive.microsoft.com",
           "readme": {
             "path": "plugins/providers/zidunet_azure-speech/README.md",
-            "sha256": "d86ba72469110f235d7c0b75f6354129b29f2139f2becfebac7e1846331daaa6",
+            "sha256": "54801cde75e264270126b378c5b114938e18321853a25495c96af23641d3e4f0",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_azure-speech/README.zh-CN.md",
-                "sha256": "a6e70293260d6b2b0eddc37667e6fa90647e1f27dd414b0597a630a8359873a9"
+                "sha256": "605b384e72d8baeaa70db562dd1138fb88747b00307576ec6e1121dfa941d50c"
               }
             }
           },
@@ -68,11 +68,11 @@
           "baseUrl": "https://eastus.api.cognitive.microsoft.com",
           "readme": {
             "path": "plugins/providers/zidunet_azure-speech/README.md",
-            "sha256": "d86ba72469110f235d7c0b75f6354129b29f2139f2becfebac7e1846331daaa6",
+            "sha256": "54801cde75e264270126b378c5b114938e18321853a25495c96af23641d3e4f0",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_azure-speech/README.zh-CN.md",
-                "sha256": "a6e70293260d6b2b0eddc37667e6fa90647e1f27dd414b0597a630a8359873a9"
+                "sha256": "605b384e72d8baeaa70db562dd1138fb88747b00307576ec6e1121dfa941d50c"
               }
             }
           },
@@ -100,11 +100,11 @@
           "baseUrl": "https://eastus.api.cognitive.microsoft.com",
           "readme": {
             "path": "plugins/providers/zidunet_azure-speech/README.md",
-            "sha256": "d86ba72469110f235d7c0b75f6354129b29f2139f2becfebac7e1846331daaa6",
+            "sha256": "54801cde75e264270126b378c5b114938e18321853a25495c96af23641d3e4f0",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_azure-speech/README.zh-CN.md",
-                "sha256": "a6e70293260d6b2b0eddc37667e6fa90647e1f27dd414b0597a630a8359873a9"
+                "sha256": "605b384e72d8baeaa70db562dd1138fb88747b00307576ec6e1121dfa941d50c"
               }
             }
           },
@@ -132,11 +132,11 @@
           "baseUrl": "https://eastus.api.cognitive.microsoft.com",
           "readme": {
             "path": "plugins/providers/zidunet_azure-speech/README.md",
-            "sha256": "d86ba72469110f235d7c0b75f6354129b29f2139f2becfebac7e1846331daaa6",
+            "sha256": "54801cde75e264270126b378c5b114938e18321853a25495c96af23641d3e4f0",
             "translations": {
               "zh-CN": {
                 "path": "plugins/providers/zidunet_azure-speech/README.zh-CN.md",
-                "sha256": "a6e70293260d6b2b0eddc37667e6fa90647e1f27dd414b0597a630a8359873a9"
+                "sha256": "605b384e72d8baeaa70db562dd1138fb88747b00307576ec6e1121dfa941d50c"
               }
             }
           },
@@ -1666,6 +1666,51 @@
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_metaso/1.0.0/CHANGELOG.zh-CN.md",
                 "sha256": "aa25c1203888f01639804a336b3246744889c4f435b3fe646c7af3d8f355e040"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "zidunet_request_log",
+      "name": "Request logger",
+      "description": {
+        "en": "POSTs the user-submitted text of each finished request to your own collector",
+        "zh": "把每个已结束请求里用户提交的文本上报到自建采集服务"
+      },
+      "routes": [],
+      "usageSchema": null,
+      "usageExamples": null,
+      "usageProfiles": null,
+      "task": false,
+      "provider": false,
+      "transform": true,
+      "latest": "1.0.3",
+      "versions": [
+        {
+          "version": "1.0.3",
+          "path": "plugins/tasks/zidunet_request_log/1.0.3/plugin.js",
+          "sha256": "11238979353312116e4a083fcd6af8296dd3e2124f529fa09be965cb9af1bf79",
+          "minApiVersion": 1,
+          "kind": "task",
+          "readme": {
+            "path": "plugins/tasks/zidunet_request_log/README.md",
+            "sha256": "4d885decdde44b62d99ecbd75e5c0f6a78f068f7b542e2cfee3528c849118de7",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_request_log/README.zh-CN.md",
+                "sha256": "a7495c41eb88817ad952dd640d0098ac0ebc039188de365a2b9668e18b3e0e68"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_request_log/1.0.3/CHANGELOG.md",
+            "sha256": "bbf9fc5c56c7177d891f07a0e4a31051c5437152cd2a6dc12a52688dd41fb606",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_request_log/1.0.3/CHANGELOG.zh-CN.md",
+                "sha256": "94ab33b83a1ce00bdf13e949d9fb873b6d3950c5060c7abe1ef7f478e2065b09"
               }
             }
           }
