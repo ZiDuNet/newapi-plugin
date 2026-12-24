@@ -11,6 +11,7 @@ An observability plugin for the **request processing** pipeline: after each requ
 - Install the plugin and add an instance under **Request processing plugins**.
 - `url`: full `http(s)` address of your collector, for example `http://10.0.0.5:8080/api/ai-log`. The host of this URL is automatically allowed for `utils.fetch`.
 - `token` (optional): sent as `Authorization: Bearer <token>`.
+- `conversationTail` (optional): how many trailing messages to upload as a structured conversation, default 8, maximum 40. Set it to 0 to upload only the latest user message.
 - Bind the instance globally, or to chosen groups or channels.
 
 ## What is sent
@@ -27,14 +28,15 @@ One JSON POST per finished request, about 1 KB for a typical request:
 | `lastUserText` | The last message the user actually wrote in this request, up to 8000 characters |
 | `turnKind` | `user_turn` when the request ended with a user message; `tool_continuation` when an agent continued after a tool call |
 | `toolCalls` | Present when the request asks for tool calls: `[{index, name, args}]`, arguments up to 300 characters |
-| `response` | `{status, stream, truncated, text}` — the model reply assembled into one string, up to 20000 characters |
+| `conversation` | Structured tail of the request for the chat-bubble view: `[{role, text, thinking?, toolCalls?, toolResults?}]`, at most `conversationTail` messages |
+| `response` | `{status, stream, truncated, text, thinking?, toolCalls?}` — the reply text (up to 20000 characters), the reasoning text (up to 4000), and the tool calls the model asked for |
 | `media` | Metadata of inline images or audio, when present. Base64 payloads are replaced by `[media:N]` by the host and never sent |
 | `form` | Present only for form requests with no user text: the scalar form fields |
 
 ## What is not sent
 
-- The conversation history. A chat client re-sends every earlier turn on each request; only the newest user message is uploaded.
-- The system prompt, `instructions` and other developer-controlled text.
+- The conversation history beyond `conversationTail` messages. A chat client re-sends every earlier turn on each request; only the newest user message is uploaded verbatim, plus a truncated tail for the bubble view.
+- The system prompt and `instructions` beyond that tail.
 - File contents and tool output, including Claude `tool_result` blocks and Gemini `functionResponse` parts.
 - Token usage, cost, task results and the reasoning the model did not show.
 

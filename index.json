@@ -1686,8 +1686,35 @@
       "task": false,
       "provider": false,
       "transform": true,
-      "latest": "1.0.5",
+      "latest": "1.0.6",
       "versions": [
+        {
+          "version": "1.0.6",
+          "path": "plugins/tasks/zidunet_request_log/1.0.6/plugin.js",
+          "sha256": "a62412295023421c004e37a1618c79aaf8a11593333bf4d3bdf5f9601f0f03bc",
+          "minApiVersion": 1,
+          "kind": "task",
+          "readme": {
+            "path": "plugins/tasks/zidunet_request_log/README.md",
+            "sha256": "427f9aca0fd786b933733ec0655d66172cea32afb6c670b9a51eeea72e580332",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_request_log/README.zh-CN.md",
+                "sha256": "508ad8b68a97561a08dc8c3d7c761b6ee8de5f1179b93398a0c4aebf96bc1ac0"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_request_log/1.0.6/CHANGELOG.md",
+            "sha256": "5e964142f0809cbf49484c884f6230d6d7b9c0e636ed9576e7b0f4b9f925c568",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_request_log/1.0.6/CHANGELOG.zh-CN.md",
+                "sha256": "90fa5fc019bb1917362d0def7b88b028091be5f587670199d3e6b4a960233e72"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.5",
           "path": "plugins/tasks/zidunet_request_log/1.0.5/plugin.js",
@@ -1696,11 +1723,11 @@
           "kind": "task",
           "readme": {
             "path": "plugins/tasks/zidunet_request_log/README.md",
-            "sha256": "269277f6544d50cee7197e171b4ed05319fdc280868f869ccc37a5587d51429c",
+            "sha256": "427f9aca0fd786b933733ec0655d66172cea32afb6c670b9a51eeea72e580332",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_request_log/README.zh-CN.md",
-                "sha256": "6dd5393de93f4754c3800aeaf272dd082ec544fc76000f6ae5cf39388fc304c8"
+                "sha256": "508ad8b68a97561a08dc8c3d7c761b6ee8de5f1179b93398a0c4aebf96bc1ac0"
               }
             }
           },
@@ -1723,11 +1750,11 @@
           "kind": "task",
           "readme": {
             "path": "plugins/tasks/zidunet_request_log/README.md",
-            "sha256": "269277f6544d50cee7197e171b4ed05319fdc280868f869ccc37a5587d51429c",
+            "sha256": "427f9aca0fd786b933733ec0655d66172cea32afb6c670b9a51eeea72e580332",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_request_log/README.zh-CN.md",
-                "sha256": "6dd5393de93f4754c3800aeaf272dd082ec544fc76000f6ae5cf39388fc304c8"
+                "sha256": "508ad8b68a97561a08dc8c3d7c761b6ee8de5f1179b93398a0c4aebf96bc1ac0"
               }
             }
           },
@@ -1750,11 +1777,11 @@
           "kind": "task",
           "readme": {
             "path": "plugins/tasks/zidunet_request_log/README.md",
-            "sha256": "269277f6544d50cee7197e171b4ed05319fdc280868f869ccc37a5587d51429c",
+            "sha256": "427f9aca0fd786b933733ec0655d66172cea32afb6c670b9a51eeea72e580332",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_request_log/README.zh-CN.md",
-                "sha256": "6dd5393de93f4754c3800aeaf272dd082ec544fc76000f6ae5cf39388fc304c8"
+                "sha256": "508ad8b68a97561a08dc8c3d7c761b6ee8de5f1179b93398a0c4aebf96bc1ac0"
               }
             }
           },

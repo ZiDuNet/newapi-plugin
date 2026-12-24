@@ -11,6 +11,7 @@ translations:
 - 安装插件，在**请求处理插件**里新增实例。
 - `url`：采集服务的完整 `http(s)` 地址，例如 `http://10.0.0.5:8080/api/ai-log`。该地址的主机会自动加入 `utils.fetch` 白名单。
 - `token`（可选）：以 `Authorization: Bearer <token>` 发送。
+- `conversationTail`（可选）：上报多少条尾部消息用于对话气泡，默认 8，最大 40。填 0 只上报最新一条用户输入。
 - 实例可以绑定到全局，也可以只绑定指定分组或渠道。
 
 ## 上报什么
@@ -27,14 +28,15 @@ translations:
 | `lastUserText` | 这次请求里用户真正写的最后一句话，最多 8000 字 |
 | `turnKind` | 请求以用户消息结尾时为 `user_turn`；agent 在工具调用之后继续时为 `tool_continuation` |
 | `toolCalls` | 请求要求调用工具时存在：`[{index, name, args}]`，参数最多 300 字 |
-| `response` | `{status, stream, truncated, text}`，模型回复拼成的一段字符串，最多 20000 字 |
+| `conversation` | 供对话气泡视图使用的结构化尾部：`[{role, text, thinking?, toolCalls?, toolResults?}]`，最多 `conversationTail` 条 |
+| `response` | `{status, stream, truncated, text, thinking?, toolCalls?}`：回复正文（最多 20000 字）、推理文本（最多 4000 字）、模型请求的工具调用 |
 | `media` | 内联图片或音频的元信息（若有）。Base64 内容由宿主替换成 `[media:N]`，不会上传 |
 | `form` | 仅在没有用户文本的表单请求里出现：表单的标量字段 |
 
 ## 不上报什么
 
-- 对话历史。聊天客户端每次请求都会重发之前所有轮次，这里只上传最新的用户消息。
-- 系统提示词、`instructions` 等由开发者控制的文本。
+- 超过 `conversationTail` 条以外的对话历史。聊天客户端每次请求都会重发之前所有轮次，这里只原文上传最新的用户消息，另加一份截断后的尾部用于气泡视图。
+- 该窗口之外的系统提示词与 `instructions`。
 - 文件内容与工具输出，包括 Claude 的 `tool_result` 块和 Gemini 的 `functionResponse` 片段。
 - token 用量、费用、任务结果，以及模型没有展示出来的推理内容。
 
