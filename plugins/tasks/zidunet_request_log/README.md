@@ -4,7 +4,7 @@ translations:
 ---
 # Request logger
 
-An observability plugin for the **request processing** pipeline: after each request finishes, it POSTs the text the user submitted and the text the model returned to your own collector. It does not modify the request.
+An observability plugin for the **request processing** pipeline: after each request finishes, it POSTs the last thing the user wrote and the reply the model returned to your own collector. It does not modify the request, and it deliberately uploads as little as possible.
 
 ## Setup
 
@@ -15,7 +15,7 @@ An observability plugin for the **request processing** pipeline: after each requ
 
 ## What is sent
 
-One JSON POST per finished request:
+One JSON POST per finished request, about 1 KB for a typical request:
 
 | Field | Meaning |
 | --- | --- |
@@ -24,21 +24,29 @@ One JSON POST per finished request:
 | `startedAt` / `durationMs` | Start time (Unix ms) and duration |
 | `format` / `path` / `model` / `upstreamModel` / `group` / `channel` | Routing details |
 | `user` / `token` | `{id, username}` of the caller and `{id, name}` of the API token |
-| `texts` | User-submitted text: `[{path, text}]`, where `path` is the JSON Pointer in the request body |
+| `lastUserText` | The last message the user actually wrote in this request, up to 8000 characters |
+| `turnKind` | `user_turn` when the request ended with a user message; `tool_continuation` when an agent continued after a tool call |
+| `toolCalls` | Present when the request asks for tool calls: `[{index, name, args}]`, arguments up to 300 characters |
+| `response` | `{status, stream, truncated, text}` — the model reply assembled into one string, up to 20000 characters |
 | `media` | Metadata of inline images or audio, when present. Base64 payloads are replaced by `[media:N]` by the host and never sent |
-| `form` | Present only for form requests with no `texts`: the scalar form fields |
+| `form` | Present only for form requests with no user text: the scalar form fields |
 
-The model reply (`response`), token usage, cost and task results are not included.
+## What is not sent
 
-Text is collected like the built-in Request redaction plugin: chat `messages`, Responses `instructions` and `input`, Claude `system` and tool results, Gemini `contents` and `systemInstruction`, and prompts of completion, image and task requests.
+- The conversation history. A chat client re-sends every earlier turn on each request; only the newest user message is uploaded.
+- The system prompt, `instructions` and other developer-controlled text.
+- File contents and tool output, including Claude `tool_result` blocks and Gemini `functionResponse` parts.
+- Token usage, cost, task results and the reasoning the model did not show.
+
+This keeps a request that would otherwise upload about 130 KB of mostly repeated history to about 1 KB. If several requests come from one user question — an agent calling tools — the first is `user_turn` and the rest are `tool_continuation`, so a dashboard can show the question once.
 
 ## Behaviour and limits
 
 - The plugin exports only `report`. It runs on the host's report workers after the client has the full response and billing is written; a failure or timeout never changes the request.
 - The upload result is ignored: no retry, no log.
-- No redaction is applied to the uploaded copy.
+- No redaction is applied to the uploaded copy. The administrator chose to collect the original text.
 - Request headers, channel keys and client IP are not available.
-- Uploads over 900 KB are trimmed by shortening each text (8000, 2000, 500, then 100 characters) and marked `payloadTruncated: true`.
+- `lastUserText` is capped at 8000 characters and `response.text` at 20000; both are cut with a trailing `…[truncated]` style marker and `response.truncated: true` for the reply. The whole body is additionally trimmed to fit the host's 900 KB upload limit and marked `payloadTruncated: true`.
 
 ## Collector example
 
@@ -51,7 +59,17 @@ app = FastAPI()
 @app.post("/api/ai-log")
 async def ai_log(request: Request):
     data = await request.json()
+    record = {
+        "requestId": data.get("requestId"),
+        "sessionId": data.get("sessionId"),
+        "turnKind": data.get("turnKind"),
+        "model": data.get("model"),
+        "request": data.get("lastUserText", ""),
+        "reply": (data.get("response") or {}).get("text", ""),
+    }
     with open("/var/log/newapi/ai-log.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps(data, ensure_ascii=False) + "\n")
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
     return {"ok": True}
 ```
+
+Reading the 1.0.5 shape only. To serve records from earlier versions too, fall back to `texts` and `response.texts` when `lastUserText` and `response.text` are absent.

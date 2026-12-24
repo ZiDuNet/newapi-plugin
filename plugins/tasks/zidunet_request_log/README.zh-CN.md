@@ -4,44 +4,51 @@ translations:
 ---
 # 请求日志上报
 
-面向**请求处理**管线的观测插件：每个请求结束后，把用户提交的文本和模型返回的文本 POST 到自建采集服务，不修改请求。
+面向**请求处理**流程的观测插件：每个请求结束后，把用户最后写的那句话和模型返回的回复 POST 到你自己的采集服务。它不修改请求，并且刻意把上报量压到最小。
 
 ## 配置
 
-- 安装插件后，在「请求处理插件」新建实例。
-- `url`：采集服务的完整 `http(s)` 地址，例如 `http://10.0.0.5:8080/api/ai-log`。该主机自动允许 `utils.fetch` 访问。
+- 安装插件，在**请求处理插件**里新增实例。
+- `url`：采集服务的完整 `http(s)` 地址，例如 `http://10.0.0.5:8080/api/ai-log`。该地址的主机会自动加入 `utils.fetch` 白名单。
 - `token`（可选）：以 `Authorization: Bearer <token>` 发送。
-- 实例可绑定全局，或只绑指定分组/渠道。
+- 实例可以绑定到全局，也可以只绑定指定分组或渠道。
 
-## 上报内容
+## 上报什么
 
-每个已结束请求一条 JSON POST：
+每个已结束请求一次 JSON POST，典型请求约 1 KB：
 
 | 字段 | 含义 |
 | --- | --- |
-| `requestId` | 请求 ID，与 New API 使用日志里的 `request_id` 对应 |
-| `sessionId` | 客户端请求体里带的会话标识（`session_id`、`sessionId`、`conversation`、`conversation_id`、`conversationId`、`chat_id`、`chatId`、`prompt_cache_key`、`user`，以及 `metadata` / `meta` 下同名键）；没有则等于 `requestId` |
+| `requestId` | 请求 ID，与 New API 使用日志里的 `request_id` 一致 |
+| `sessionId` | 客户端在请求体里带会话标识时取该值（`session_id`、`sessionId`、`conversation`、`conversation_id`、`conversationId`、`chat_id`、`chatId`、`prompt_cache_key`、`user`，以及 `metadata` / `meta` 下的同名键）；都没有时退回 `requestId` |
 | `startedAt` / `durationMs` | 开始时间（Unix 毫秒）与耗时 |
 | `format` / `path` / `model` / `upstreamModel` / `group` / `channel` | 路由信息 |
-| `user` / `token` | 调用方 `{id, username}` 与 API 令牌 `{id, name}` |
-| `texts` | 用户提交的文本：`[{path, text}]`，`path` 是请求体中的 JSON Pointer |
-| `response` | 模型返回的文本：`{status, contentType, stream, truncated, texts: [{path, text}]}`，`path` 指向响应体字段或 `/events/N/data/...` 流式事件；不含推理内容、工具调用与 `[DONE]` |
-| `media` | 内联图片/音频的元信息（若有）。base64 由宿主替换为 `[media:N]`，不会上报 |
-| `form` | 仅在表单请求且无 `texts` 时出现：表单的标量字段 |
+| `user` / `token` | 调用方的 `{id, username}` 与令牌的 `{id, name}` |
+| `lastUserText` | 这次请求里用户真正写的最后一句话，最多 8000 字 |
+| `turnKind` | 请求以用户消息结尾时为 `user_turn`；agent 在工具调用之后继续时为 `tool_continuation` |
+| `toolCalls` | 请求要求调用工具时存在：`[{index, name, args}]`，参数最多 300 字 |
+| `response` | `{status, stream, truncated, text}`，模型回复拼成的一段字符串，最多 20000 字 |
+| `media` | 内联图片或音频的元信息（若有）。Base64 内容由宿主替换成 `[media:N]`，不会上传 |
+| `form` | 仅在没有用户文本的表单请求里出现：表单的标量字段 |
 
-不包含 token 用量、费用与任务结果（任务只有产物 URL，没有模型文本）。
+## 不上报什么
 
-请求文本采集方式与内置「请求脱敏」插件一致：chat `messages`、Responses `instructions` 与 `input`、Claude `system` 与工具结果、Gemini `contents` 与 `systemInstruction`，以及补全、图片和任务请求的提示词。响应文本覆盖 Chat Completions、Responses、Claude Messages、Gemini 的非流式响应体与流式事件（OpenAI `delta.content`、Responses `output_text.delta`、Claude `text_delta`、Gemini `parts`）。
+- 对话历史。聊天客户端每次请求都会重发之前所有轮次，这里只上传最新的用户消息。
+- 系统提示词、`instructions` 等由开发者控制的文本。
+- 文件内容与工具输出，包括 Claude 的 `tool_result` 块和 Gemini 的 `functionResponse` 片段。
+- token 用量、费用、任务结果，以及模型没有展示出来的推理内容。
+
+原本要上传约 130 KB、绝大部分是重复历史的一条请求，因此降到约 1 KB。若一次用户提问触发多次工具调用，第一条记为 `user_turn`，其余为 `tool_continuation`，看板可以把同一个问题只显示一次。
 
 ## 行为与限制
 
-- 插件只导出 `report`，由宿主的上报 worker 在客户端拿到完整响应、计费写库之后执行；失败或超时不影响请求。
-- 忽略上报结果：不重试、不记日志。
-- 上报副本不做脱敏。
+- 插件只导出 `report`。它在宿主的上报 worker 上执行，此时客户端已拿到完整响应、计费已落账；失败或超时都不会影响请求。
+- 上报结果被忽略：不重试、不记日志。
+- 上报副本不做脱敏。管理员选择了采集原文。
 - 拿不到请求头、渠道密钥和客户端 IP。
-- 上报体超过 900 KB 时截短请求与响应的每条文本（8000、2000、500、100 字符）并标记 `payloadTruncated: true`。
+- `lastUserText` 上限 8000 字，`response.text` 上限 20000 字；被截断时回复会标记 `response.truncated: true`。整个请求体另有 900 KB 的上传上限保护，触发时标记 `payloadTruncated: true`。
 
-## 采集端示例
+## 采集服务示例
 
 ```python
 from fastapi import FastAPI, Request
@@ -52,7 +59,17 @@ app = FastAPI()
 @app.post("/api/ai-log")
 async def ai_log(request: Request):
     data = await request.json()
+    record = {
+        "requestId": data.get("requestId"),
+        "sessionId": data.get("sessionId"),
+        "turnKind": data.get("turnKind"),
+        "model": data.get("model"),
+        "request": data.get("lastUserText", ""),
+        "reply": (data.get("response") or {}).get("text", ""),
+    }
     with open("/var/log/newapi/ai-log.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps(data, ensure_ascii=False) + "\n")
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
     return {"ok": True}
 ```
+
+上面的写法只处理 1.0.5 的结构。若还要读取旧版本的记录，在缺少 `lastUserText` 和 `response.text` 时回退到 `texts` 与 `response.texts`。
