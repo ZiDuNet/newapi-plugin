@@ -4,7 +4,7 @@ translations:
 ---
 # Request logger
 
-An observability plugin for the **request processing** pipeline: after each request finishes, it POSTs the text the user submitted to your own collector. It does not look at the model reply and does not modify the request.
+An observability plugin for the **request processing** pipeline: after each request finishes, it POSTs the text the user submitted and the text the model returned to your own collector. It does not modify the request.
 
 ## Setup
 

@@ -1686,8 +1686,35 @@
       "task": false,
       "provider": false,
       "transform": true,
-      "latest": "1.0.3",
+      "latest": "1.0.4",
       "versions": [
+        {
+          "version": "1.0.4",
+          "path": "plugins/tasks/zidunet_request_log/1.0.4/plugin.js",
+          "sha256": "bbded9c0669e4e482c123bb8023048b6a9ed2421e29ab28c6cc1f47efae23829",
+          "minApiVersion": 1,
+          "kind": "task",
+          "readme": {
+            "path": "plugins/tasks/zidunet_request_log/README.md",
+            "sha256": "e4af3dfb43ba9ec220c982012952c36ba094100f8df754cf7c1d5048cf313f58",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_request_log/README.zh-CN.md",
+                "sha256": "1646027316d3f97a9b9c6402377c72e62c2366134d1aa599b23d5105ca9e0a34"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_request_log/1.0.4/CHANGELOG.md",
+            "sha256": "24bd8ac44bc3b1f02a1fff7563d80c26ad084b5267068ba7c7324dac513a18dd",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_request_log/1.0.4/CHANGELOG.zh-CN.md",
+                "sha256": "f86d6703478f3f85daa0acbba09d7b5af4d33d5ac7f87b8af02366b5394147a9"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.3",
           "path": "plugins/tasks/zidunet_request_log/1.0.3/plugin.js",
@@ -1696,11 +1723,11 @@
           "kind": "task",
           "readme": {
             "path": "plugins/tasks/zidunet_request_log/README.md",
-            "sha256": "4d885decdde44b62d99ecbd75e5c0f6a78f068f7b542e2cfee3528c849118de7",
+            "sha256": "e4af3dfb43ba9ec220c982012952c36ba094100f8df754cf7c1d5048cf313f58",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_request_log/README.zh-CN.md",
-                "sha256": "a7495c41eb88817ad952dd640d0098ac0ebc039188de365a2b9668e18b3e0e68"
+                "sha256": "1646027316d3f97a9b9c6402377c72e62c2366134d1aa599b23d5105ca9e0a34"
               }
             }
           },

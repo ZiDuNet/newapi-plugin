@@ -4,7 +4,7 @@ translations:
 ---
 # 请求日志上报
 
-面向**请求处理**管线的观测插件：每个请求结束后，把用户提交的文本 POST 到自建采集服务。不看模型返回，也不修改请求。
+面向**请求处理**管线的观测插件：每个请求结束后，把用户提交的文本和模型返回的文本 POST 到自建采集服务，不修改请求。
 
 ## 配置
 
@@ -25,12 +25,13 @@ translations:
 | `format` / `path` / `model` / `upstreamModel` / `group` / `channel` | 路由信息 |
 | `user` / `token` | 调用方 `{id, username}` 与 API 令牌 `{id, name}` |
 | `texts` | 用户提交的文本：`[{path, text}]`，`path` 是请求体中的 JSON Pointer |
+| `response` | 模型返回的文本：`{status, contentType, stream, truncated, texts: [{path, text}]}`，`path` 指向响应体字段或 `/events/N/data/...` 流式事件；不含推理内容、工具调用与 `[DONE]` |
 | `media` | 内联图片/音频的元信息（若有）。base64 由宿主替换为 `[media:N]`，不会上报 |
 | `form` | 仅在表单请求且无 `texts` 时出现：表单的标量字段 |
 
-不包含模型返回（`response`）、token 用量、费用与任务结果。
+不包含 token 用量、费用与任务结果（任务只有产物 URL，没有模型文本）。
 
-文本采集方式与内置「请求脱敏」插件一致：chat `messages`、Responses `instructions` 与 `input`、Claude `system` 与工具结果、Gemini `contents` 与 `systemInstruction`，以及补全、图片和任务请求的提示词。
+请求文本采集方式与内置「请求脱敏」插件一致：chat `messages`、Responses `instructions` 与 `input`、Claude `system` 与工具结果、Gemini `contents` 与 `systemInstruction`，以及补全、图片和任务请求的提示词。响应文本覆盖 Chat Completions、Responses、Claude Messages、Gemini 的非流式响应体与流式事件（OpenAI `delta.content`、Responses `output_text.delta`、Claude `text_delta`、Gemini `parts`）。
 
 ## 行为与限制
 
@@ -38,7 +39,7 @@ translations:
 - 忽略上报结果：不重试、不记日志。
 - 上报副本不做脱敏。
 - 拿不到请求头、渠道密钥和客户端 IP。
-- 上报体超过 900 KB 时截短每条文本（8000、2000、500、100 字符）并标记 `payloadTruncated: true`。
+- 上报体超过 900 KB 时截短请求与响应的每条文本（8000、2000、500、100 字符）并标记 `payloadTruncated: true`。
 
 ## 采集端示例
 
