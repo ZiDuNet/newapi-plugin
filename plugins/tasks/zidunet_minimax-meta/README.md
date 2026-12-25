@@ -28,3 +28,7 @@ The official Metaso plugin for New API. It serves `MiniMax-H3`, `happywan`, `see
 - Other models: `seconds`, `resolution`, `video_input` (`none` / `video`), `input_video_seconds` and `input_image_count`.
 
 Example expression: `u("resolution") == "2K" ? tier("2K", u("seconds") * rate + u("input_video_seconds") * rate + u("image_count_after_free") * imageRate) : ...`
+
+## Behaviour notes
+
+A task state the plugin does not recognize is reported as a failed poll instead of "still queued", so a stuck task fails and refunds after the gateway's retry limit rather than polling for days. A cancelled task is reported as cancelled, not as an upstream error.

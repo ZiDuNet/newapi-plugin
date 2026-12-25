@@ -28,3 +28,7 @@ translations:
 - 其他模型：`seconds`、`resolution`、`video_input`（`none` / `video`）、`input_video_seconds`、`input_image_count`。
 
 价格表达式示例：`u("resolution") == "2K" ? tier("2K", u("seconds") * 单价 + u("input_video_seconds") * 单价 + u("image_count_after_free") * 图片单价) : ...`
+
+## 行为说明
+
+插件识别不了的任务状态会按轮询失败上报，而不是当作"仍在排队"，所以卡住的任务会在网关重试上限后失败并退款，不会一直轮询数天。被主动取消的任务会说明是取消，而不是上游错误。
