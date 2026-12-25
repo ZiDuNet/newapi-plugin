@@ -1553,6 +1553,286 @@
       ]
     },
     {
+      "key": "zidunet_routerbox",
+      "name": "RouterBox Video",
+      "icon": "text:RB",
+      "website": "https://api.routerbox.cc",
+      "description": {
+        "en": "RouterBox video: Seedance 2.0/2.5/2.6, HappyWan, MAGI-2, PixVerse V7",
+        "zh": "算力魔方视频生成：Seedance 2.0/2.5/2.6、HappyWan、MAGI-2 与 PixVerse V7"
+      },
+      "routes": [],
+      "protocols": [
+        {
+          "name": "openai_video",
+          "models": [
+            "seedance2.6-flash-d-fixed",
+            "happywan-40s",
+            "happywan-20s",
+            "seedance2.5-full-ci-j",
+            "seedance2.5-flash-ci-j",
+            "seedance2.5-flash-jw",
+            "seedance2.0-fast-ci-j",
+            "seedance2.0-fast-720p-933tr",
+            "seedance2.0-fast-cn",
+            "seedance2.0-fast-cn1",
+            "seedance2.6-flash-d",
+            "magi-2",
+            "happywan-seconds",
+            "seedance2.5-d",
+            "seedance2.5-flash-d",
+            "seedance2.0-d",
+            "seedance2.0-fast-d",
+            "seedance2.0-mini-d",
+            "seedance-2.5",
+            "pixverse-v7"
+          ]
+        }
+      ],
+      "usageSchema": {
+        "jobs": {
+          "type": "number",
+          "unit": "count",
+          "description": {
+            "en": "Billable jobs, fixed at 1",
+            "zh": "计费条数，固定为 1"
+          }
+        },
+        "reference_seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Output seconds when a reference video is attached (720p/1080p cost more)",
+            "zh": "带参考视频时的输出秒数（720p/1080p 单价更高）"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480p",
+            "720p",
+            "1080p",
+            "2k",
+            "4k"
+          ],
+          "description": {
+            "en": "Output resolution tier",
+            "zh": "输出分辨率档位"
+          }
+        },
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Output seconds without reference video",
+            "zh": "不含参考视频的输出秒数"
+          }
+        }
+      },
+      "usageExamples": [
+        {
+          "label": "720p 5s",
+          "facts": {
+            "jobs": 0,
+            "reference_seconds": 0,
+            "resolution": "720p",
+            "seconds": 5
+          }
+        },
+        {
+          "label": "1080p 10s + reference",
+          "facts": {
+            "jobs": 0,
+            "reference_seconds": 10,
+            "resolution": "1080p",
+            "seconds": 0
+          }
+        }
+      ],
+      "usageProfiles": [
+        {
+          "models": [
+            "seedance2.6-flash-d",
+            "magi-2",
+            "happywan-seconds",
+            "seedance2.5-d",
+            "seedance2.5-flash-d",
+            "seedance2.0-d",
+            "seedance2.0-fast-d",
+            "seedance2.0-mini-d",
+            "seedance-2.5",
+            "pixverse-v7"
+          ],
+          "schema": {
+            "reference_seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output seconds when a reference video is attached (720p/1080p cost more)",
+                "zh": "带参考视频时的输出秒数（720p/1080p 单价更高）"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p",
+                "2k",
+                "4k"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output seconds without reference video",
+                "zh": "不含参考视频的输出秒数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "720p 5s",
+              "facts": {
+                "reference_seconds": 0,
+                "resolution": "720p",
+                "seconds": 5
+              }
+            },
+            {
+              "label": "720p 5s + reference",
+              "facts": {
+                "reference_seconds": 5,
+                "resolution": "720p",
+                "seconds": 0
+              }
+            },
+            {
+              "label": "1080p 10s",
+              "facts": {
+                "reference_seconds": 0,
+                "resolution": "1080p",
+                "seconds": 10
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "seedance2.6-flash-d-fixed",
+            "happywan-40s",
+            "happywan-20s",
+            "seedance2.5-full-ci-j",
+            "seedance2.5-flash-ci-j",
+            "seedance2.5-flash-jw",
+            "seedance2.0-fast-ci-j",
+            "seedance2.0-fast-720p-933tr",
+            "seedance2.0-fast-cn",
+            "seedance2.0-fast-cn1"
+          ],
+          "schema": {
+            "jobs": {
+              "type": "number",
+              "unit": "count",
+              "description": {
+                "en": "Billable jobs, fixed at 1",
+                "zh": "计费条数，固定为 1"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p",
+                "2k",
+                "4k"
+              ],
+              "description": {
+                "en": "Output resolution tier",
+                "zh": "输出分辨率档位"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "480p 一条",
+              "facts": {
+                "jobs": 1,
+                "resolution": "480p"
+              }
+            },
+            {
+              "label": "720p 一条",
+              "facts": {
+                "jobs": 1,
+                "resolution": "720p"
+              }
+            }
+          ]
+        }
+      ],
+      "models": [
+        "seedance2.6-flash-d-fixed",
+        "happywan-40s",
+        "happywan-20s",
+        "seedance2.5-full-ci-j",
+        "seedance2.5-flash-ci-j",
+        "seedance2.5-flash-jw",
+        "seedance2.0-fast-ci-j",
+        "seedance2.0-fast-720p-933tr",
+        "seedance2.0-fast-cn",
+        "seedance2.0-fast-cn1",
+        "seedance2.6-flash-d",
+        "magi-2",
+        "happywan-seconds",
+        "seedance2.5-d",
+        "seedance2.5-flash-d",
+        "seedance2.0-d",
+        "seedance2.0-fast-d",
+        "seedance2.0-mini-d",
+        "seedance-2.5",
+        "pixverse-v7"
+      ],
+      "task": true,
+      "provider": false,
+      "transform": false,
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "plugins/tasks/zidunet_routerbox/1.0.0/plugin.js",
+          "sha256": "6e8735fd4bfc1dff2b9606ad65cc576961219a15456a0b27c334c2161f05b67e",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://api.routerbox.cc",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_routerbox/README.md",
+            "sha256": "afb68012bd9e25cb2531236bcf2f0614d651c1e49460af3055e263f72191c417",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_routerbox/README.zh-CN.md",
+                "sha256": "aa15d51ae24e9962ff584850dc2544f8c193dd8256868e1c08e4e5a82f2c93a8"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_routerbox/1.0.0/CHANGELOG.md",
+            "sha256": "ba2b601c97bd472df34fbab6b6b1d81dbd3c9335a4deec0fb7265e7ec0ef0066",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_routerbox/1.0.0/CHANGELOG.zh-CN.md",
+                "sha256": "db8d2bac1ce500d794c840d8e287a5f3f42175e22c879a16e5c01e73c6be3e6f"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "key": "zidunet_shengyun",
       "name": "声云语音平台",
       "description": {

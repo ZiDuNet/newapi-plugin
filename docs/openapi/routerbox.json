@@ -1,0 +1,652 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "算力魔方视频 · 接口文档",
+    "version": "1.0.0",
+    "description": "LeeFun-AI 算力魔方（RouterBox）视频生成接口，对外走标准 OpenAI Video 协议。\n\n## 流程\n\n创建任务 → 轮询状态 → 下载成品。查询响应不返回成品直链，必须通过 `/content` 下载。\n\n## 鉴权\n\n`Authorization: Bearer <你的令牌>`\n\n## 计费口径（重要）\n\n算力魔方有两种计费形态，本站按模型分别设置单价：\n\n**按秒计费**——`seconds` 是乘数。720p 与 1080p 带参考视频时单价更高，这类请求的秒数记在 `reference_seconds`。两个字段互斥，不会重复计费。\n\n**按条计费**——一条一个价，与时长无关。\n\n## 按秒计费模型\n\n| 模型 | 时长 | 分辨率 | 宽高比 | 图/视/音上限 |\n| --- | --- | --- | --- | --- |\n| `seedance2.6-flash-d` | 4–30 秒 | 480p / 720p / 1080p | 16:9 · 4:3 · 1:1 · 3:4 · 9:16 | 10 / 5 / 5 |\n| `magi-2` | 4–30 秒 | 480p / 720p / 1080p | 16:9 · 9:16 · 1:1 | 10 / 5 / 5 |\n| `happywan-seconds` | 4–45 秒 | 480p / 720p / 1080p | 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 · adaptive | 50 / 10 / 10 |\n| `seedance2.5-d` | 4–30 秒 | 480p / 720p / 1080p / 4k | 16:9 · 4:3 · 1:1 · 3:4 · 9:16 · 21:9 | 30 / 10 / 10 |\n| `seedance2.5-flash-d` | 4–30 秒 | 480p / 720p | 16:9 · 4:3 · 1:1 · 3:4 · 9:16 | 10 / 5 / 5 |\n| `seedance2.0-d` | 4–15 秒 | 480p / 720p / 1080p / 4k | 16:9 · 4:3 · 1:1 · 3:4 · 9:16 · 21:9 · Auto | 9 / 3 / 3 |\n| `seedance2.0-fast-d` | 5–15 秒 | 480p / 720p | 16:9 · 4:3 · 1:1 · 3:4 · 9:16 | 9 / 3 / 3 |\n| `seedance2.0-mini-d` | 5–15 秒 | 480p / 720p | 16:9 · 4:3 · 1:1 · 3:4 · 9:16 | 9 / 3 / 3 |\n| `seedance-2.5` | 4–30 秒 | 480p / 720p / 1080p | 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 · adaptive | 30 / 10 / 10 |\n| `pixverse-v7` | 4–60 秒 | 480p / 720p / 1080p / 2k | 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 | 30 / 5 / 5 |\n\n## 按条计费模型\n\n| 模型 | 时长 | 分辨率 | 宽高比 | 图/视/音上限 |\n| --- | --- | --- | --- | --- |\n| `seedance2.6-flash-d-fixed` | 4–30 秒 | 480p / 720p | 16:9 · 4:3 · 1:1 · 3:4 · 9:16 | 10 / 5 / 5 |\n| `happywan-40s` | 4–40 秒 | 480p | 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 | 50 / 10 / 10 |\n| `happywan-20s` | 4–20 秒 | 720p | 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 | 50 / 10 / 10 |\n| `seedance2.5-full-ci-j` | 5–30 秒 | 720p / 1080p / 2k / 4k | auto · 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 | 30 / 10 / 10 |\n| `seedance2.5-flash-ci-j` | 5–30 秒 | 720p | auto · 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 | 10 / 5 / 5 |\n| `seedance2.5-flash-jw` | 4–30 秒 | 1080p | auto · 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 | 10 / 5 / 5 |\n| `seedance2.0-fast-ci-j` | 4–15 秒 | 720p | auto · 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 | 9 / — / — |\n| `seedance2.0-fast-720p-933tr` | 4–15 秒 | 720p | 16:9 · 4:3 · 1:1 · 3:4 · 9:16 | 9 / 3 / 3 |\n| `seedance2.0-fast-cn` | 5–15 秒 | 720p | auto · 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 | 9 / — / — |\n| `seedance2.0-fast-cn1` | 5–15 秒 | 720p | auto · 16:9 · 9:16 · 4:3 · 3:4 · 1:1 · 21:9 | 9 / — / — |\n\n## 特别注意\n\n- `-d` 系列带参考素材时，`prompt` 里必须写出 `@图片1` / `@视频1` / `@音频1` 引用标记，否则会被拒绝。\n- `seedance2.0-fast-ci-j`、`seedance2.0-fast-cn`、`seedance2.0-fast-cn1` 只接受参考图，不接受视频或音频。\n- `pixverse-v7` 只接受首帧，不接受尾帧。\n- `happywan-seconds`、`seedance-2.5`、`pixverse-v7` 固定生成音轨，不支持关闭。\n- 分辨率大小写不敏感；时长必须是整数秒，超出该模型区间会在服务端直接拒绝。\n- 任务状态：`queued` / `in_progress` / `completed` / `failed`。",
+    "contact": {
+      "name": "Shuo AI API",
+      "url": "https://aiapi.leefun.top"
+    },
+    "x-plugin": "zidunet_routerbox",
+    "x-plugin-version": "1.0.0",
+    "x-plugin-kind": "task"
+  },
+  "servers": [
+    {
+      "url": "https://token.leefun.top",
+      "description": "主站"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "01 模型"
+    },
+    {
+      "name": "02 视频"
+    },
+    {
+      "name": "03 任务"
+    }
+  ],
+  "paths": {
+    "/v1/models": {
+      "get": {
+        "tags": [
+          "01 模型"
+        ],
+        "summary": "列出当前 Key 可用模型",
+        "operationId": "listModels",
+        "responses": {
+          "200": {
+            "description": "模型列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "example": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "enum": [
+                              "seedance2.6-flash-d",
+                              "magi-2",
+                              "happywan-seconds",
+                              "seedance2.5-d",
+                              "seedance2.5-flash-d",
+                              "seedance2.0-d",
+                              "seedance2.0-fast-d",
+                              "seedance2.0-mini-d",
+                              "seedance-2.5",
+                              "pixverse-v7",
+                              "seedance2.6-flash-d-fixed",
+                              "happywan-40s",
+                              "happywan-20s",
+                              "seedance2.5-full-ci-j",
+                              "seedance2.5-flash-ci-j",
+                              "seedance2.5-flash-jw",
+                              "seedance2.0-fast-ci-j",
+                              "seedance2.0-fast-720p-933tr",
+                              "seedance2.0-fast-cn",
+                              "seedance2.0-fast-cn1"
+                            ]
+                          },
+                          "object": {
+                            "type": "string",
+                            "example": "model"
+                          },
+                          "owned_by": {
+                            "type": "string",
+                            "example": "task plugin"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/videos": {
+      "post": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "创建视频任务",
+        "operationId": "createVideo",
+        "description": "标准 OpenAI Video 协议。`size` 可传像素（如 `1280x720`）或档位（`720p` / `1080p` / `2k` / `4k`）。\n\n返回 `{id, status:\"queued\"}`，随后轮询 `/v1/videos/{task_id}`。创建成功不代表生成完毕。\n\n`seconds` 必须是整数且落在该模型区间内；`resolution` 决定计费档位。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoRequest"
+              },
+              "examples": {
+                "文生视频（按秒，720p）": {
+                  "summary": "seedance2.6-flash-d",
+                  "value": {
+                    "model": "seedance2.6-flash-d",
+                    "prompt": "清晨的海边，镜头缓慢向前推进，浪花轻拍沙滩",
+                    "seconds": 5,
+                    "size": "1280x720"
+                  }
+                },
+                "参考图生视频（-d 系列需 @图片1）": {
+                  "summary": "prompt 内含引用标记",
+                  "value": {
+                    "model": "seedance2.6-flash-d",
+                    "prompt": "@图片1 的光线，镜头缓缓推近海面",
+                    "seconds": 5,
+                    "resolution": "1080p",
+                    "ratio": "16:9",
+                    "images": [
+                      "https://example.com/lake.jpg"
+                    ]
+                  }
+                },
+                "按条计费（4k）": {
+                  "summary": "seedance2.5-full-ci-j",
+                  "value": {
+                    "model": "seedance2.5-full-ci-j",
+                    "prompt": "城市夜景延时摄影",
+                    "seconds": 10,
+                    "resolution": "4k",
+                    "ratio": "16:9"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不支持或超出该模型区间",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "令牌无效"
+          },
+          "403": {
+            "description": "分组权限不足或额度不足"
+          },
+          "429": {
+            "description": "触发限流"
+          }
+        }
+      }
+    },
+    "/v1/videos/{task_id}": {
+      "get": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "查询视频任务",
+        "operationId": "getVideo",
+        "description": "轮询间隔建议 10–15 秒。`completed` 为成功终态，`failed` 读 `error`。不返回成品直链，需再调 `/content`。",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "任务不存在或不属于当前账号"
+          }
+        }
+      }
+    },
+    "/v1/videos/{task_id}/content": {
+      "get": {
+        "tags": [
+          "02 视频"
+        ],
+        "summary": "下载视频成品",
+        "operationId": "downloadVideo",
+        "description": "仅当 `status=completed` 后调用。返回视频二进制（`video/mp4`）。",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "视频二进制",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "任务或成品不存在"
+          },
+          "410": {
+            "description": "成品已过期"
+          }
+        }
+      }
+    },
+    "/v1/tasks/zidunet_routerbox": {
+      "post": {
+        "tags": [
+          "03 任务"
+        ],
+        "summary": "按插件直接提交任务",
+        "operationId": "createTask",
+        "description": "与 `/v1/videos` 等价，走通用任务入口，参数与响应字段更完整，适合需要读取上游原始字段的场景。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCreated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{task_id}": {
+      "get": {
+        "tags": [
+          "03 任务"
+        ],
+        "summary": "查询任务（原生形态）",
+        "operationId": "getTask",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务快照",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{task_id}/artifacts/{artifact}/content": {
+      "get": {
+        "tags": [
+          "03 任务"
+        ],
+        "summary": "下载任务产物",
+        "operationId": "getTaskArtifact",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "artifact",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "video"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "产物二进制",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "产物不存在"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "VideoRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "seedance2.6-flash-d",
+              "magi-2",
+              "happywan-seconds",
+              "seedance2.5-d",
+              "seedance2.5-flash-d",
+              "seedance2.0-d",
+              "seedance2.0-fast-d",
+              "seedance2.0-mini-d",
+              "seedance-2.5",
+              "pixverse-v7",
+              "seedance2.6-flash-d-fixed",
+              "happywan-40s",
+              "happywan-20s",
+              "seedance2.5-full-ci-j",
+              "seedance2.5-flash-ci-j",
+              "seedance2.5-flash-jw",
+              "seedance2.0-fast-ci-j",
+              "seedance2.0-fast-720p-933tr",
+              "seedance2.0-fast-cn",
+              "seedance2.0-fast-cn1"
+            ],
+            "description": "模型 ID，必须与模型列表逐字一致"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "画面与运镜描述。`-d` 系列带参考素材时必须含 `@图片N` / `@视频N` / `@音频N` 标记"
+          },
+          "seconds": {
+            "type": "integer",
+            "description": "输出时长，整数秒，区间随模型不同（见文首表格）。按秒模型为计费乘数"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "480p",
+              "720p",
+              "1080p",
+              "2k",
+              "4k"
+            ],
+            "description": "输出分辨率档位，大小写不敏感。分档模型中决定单价档位"
+          },
+          "ratio": {
+            "type": "string",
+            "description": "宽高比，取值随模型不同（见文首表格）；省略时用该模型默认值"
+          },
+          "size": {
+            "type": "string",
+            "description": "兼容写法：像素（1280x720）或档位（720p / 1080p / 2k / 4k）。插件翻译成 ratio + resolution"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "参考图公网 URL 列表，上限随模型不同"
+          },
+          "videos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "参考视频公网 URL 列表。有参考视频时 720p/1080p 单价更高"
+          },
+          "audios": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "参考音频公网 URL 列表。部分模型要求同时提供图片或视频"
+          },
+          "input_reference": {
+            "type": "string",
+            "format": "uri",
+            "description": "首帧图 URL（happywan 系列、pixverse-v7、seedance-2.5、seedance2.0-d 首尾帧模式）"
+          },
+          "last_frame": {
+            "type": "string",
+            "format": "uri",
+            "description": "尾帧图 URL，必须与 input_reference 同时提供。pixverse-v7 不支持"
+          },
+          "enable_audio": {
+            "type": "boolean",
+            "description": "是否生成音轨。happywan-seconds / seedance-2.5 / pixverse-v7 固定开启，传 false 会被拒；happywan-40s / happywan-20s 不接受该字段"
+          },
+          "face_processing": {
+            "type": "string",
+            "enum": [
+              "model",
+              "customer"
+            ],
+            "description": "仅 happywan-40s / happywan-20s：是否启用模型人脸处理"
+          },
+          "task_mode": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "extend"
+            ],
+            "description": "仅 seedance2.5-d：extend 为视频延长，须且仅传 1 段参考视频"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "业务幂等号，如 {\"client_request_id\": \"...\"}"
+          }
+        }
+      },
+      "VideoObject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "task_demo1234567890"
+          },
+          "object": {
+            "type": "string",
+            "example": "video"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "seedance2.6-flash-d",
+              "magi-2",
+              "happywan-seconds",
+              "seedance2.5-d",
+              "seedance2.5-flash-d",
+              "seedance2.0-d",
+              "seedance2.0-fast-d",
+              "seedance2.0-mini-d",
+              "seedance-2.5",
+              "pixverse-v7",
+              "seedance2.6-flash-d-fixed",
+              "happywan-40s",
+              "happywan-20s",
+              "seedance2.5-full-ci-j",
+              "seedance2.5-flash-ci-j",
+              "seedance2.5-flash-jw",
+              "seedance2.0-fast-ci-j",
+              "seedance2.0-fast-720p-933tr",
+              "seedance2.0-fast-cn",
+              "seedance2.0-fast-cn1"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "in_progress",
+              "completed",
+              "failed"
+            ],
+            "description": "progress 到 100 也必须等 completed 才能下载"
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "Unix 秒"
+          },
+          "completed_at": {
+            "type": "integer",
+            "description": "完成时间，未完成时不出现"
+          },
+          "seconds": {
+            "type": "string",
+            "description": "部分模型返回的展示字段，缺失不代表参数未生效"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "ratio": {
+            "type": "string"
+          },
+          "error": {
+            "type": "object",
+            "description": "failed 时出现",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "TaskCreated": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "example": "QUEUED"
+          },
+          "platform": {
+            "type": "string",
+            "example": "zidunet_routerbox"
+          }
+        }
+      },
+      "TaskStatus": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "IN_PROGRESS",
+              "SUCCESS",
+              "FAILURE"
+            ]
+          },
+          "progress": {
+            "type": "string"
+          },
+          "fail_reason": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "finished_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

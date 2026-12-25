@@ -1,0 +1,590 @@
+{
+  "plugin": "zidunet_routerbox",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "name": "submit: per-second model builds the vendor body",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "seconds": 5,
+            "resolution": "720p",
+            "ratio": "16:9"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": {
+          "model": "seedance2.6-flash-d",
+          "prompt": "a slow pan over the lake at dawn",
+          "seconds": 5,
+          "resolution": "720p",
+          "ratio": "16:9"
+        },
+        "action": "generate"
+      }
+    },
+    {
+      "name": "submit: defaults come from the model table",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": {
+          "model": "seedance2.6-flash-d",
+          "prompt": "a slow pan over the lake at dawn",
+          "seconds": 4,
+          "resolution": "480p",
+          "ratio": "16:9"
+        },
+        "action": "generate"
+      }
+    },
+    {
+      "name": "submit: seconds above the model range is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "seconds": 31
+          }
+        }
+      ],
+      "expectedError": "supports seconds between 4 and 30"
+    },
+    {
+      "name": "submit: seconds below the model range is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.0-fast-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "seconds": 4
+          }
+        }
+      ],
+      "expectedError": "supports seconds between 5 and 15"
+    },
+    {
+      "name": "submit: resolution the model does not list is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "resolution": "4k"
+          }
+        }
+      ],
+      "expectedError": "supports resolution"
+    },
+    {
+      "name": "submit: aspect ratio the model does not list is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "magi-2",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "ratio": "21:9"
+          }
+        }
+      ],
+      "expectedError": "supports ratio"
+    },
+    {
+      "name": "submit: audio without an image or video is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "pixverse-v7",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "audios": [
+              "https://cdn.example/a.mp3"
+            ]
+          }
+        }
+      ],
+      "expectedError": "requires an image or video"
+    },
+    {
+      "name": "submit: -d model with media but no @图片N marker is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "images": [
+              "https://cdn.example/a.png"
+            ]
+          }
+        }
+      ],
+      "expectedError": "requires @图片1"
+    },
+    {
+      "name": "submit: -d model with the marker goes through",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "@图片1 的光线",
+            "images": [
+              "https://cdn.example/a.png"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": {
+          "model": "seedance2.6-flash-d",
+          "prompt": "@图片1 的光线",
+          "seconds": 4,
+          "resolution": "480p",
+          "ratio": "16:9",
+          "references": [
+            {
+              "type": "image",
+              "source": "https://cdn.example/a.png"
+            }
+          ]
+        },
+        "action": "generate"
+      }
+    },
+    {
+      "name": "submit: enable_audio false is refused on an always-audio model",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance-2.5",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "enable_audio": false
+          }
+        }
+      ],
+      "expectedError": "always generates audio"
+    },
+    {
+      "name": "submit: missing prompt is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {}
+        }
+      ],
+      "expectedError": "prompt is required"
+    },
+    {
+      "name": "submit response: missing id is refused",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d"
+        },
+        {
+          "statusCode": 200,
+          "headers": {},
+          "body": {
+            "object": "video"
+          }
+        }
+      ],
+      "expectedError": "does not contain id"
+    },
+    {
+      "name": "submit response: id is read and the model kept",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d"
+        },
+        {
+          "statusCode": 200,
+          "headers": {},
+          "body": {
+            "id": "task_x1",
+            "status": "queued",
+            "resolution": "720p"
+          }
+        }
+      ],
+      "expected": {
+        "taskId": "task_x1",
+        "taskData": {
+          "model": "seedance2.6-flash-d",
+          "resolution": "720p"
+        }
+      }
+    },
+    {
+      "name": "status: queued maps to QUEUED",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_x1"
+        },
+        {
+          "id": "task_x1",
+          "status": "queued",
+          "progress": 40
+        }
+      ],
+      "expected": {
+        "taskId": "task_x1",
+        "status": "QUEUED",
+        "progress": "0%"
+      }
+    },
+    {
+      "name": "status: in_progress maps to IN_PROGRESS",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_x1"
+        },
+        {
+          "id": "task_x1",
+          "status": "in_progress",
+          "progress": 40
+        }
+      ],
+      "expected": {
+        "taskId": "task_x1",
+        "status": "IN_PROGRESS",
+        "progress": "40%"
+      }
+    },
+    {
+      "name": "status: completed maps to SUCCESS",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_x1"
+        },
+        {
+          "id": "task_x1",
+          "status": "completed",
+          "progress": 40
+        }
+      ],
+      "expected": {
+        "taskId": "task_x1",
+        "status": "SUCCESS",
+        "progress": "100%"
+      }
+    },
+    {
+      "name": "status: failed maps to FAILURE",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_x1"
+        },
+        {
+          "id": "task_x1",
+          "status": "failed",
+          "progress": 40
+        }
+      ],
+      "expected": {
+        "taskId": "task_x1",
+        "status": "FAILURE",
+        "progress": "100%",
+        "reason": "RouterBox task failed"
+      }
+    },
+    {
+      "name": "status: unknown maps to UNKNOWN",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_x1"
+        },
+        {
+          "id": "task_x1",
+          "status": "unknown",
+          "progress": 40
+        }
+      ],
+      "expected": {
+        "taskId": "task_x1",
+        "status": "UNKNOWN",
+        "reason": "unrecognized RouterBox task status: unknown"
+      }
+    },
+    {
+      "name": "status: nonsense maps to UNKNOWN",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_x1"
+        },
+        {
+          "id": "task_x1",
+          "status": "nonsense",
+          "progress": 40
+        }
+      ],
+      "expected": {
+        "taskId": "task_x1",
+        "status": "UNKNOWN",
+        "reason": "unrecognized RouterBox task status: nonsense"
+      }
+    },
+    {
+      "name": "status: failed carries the upstream message",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "task_x1"
+        },
+        {
+          "id": "task_x1",
+          "status": "failed",
+          "error": {
+            "code": "video_generation_failed",
+            "message": "内容审核未通过"
+          }
+        }
+      ],
+      "expected": {
+        "taskId": "task_x1",
+        "status": "FAILURE",
+        "progress": "100%",
+        "reason": "内容审核未通过"
+      }
+    },
+    {
+      "name": "usage: plain per-second run reports seconds",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "seconds": 10,
+            "resolution": "720p"
+          }
+        }
+      ],
+      "expected": {
+        "seconds": 10,
+        "reference_seconds": 0,
+        "resolution": "720p"
+      }
+    },
+    {
+      "name": "usage: reference video moves the seconds to reference_seconds",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "@视频1 keep the motion",
+            "seconds": 10,
+            "resolution": "1080p",
+            "videos": [
+              "https://cdn.example/v.mp4"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "seconds": 0,
+        "reference_seconds": 10,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "name": "usage: per-job model reports one job",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.5-full-ci-j",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "seconds": 20,
+            "resolution": "1080p"
+          }
+        }
+      ],
+      "expected": {
+        "jobs": 1,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "name": "artifacts: only a finished task lists a video",
+      "hook": "listArtifacts",
+      "args": [
+        {
+          "status": "SUCCESS"
+        }
+      ],
+      "expected": [
+        {
+          "key": "video",
+          "type": "video",
+          "mimeType": "video/mp4"
+        }
+      ]
+    },
+    {
+      "name": "artifacts: a running task lists nothing",
+      "hook": "listArtifacts",
+      "args": [
+        {
+          "status": "IN_PROGRESS"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "content: downloads from /content",
+      "hook": "buildContentRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "taskId": "task_x1"
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos/task_x1/content",
+        "method": "GET",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Accept": "*/*"
+        }
+      }
+    },
+    {
+      "name": "openai_video: size pixels become ratio",
+      "hook": "protocols.openai_video.decodeRequest",
+      "args": [
+        {
+          "body": {
+            "kind": "json",
+            "value": {
+              "prompt": "x",
+              "seconds": 5,
+              "size": "1280x720"
+            }
+          },
+          "model": "seedance2.6-flash-d"
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "seedance2.6-flash-d",
+        "action": "generate",
+        "requestBody": {
+          "prompt": "x",
+          "seconds": 5,
+          "size": "1280x720",
+          "model": "seedance2.6-flash-d",
+          "ratio": "16:9"
+        }
+      }
+    },
+    {
+      "name": "openai_video: size tier becomes resolution",
+      "hook": "protocols.openai_video.decodeRequest",
+      "args": [
+        {
+          "body": {
+            "kind": "json",
+            "value": {
+              "prompt": "x",
+              "size": "1080p"
+            }
+          },
+          "model": "seedance2.6-flash-d"
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "seedance2.6-flash-d",
+        "action": "generate",
+        "requestBody": {
+          "prompt": "x",
+          "size": "1080p",
+          "model": "seedance2.6-flash-d",
+          "resolution": "1080p"
+        }
+      }
+    }
+  ]
+}
