@@ -1804,7 +1804,7 @@
             "seedance2.0-d",
             "seedance2.0-fast-d",
             "seedance2.0-mini-d",
-            "seedance-2.5",
+            "seedance-2.5-rb",
             "pixverse-v7"
           ]
         }
@@ -1879,7 +1879,7 @@
             "seedance2.0-d",
             "seedance2.0-fast-d",
             "seedance2.0-mini-d",
-            "seedance-2.5",
+            "seedance-2.5-rb",
             "pixverse-v7"
           ],
           "schema": {
@@ -2013,14 +2013,43 @@
         "seedance2.0-d",
         "seedance2.0-fast-d",
         "seedance2.0-mini-d",
-        "seedance-2.5",
+        "seedance-2.5-rb",
         "pixverse-v7"
       ],
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.0.3",
+      "latest": "1.0.4",
       "versions": [
+        {
+          "version": "1.0.4",
+          "path": "plugins/tasks/zidunet_routerbox/1.0.4/plugin.js",
+          "sha256": "ef2b8e1e6cae0317660930a23b7c580e4ade996d8d77261562ebdca37dd74e54",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://api.routerbox.cc",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_routerbox/README.md",
+            "sha256": "afb68012bd9e25cb2531236bcf2f0614d651c1e49460af3055e263f72191c417",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_routerbox/README.zh-CN.md",
+                "sha256": "aa15d51ae24e9962ff584850dc2544f8c193dd8256868e1c08e4e5a82f2c93a8"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_routerbox/1.0.4/CHANGELOG.md",
+            "sha256": "61ed7c99e2a00f91fc2b2b3e1bb3571de4aa0b262474be2802ae00aa84facd03",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_routerbox/1.0.4/CHANGELOG.zh-CN.md",
+                "sha256": "c6f9655f3778feee0b36447a24b06abaf7f383d89862cb3744eb29e85f9672c2"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.3",
           "path": "plugins/tasks/zidunet_routerbox/1.0.3/plugin.js",
