@@ -20,6 +20,15 @@ Replies use one envelope: `{"code": 0, "msg": "success", "data": ...}`. On submi
 
 `creation_type` selects the capability: `3` image, `4` video. Everything else is the same request shape.
 
+`GET /api/h3/prices`-style catalogues are not a source of submittable model names. The Chanjing price
+catalogue lists billing codes (`Kling3.0`, `wan3`, `minimax-h3`) and every one of them answers "该模型已下架"
+when submitted; the names that work are the ones in `WIRE_MODEL` (`tx_kling-v3-0-text2video`,
+`wan3.0-video`, `minmax-h3-r2v`). Note the vendor's own misspelling `minmax` — copy it as is.
+
+`clarity` on image models is an integer, never a string: `"2K"` is answered with "参数无效" while `2048`
+works. Each model has its own accepted set (`cj-seedream-4.0` 2048/4096, `cj-seedream5.0-pro` 1024/2048),
+so the plugin clamps to the model's ceiling rather than forwarding an unsupported tier.
+
 ## Hooks
 
 | Hook | Role |
@@ -49,22 +58,48 @@ Replies use one envelope: `{"code": 0, "msg": "success", "data": ...}`. On submi
   Treating "results present, status not fail" as success settles multi-image tasks on the first file.
 - **Video `clarity` is validated locally against `1080p`.** The vendor answers every other value with a
   generic "invalid parameter", which tells the client nothing about the field.
+- **Duration and aspect ratio are per-model, measured against the live API.** `MODEL_LIMITS` is the single
+  source of truth: Kling 5–15 seconds and `auto`/16:9/9:16/1:1; Wan 3.0 2–30 seconds and
+  `auto`/`adaptive`/16:9/9:16/1:1/4:3/3:4; MiniMax H3 r2v 5–15 seconds and all six ratios; Seedream 4.0
+  without `auto` or 21:9; Seedream 5.0 pro with all six. One shared list was the earlier bug: it accepted
+  `21:9` for three models that reject it and refused `auto` for two models that accept it, so the client
+  met an upstream error or a needless local refusal depending on the model. A model missing from the table
+  is forwarded unchecked on purpose — inventing a range for an unmeasured model would refuse calls that
+  may well work.
+- **A ratio derived from `size` goes through the same check as an explicit `aspect_ratio`.** `1024x768` and
+  `aspect_ratio: "4:3"` are the same request; validating only the explicit field lets the derived path
+  through.
+- **A missing duration defaults to the model's own minimum, not a fixed 5.** Kling's floor is 5 and Wan's
+  is 2, so one constant is below one floor and above the other. Both reservation (`extractUsage`) and
+  submission call the same checker, so the pre-charge and the submission can never disagree.
+- **Only measured models ship.** The four models removed in 1.1.2 were declared from the vendor's price
+  catalogue, which turned out to describe billing codes rather than submittable ones: three answered that
+  the bean price for the selected parameters was not configured and one answered that it had been
+  withdrawn. A model belongs in `meta.models` only after a live submission returns a task id.
 - **Settlement reads the vendor's numbers.** The reported `video_duration` and the delivered URL count
   replace the reserved values when the task finishes.
 
 ## Testing
 
 ```bash
-node ../../skill/scripts/plugin_lint.mjs plugins/zidunet_chanjing/1.0.5/plugin.js
-node ../../skill/scripts/fixture_test.mjs plugins/zidunet_chanjing/1.0.5/plugin.js \
-  plugins/zidunet_chanjing/tests/golden.json
+node skill/scripts/plugin_lint.mjs plugins/tasks/zidunet_chanjing/1.1.2/plugin.js
+cd tools/pluginindex && go run . generate ../.. && go run . check ../..
 ```
 
-Fixtures live in `tests/golden.json`. Live verification that touches the wire body:
+Version directories hold only `plugin.js` and its changelogs; fixture data for this repository lives in
+`dev/fixtures/`, outside `plugins/`.
 
-1. One 5 second text-to-video job on `wan3.0-video`, confirm the artifact downloads.
-2. One image job on `wan2.2-t2i` with `n: 2`, confirm two `image-N` artifacts.
-3. One job with `clarity: "1080p"` and one with `clarity: "720p"`, confirm the second is refused locally.
+Live verification that touches the wire body, in the order that isolates a failure fastest:
+
+1. `get_user_info` first — it separates a bad App Id/Secret from a bad Worker before any model is blamed.
+2. One 5 second job on `wan3.0-video`, confirm the artifact downloads.
+3. One 5 second job on each Kling model, confirm both create a task; the two differ only upstream.
+4. One image job on `cj-seedream-4.0` with `n: 2`, confirm two `image-N` artifacts.
+5. One `cj-minimax-h3-r2v` job with an image URL and one without, confirm the second is refused locally
+   for missing reference material.
+6. Boundary pairs from `MODEL_LIMITS`: Kling at 4 and 5 seconds, Wan at 30 and 31, Kling at `4:3` and
+   `auto`, Seedream 4.0 at `21:9` and 16:9. The first of each pair must be refused locally.
+7. One job with `clarity: "1080p"` and one with `clarity: "720p"`, confirm the second is refused locally.
 
 ## Release
 
