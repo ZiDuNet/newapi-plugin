@@ -3,400 +3,6 @@
   "name": "ZiDuNet Plugins",
   "plugins": [
     {
-      "key": "minimax-meta",
-      "name": "MiniMax-Meta",
-      "icon": "Minimax.Color",
-      "description": {
-        "en": "Metaso video generation with MiniMax H3, HappyWan and Seedance",
-        "zh": "通过秘塔调用 MiniMax H3、HappyWan 和 Seedance，支持图片、视频和音频参考素材"
-      },
-      "routes": [],
-      "protocols": [
-        {
-          "name": "openai_responses",
-          "supports": [
-            "stream",
-            "sync",
-            "background"
-          ]
-        },
-        {
-          "name": "openai_video"
-        }
-      ],
-      "usageSchema": {
-        "image_count_after_free": {
-          "type": "number",
-          "unit": "count",
-          "description": {
-            "en": "Input image materials beyond the first five.",
-            "zh": "超过前五张的输入图片素材数量。"
-          }
-        },
-        "input_video_seconds": {
-          "type": "number",
-          "unit": "second",
-          "description": {
-            "en": "Billable reference video seconds.",
-            "zh": "参考视频计费秒数。"
-          }
-        },
-        "resolution": {
-          "enum": [
-            "768P",
-            "2K",
-            "480p",
-            "1080p"
-          ],
-          "description": {
-            "en": "Requested output resolution.",
-            "zh": "请求的输出分辨率。"
-          }
-        },
-        "seconds": {
-          "type": "number",
-          "unit": "second",
-          "description": {
-            "en": "Output video duration in seconds.",
-            "zh": "输出视频时长，单位为秒。"
-          }
-        }
-      },
-      "usageExamples": [
-        {
-          "label": "768P 4s",
-          "facts": {
-            "image_count_after_free": 0,
-            "input_video_seconds": 0,
-            "resolution": "768P",
-            "seconds": 4
-          }
-        },
-        {
-          "label": "2K 8s with input video",
-          "facts": {
-            "image_count_after_free": 2,
-            "input_video_seconds": 12,
-            "resolution": "2K",
-            "seconds": 8
-          }
-        },
-        {
-          "label": "480p 30s",
-          "facts": {
-            "image_count_after_free": 0,
-            "input_video_seconds": 0,
-            "resolution": "480p",
-            "seconds": 30
-          }
-        },
-        {
-          "label": "1080p 30s",
-          "facts": {
-            "image_count_after_free": 0,
-            "input_video_seconds": 0,
-            "resolution": "1080p",
-            "seconds": 30
-          }
-        }
-      ],
-      "usageProfiles": [
-        {
-          "models": [
-            "happywan",
-            "happywan-mt",
-            "seedance-2.5",
-            "seedance-2.5-mt"
-          ],
-          "schema": {
-            "input_image_count": {
-              "type": "number",
-              "unit": "count",
-              "description": {
-                "en": "Input images",
-                "zh": "输入图片总数"
-              }
-            },
-            "input_video_seconds": {
-              "type": "number",
-              "unit": "second",
-              "description": {
-                "en": "Billable reference video seconds.",
-                "zh": "参考视频计费秒数。"
-              }
-            },
-            "resolution": {
-              "enum": [
-                "480p",
-                "720p",
-                "1080p"
-              ]
-            },
-            "seconds": {
-              "type": "number",
-              "unit": "second",
-              "description": {
-                "en": "Output video duration in seconds.",
-                "zh": "输出视频时长，单位为秒。"
-              }
-            },
-            "video_input": {
-              "enum": [
-                "none",
-                "video"
-              ],
-              "description": {
-                "en": "Reference video input",
-                "zh": "是否包含参考视频"
-              }
-            }
-          },
-          "examples": [
-            {
-              "label": "720p 4s",
-              "facts": {
-                "input_image_count": 0,
-                "input_video_seconds": 0,
-                "resolution": "720p",
-                "seconds": 4,
-                "video_input": "none"
-              }
-            },
-            {
-              "label": "720p 8s with video",
-              "facts": {
-                "input_image_count": 1,
-                "input_video_seconds": 6,
-                "resolution": "720p",
-                "seconds": 8,
-                "video_input": "video"
-              }
-            }
-          ]
-        },
-        {
-          "models": [
-            "seedance-2.0-mini",
-            "seedance-2.0-mini-mt",
-            "seedance-2.0-fast",
-            "seedance-2.0-fast-mt"
-          ],
-          "schema": {
-            "input_image_count": {
-              "type": "number",
-              "unit": "count",
-              "description": {
-                "en": "Input images",
-                "zh": "输入图片总数"
-              }
-            },
-            "input_video_seconds": {
-              "type": "number",
-              "unit": "second",
-              "description": {
-                "en": "Billable reference video seconds.",
-                "zh": "参考视频计费秒数。"
-              }
-            },
-            "resolution": {
-              "enum": [
-                "480p",
-                "720p"
-              ]
-            },
-            "seconds": {
-              "type": "number",
-              "unit": "second",
-              "description": {
-                "en": "Output video duration in seconds.",
-                "zh": "输出视频时长，单位为秒。"
-              }
-            },
-            "video_input": {
-              "enum": [
-                "none",
-                "video"
-              ],
-              "description": {
-                "en": "Reference video input",
-                "zh": "是否包含参考视频"
-              }
-            }
-          },
-          "examples": [
-            {
-              "label": "720p 4s",
-              "facts": {
-                "input_image_count": 0,
-                "input_video_seconds": 0,
-                "resolution": "720p",
-                "seconds": 4,
-                "video_input": "none"
-              }
-            },
-            {
-              "label": "720p 8s with video",
-              "facts": {
-                "input_image_count": 1,
-                "input_video_seconds": 6,
-                "resolution": "720p",
-                "seconds": 8,
-                "video_input": "video"
-              }
-            }
-          ]
-        },
-        {
-          "models": [
-            "seedance-2.0",
-            "seedance-2.0-mt"
-          ],
-          "schema": {
-            "input_image_count": {
-              "type": "number",
-              "unit": "count",
-              "description": {
-                "en": "Input images",
-                "zh": "输入图片总数"
-              }
-            },
-            "input_video_seconds": {
-              "type": "number",
-              "unit": "second",
-              "description": {
-                "en": "Billable reference video seconds.",
-                "zh": "参考视频计费秒数。"
-              }
-            },
-            "resolution": {
-              "enum": [
-                "480p",
-                "720p",
-                "1080p",
-                "4k"
-              ]
-            },
-            "seconds": {
-              "type": "number",
-              "unit": "second",
-              "description": {
-                "en": "Output video duration in seconds.",
-                "zh": "输出视频时长，单位为秒。"
-              }
-            },
-            "video_input": {
-              "enum": [
-                "none",
-                "video"
-              ],
-              "description": {
-                "en": "Reference video input",
-                "zh": "是否包含参考视频"
-              }
-            }
-          },
-          "examples": [
-            {
-              "label": "720p 4s",
-              "facts": {
-                "input_image_count": 0,
-                "input_video_seconds": 0,
-                "resolution": "720p",
-                "seconds": 4,
-                "video_input": "none"
-              }
-            },
-            {
-              "label": "720p 8s with video",
-              "facts": {
-                "input_image_count": 1,
-                "input_video_seconds": 6,
-                "resolution": "720p",
-                "seconds": 8,
-                "video_input": "video"
-              }
-            }
-          ]
-        }
-      ],
-      "models": [
-        "MiniMax-H3",
-        "MiniMax-H3-mt",
-        "happywan",
-        "happywan-mt",
-        "seedance-2.0-mini",
-        "seedance-2.0-mini-mt",
-        "seedance-2.0-fast",
-        "seedance-2.0-fast-mt",
-        "seedance-2.0",
-        "seedance-2.0-mt",
-        "seedance-2.5",
-        "seedance-2.5-mt"
-      ],
-      "task": true,
-      "provider": false,
-      "transform": false,
-      "latest": "1.2.4",
-      "versions": [
-        {
-          "version": "1.2.4",
-          "path": "plugins/tasks/minimax-meta/1.2.4/plugin.js",
-          "sha256": "785067350fa2f67029532161f221c30653ffa0a1947e96e0ffeea509e0efaf5b",
-          "minApiVersion": 1,
-          "kind": "task",
-          "baseUrl": "https://metaso.cn/api",
-          "readme": {
-            "path": "plugins/tasks/minimax-meta/README.md",
-            "sha256": "3aa17cdbc868bbed684b2ae2d081a89b63f3449e8648fd8e7ec8d1be68727a66",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/minimax-meta/README.zh-CN.md",
-                "sha256": "2cf9c423be6ec8e41f441eafa0d7e19e7455db76f3f683c5558661eb15d56ac8"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/tasks/minimax-meta/1.2.4/CHANGELOG.md",
-            "sha256": "0b00e581310d2a88b93dbadebec9213c2a69a4d5c79b1e9ba92550365e48271b",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/minimax-meta/1.2.4/CHANGELOG.zh-CN.md",
-                "sha256": "e4b64c5614755a1b4c4e40ebacb65d2ea6a73b990f8f07fad82a3a18fe8d855d"
-              }
-            }
-          }
-        },
-        {
-          "version": "1.2.3",
-          "path": "plugins/tasks/minimax-meta/1.2.3/plugin.js",
-          "sha256": "c25546c39b8dcd73476c1e259282b65bd406cbf20f0097e8c889385e7f3cf2ca",
-          "minApiVersion": 1,
-          "kind": "task",
-          "baseUrl": "https://metaso.cn/api",
-          "readme": {
-            "path": "plugins/tasks/minimax-meta/README.md",
-            "sha256": "3aa17cdbc868bbed684b2ae2d081a89b63f3449e8648fd8e7ec8d1be68727a66",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/minimax-meta/README.zh-CN.md",
-                "sha256": "2cf9c423be6ec8e41f441eafa0d7e19e7455db76f3f683c5558661eb15d56ac8"
-              }
-            }
-          },
-          "changelog": {
-            "path": "plugins/tasks/minimax-meta/1.2.3/CHANGELOG.md",
-            "sha256": "c87afc1b322b467e5fa31d32dbdb09574318f234ab696fe05419976bdf503693",
-            "translations": {
-              "zh-CN": {
-                "path": "plugins/tasks/minimax-meta/1.2.3/CHANGELOG.zh-CN.md",
-                "sha256": "ed6f24d02a9ebbe26f7eb06f9a9c9f674f129b2c536256726343ce2522a04b29"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
       "key": "zidunet_azure-speech",
       "name": "Azure Speech",
       "website": "https://learn.microsoft.com/azure/ai-services/speech-service/",
@@ -1263,6 +869,372 @@
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_cmb-video/1.7.0/CHANGELOG.zh-CN.md",
                 "sha256": "3cafd6591f93cdd44d655e28681d40204d2c32b555297b77ada657789ea55505"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "zidunet_minimax-meta",
+      "name": "MiniMax-Meta",
+      "icon": "Minimax.Color",
+      "description": {
+        "en": "Metaso video generation with MiniMax H3, HappyWan and Seedance",
+        "zh": "通过秘塔调用 MiniMax H3、HappyWan 和 Seedance，支持图片、视频和音频参考素材"
+      },
+      "routes": [],
+      "protocols": [
+        {
+          "name": "openai_responses",
+          "supports": [
+            "stream",
+            "sync",
+            "background"
+          ]
+        },
+        {
+          "name": "openai_video"
+        }
+      ],
+      "usageSchema": {
+        "image_count_after_free": {
+          "type": "number",
+          "unit": "count",
+          "description": {
+            "en": "Input image materials beyond the first five.",
+            "zh": "超过前五张的输入图片素材数量。"
+          }
+        },
+        "input_video_seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Billable reference video seconds.",
+            "zh": "参考视频计费秒数。"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "768P",
+            "2K",
+            "480p",
+            "1080p"
+          ],
+          "description": {
+            "en": "Requested output resolution.",
+            "zh": "请求的输出分辨率。"
+          }
+        },
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Output video duration in seconds.",
+            "zh": "输出视频时长，单位为秒。"
+          }
+        }
+      },
+      "usageExamples": [
+        {
+          "label": "768P 4s",
+          "facts": {
+            "image_count_after_free": 0,
+            "input_video_seconds": 0,
+            "resolution": "768P",
+            "seconds": 4
+          }
+        },
+        {
+          "label": "2K 8s with input video",
+          "facts": {
+            "image_count_after_free": 2,
+            "input_video_seconds": 12,
+            "resolution": "2K",
+            "seconds": 8
+          }
+        },
+        {
+          "label": "480p 30s",
+          "facts": {
+            "image_count_after_free": 0,
+            "input_video_seconds": 0,
+            "resolution": "480p",
+            "seconds": 30
+          }
+        },
+        {
+          "label": "1080p 30s",
+          "facts": {
+            "image_count_after_free": 0,
+            "input_video_seconds": 0,
+            "resolution": "1080p",
+            "seconds": 30
+          }
+        }
+      ],
+      "usageProfiles": [
+        {
+          "models": [
+            "happywan",
+            "happywan-mt",
+            "seedance-2.5",
+            "seedance-2.5-mt"
+          ],
+          "schema": {
+            "input_image_count": {
+              "type": "number",
+              "unit": "count",
+              "description": {
+                "en": "Input images",
+                "zh": "输入图片总数"
+              }
+            },
+            "input_video_seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Billable reference video seconds.",
+                "zh": "参考视频计费秒数。"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output video duration in seconds.",
+                "zh": "输出视频时长，单位为秒。"
+              }
+            },
+            "video_input": {
+              "enum": [
+                "none",
+                "video"
+              ],
+              "description": {
+                "en": "Reference video input",
+                "zh": "是否包含参考视频"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "720p 4s",
+              "facts": {
+                "input_image_count": 0,
+                "input_video_seconds": 0,
+                "resolution": "720p",
+                "seconds": 4,
+                "video_input": "none"
+              }
+            },
+            {
+              "label": "720p 8s with video",
+              "facts": {
+                "input_image_count": 1,
+                "input_video_seconds": 6,
+                "resolution": "720p",
+                "seconds": 8,
+                "video_input": "video"
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "seedance-2.0-mini",
+            "seedance-2.0-mini-mt",
+            "seedance-2.0-fast",
+            "seedance-2.0-fast-mt"
+          ],
+          "schema": {
+            "input_image_count": {
+              "type": "number",
+              "unit": "count",
+              "description": {
+                "en": "Input images",
+                "zh": "输入图片总数"
+              }
+            },
+            "input_video_seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Billable reference video seconds.",
+                "zh": "参考视频计费秒数。"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output video duration in seconds.",
+                "zh": "输出视频时长，单位为秒。"
+              }
+            },
+            "video_input": {
+              "enum": [
+                "none",
+                "video"
+              ],
+              "description": {
+                "en": "Reference video input",
+                "zh": "是否包含参考视频"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "720p 4s",
+              "facts": {
+                "input_image_count": 0,
+                "input_video_seconds": 0,
+                "resolution": "720p",
+                "seconds": 4,
+                "video_input": "none"
+              }
+            },
+            {
+              "label": "720p 8s with video",
+              "facts": {
+                "input_image_count": 1,
+                "input_video_seconds": 6,
+                "resolution": "720p",
+                "seconds": 8,
+                "video_input": "video"
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "seedance-2.0",
+            "seedance-2.0-mt"
+          ],
+          "schema": {
+            "input_image_count": {
+              "type": "number",
+              "unit": "count",
+              "description": {
+                "en": "Input images",
+                "zh": "输入图片总数"
+              }
+            },
+            "input_video_seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Billable reference video seconds.",
+                "zh": "参考视频计费秒数。"
+              }
+            },
+            "resolution": {
+              "enum": [
+                "480p",
+                "720p",
+                "1080p",
+                "4k"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Output video duration in seconds.",
+                "zh": "输出视频时长，单位为秒。"
+              }
+            },
+            "video_input": {
+              "enum": [
+                "none",
+                "video"
+              ],
+              "description": {
+                "en": "Reference video input",
+                "zh": "是否包含参考视频"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "720p 4s",
+              "facts": {
+                "input_image_count": 0,
+                "input_video_seconds": 0,
+                "resolution": "720p",
+                "seconds": 4,
+                "video_input": "none"
+              }
+            },
+            {
+              "label": "720p 8s with video",
+              "facts": {
+                "input_image_count": 1,
+                "input_video_seconds": 6,
+                "resolution": "720p",
+                "seconds": 8,
+                "video_input": "video"
+              }
+            }
+          ]
+        }
+      ],
+      "models": [
+        "MiniMax-H3",
+        "MiniMax-H3-mt",
+        "happywan",
+        "happywan-mt",
+        "seedance-2.0-mini",
+        "seedance-2.0-mini-mt",
+        "seedance-2.0-fast",
+        "seedance-2.0-fast-mt",
+        "seedance-2.0",
+        "seedance-2.0-mt",
+        "seedance-2.5",
+        "seedance-2.5-mt"
+      ],
+      "task": true,
+      "provider": false,
+      "transform": false,
+      "latest": "1.2.4",
+      "versions": [
+        {
+          "version": "1.2.4",
+          "path": "plugins/tasks/zidunet_minimax-meta/1.2.4/plugin.js",
+          "sha256": "dbb6501b4c69124599c21cda26d6bae0897b2656928a25818ea76fa44359a883",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://metaso.cn/api",
+          "readme": {
+            "path": "plugins/tasks/zidunet_minimax-meta/README.md",
+            "sha256": "a882aaaa6c6ba2986631670bda3b83cb6b5b4b0f386606e6adc607fbb1661b3c",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_minimax-meta/README.zh-CN.md",
+                "sha256": "8134b2609f02cf4db3889d62cd96c6d3442b41916171c106e1c29268ece5cffa"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_minimax-meta/1.2.4/CHANGELOG.md",
+            "sha256": "931943a02b29d9941860a772f90a867742399f01f0bb57bb796cda26b4c3f3ff",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_minimax-meta/1.2.4/CHANGELOG.zh-CN.md",
+                "sha256": "527ff23df5ef4da248ba502473cd3d5c5ada35072a55452225dc491825e61785"
               }
             }
           }

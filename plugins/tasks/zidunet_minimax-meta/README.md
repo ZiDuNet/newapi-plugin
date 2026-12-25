@@ -4,7 +4,7 @@ translations:
 ---
 # Metaso video (minimax-meta)
 
-The official Metaso plugin for New API. It serves `MiniMax-H3`, `happywan`, `seedance-2.0-mini`, `seedance-2.0-fast`, `seedance-2.0` and `seedance-2.5`, plus a `-mt` alias for every model (for example `MiniMax-H3-mt` and `seedance-2.5-mt`), through the OpenAI Video (`/v1/videos`), OpenAI Responses (`/v1/responses`, stream / sync / background) and generic task (`/v1/tasks/minimax-meta`) interfaces.
+The official Metaso plugin for New API. It serves `MiniMax-H3`, `happywan`, `seedance-2.0-mini`, `seedance-2.0-fast`, `seedance-2.0` and `seedance-2.5`, plus a `-mt` alias for every model (for example `MiniMax-H3-mt` and `seedance-2.5-mt`), through the OpenAI Video (`/v1/videos`), OpenAI Responses (`/v1/responses`, stream / sync / background) and generic task (`/v1/tasks/zidunet_minimax-meta`) interfaces.
 
 ## Setup
 

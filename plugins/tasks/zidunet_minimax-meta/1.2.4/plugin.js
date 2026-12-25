@@ -92,7 +92,7 @@ function videoProfile(models) {
 
 export const meta = {
   apiVersion: 1,
-  key: "minimax-meta",
+  key: "zidunet_minimax-meta",
   name: "MiniMax-Meta",
   icon: "Minimax.Color",
   description: {
@@ -645,7 +645,7 @@ export const protocols = {
             content: [{ type: "output_text", text: responseVideoText(ctx), annotations: [], logprobs: [] }],
           },
         ],
-        metadata: { vendor: "minimax-meta" },
+        metadata: { vendor: "zidunet_minimax-meta" },
       };
     },
   },

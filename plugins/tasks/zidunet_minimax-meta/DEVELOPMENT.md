@@ -4,7 +4,7 @@ translations:
 ---
 # Development notes
 
-- This directory mirrors the official Metaso `minimax-meta` plugin; since 1.2.4 this repository adds `-mt` model aliases on top of the official release while keeping the rest of the behaviour unchanged.
+- This directory mirrors the official Metaso `zidunet_minimax-meta` plugin; since 1.2.4 this repository adds `-mt` model aliases on top of the official release while keeping the rest of the behaviour unchanged.
 - Upstream root is `https://metaso.cn/api`; submit with `POST /minimax/v2/video_generation` and poll `GET /minimax/v2/query/video_generation/{task_id}`.
 - Exported driver hooks: `buildSubmitRequest`, `parseSubmitResponse`, `buildQueryRequest`, `parseTaskResult`, `extractUsage`, `extractUsageOnComplete`, `extractMediaSources`, `listArtifacts`, `buildContentRequest`. Declared protocols are `openai_video` and `openai_responses`.
 - Usage facts depend on the model: `MiniMax-H3` uses `seconds`, `resolution`, `input_video_seconds`, `image_count_after_free`; other models use `video_input`, `input_image_count` and the same numeric facts. Changing the schema breaks saved price expressions with `model_price_error`.
@@ -14,6 +14,6 @@ translations:
 ## Local checks
 
 ```bash
-node skill/scripts/plugin_lint.mjs plugins/tasks/minimax-meta/1.2.4/plugin.js
+node skill/scripts/plugin_lint.mjs plugins/tasks/zidunet_minimax-meta/1.2.4/plugin.js
 cd tools/pluginindex && go run . generate ../.. && go run . check ../..
 ```

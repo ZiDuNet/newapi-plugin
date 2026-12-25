@@ -4,7 +4,7 @@ translations:
 ---
 # 秘塔 AI 视频（minimax-meta）
 
-秘塔官方插件，把 `MiniMax-H3`、`happywan`、`seedance-2.0-mini`、`seedance-2.0-fast`、`seedance-2.0`、`seedance-2.5` 接进 New API。所有模型同时提供 `-mt` 后缀别名（例如 `MiniMax-H3-mt`、`seedance-2.5-mt`），调用时转发到同一个上游模型。支持 OpenAI Video（`/v1/videos`）、OpenAI Responses（`/v1/responses`，流式 / 同步 / 后台）和通用任务接口（`/v1/tasks/minimax-meta`）。
+秘塔官方插件，把 `MiniMax-H3`、`happywan`、`seedance-2.0-mini`、`seedance-2.0-fast`、`seedance-2.0`、`seedance-2.5` 接进 New API。所有模型同时提供 `-mt` 后缀别名（例如 `MiniMax-H3-mt`、`seedance-2.5-mt`），调用时转发到同一个上游模型。支持 OpenAI Video（`/v1/videos`）、OpenAI Responses（`/v1/responses`，流式 / 同步 / 后台）和通用任务接口（`/v1/tasks/zidunet_minimax-meta`）。
 
 ## 接入
 
