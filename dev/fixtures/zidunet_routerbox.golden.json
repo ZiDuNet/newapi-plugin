@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_routerbox",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "cases": [
     {
       "name": "submit: per-second model builds the vendor body",
@@ -278,7 +278,8 @@
         "taskId": "task_x1",
         "taskData": {
           "model": "seedance2.6-flash-d",
-          "resolution": "720p"
+          "resolution": "720p",
+          "hasReferenceVideo": false
         }
       }
     },
@@ -287,7 +288,9 @@
       "hook": "parseTaskResult",
       "args": [
         {
-          "taskId": "task_x1"
+          "taskId": "task_up1",
+          "publicTaskId": "task_pub1",
+          "model": "seedance2.6-flash-d"
         },
         {
           "id": "task_x1",
@@ -306,7 +309,9 @@
       "hook": "parseTaskResult",
       "args": [
         {
-          "taskId": "task_x1"
+          "taskId": "task_up1",
+          "publicTaskId": "task_pub1",
+          "model": "seedance2.6-flash-d"
         },
         {
           "id": "task_x1",
@@ -325,7 +330,9 @@
       "hook": "parseTaskResult",
       "args": [
         {
-          "taskId": "task_x1"
+          "taskId": "task_up1",
+          "publicTaskId": "task_pub1",
+          "model": "seedance2.6-flash-d"
         },
         {
           "id": "task_x1",
@@ -344,7 +351,9 @@
       "hook": "parseTaskResult",
       "args": [
         {
-          "taskId": "task_x1"
+          "taskId": "task_up1",
+          "publicTaskId": "task_pub1",
+          "model": "seedance2.6-flash-d"
         },
         {
           "id": "task_x1",
@@ -364,7 +373,9 @@
       "hook": "parseTaskResult",
       "args": [
         {
-          "taskId": "task_x1"
+          "taskId": "task_up1",
+          "publicTaskId": "task_pub1",
+          "model": "seedance2.6-flash-d"
         },
         {
           "id": "task_x1",
@@ -383,7 +394,9 @@
       "hook": "parseTaskResult",
       "args": [
         {
-          "taskId": "task_x1"
+          "taskId": "task_up1",
+          "publicTaskId": "task_pub1",
+          "model": "seedance2.6-flash-d"
         },
         {
           "id": "task_x1",
@@ -402,7 +415,9 @@
       "hook": "parseTaskResult",
       "args": [
         {
-          "taskId": "task_x1"
+          "taskId": "task_up1",
+          "publicTaskId": "task_pub1",
+          "model": "seedance2.6-flash-d"
         },
         {
           "id": "task_x1",
@@ -518,11 +533,11 @@
         {
           "baseUrl": "https://api.routerbox.cc",
           "apiKey": "k",
-          "taskId": "task_x1"
+          "upstreamTaskId": "task_up1"
         }
       ],
       "expected": {
-        "url": "https://api.routerbox.cc/v1/videos/task_x1/content",
+        "url": "https://api.routerbox.cc/v1/videos/task_up1/content",
         "method": "GET",
         "headers": {
           "Authorization": "Bearer k",
@@ -865,6 +880,137 @@
         }
       ],
       "expectedError": "requires @图片1"
+    },
+    {
+      "name": "content: missing upstreamTaskId is refused",
+      "hook": "buildContentRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k"
+        }
+      ],
+      "expectedError": "artifact_not_found"
+    },
+    {
+      "name": "settle: plain run reads seconds from the upstream reply",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "taskId": "task_up1",
+          "model": "seedance2.6-flash-d",
+          "data": {
+            "model": "seedance2.6-flash-d",
+            "resolution": "720p",
+            "hasReferenceVideo": false
+          }
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "id": "task_up1",
+          "status": "completed",
+          "seconds": "5",
+          "resolution": "720p"
+        }
+      ],
+      "expected": {
+        "seconds": 5,
+        "reference_seconds": 0,
+        "resolution": "720p"
+      }
+    },
+    {
+      "name": "settle: reference-video task keeps the higher tier from taskData",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "taskId": "task_up1",
+          "model": "seedance2.6-flash-d",
+          "data": {
+            "model": "seedance2.6-flash-d",
+            "resolution": "720p",
+            "hasReferenceVideo": true
+          }
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "id": "task_up1",
+          "status": "completed",
+          "seconds": "5",
+          "resolution": "720p"
+        }
+      ],
+      "expected": {
+        "seconds": 0,
+        "reference_seconds": 5,
+        "resolution": "720p"
+      }
+    },
+    {
+      "name": "settle: per-job model reports one job",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "taskId": "task_up1",
+          "model": "seedance2.5-full-ci-j",
+          "data": {
+            "model": "seedance2.5-full-ci-j",
+            "resolution": "1080p",
+            "hasReferenceVideo": false
+          }
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "id": "task_up1",
+          "status": "completed",
+          "seconds": "20",
+          "resolution": "1080p"
+        }
+      ],
+      "expected": {
+        "jobs": 1,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "name": "submit response: records whether a reference video was attached",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "@视频1 x",
+            "videos": [
+              "https://c/v.mp4"
+            ]
+          }
+        },
+        {
+          "statusCode": 200,
+          "headers": {},
+          "body": {
+            "id": "task_up1",
+            "status": "queued",
+            "resolution": "720p"
+          }
+        }
+      ],
+      "expected": {
+        "taskId": "task_up1",
+        "taskData": {
+          "model": "seedance2.6-flash-d",
+          "resolution": "720p",
+          "hasReferenceVideo": true
+        }
+      }
     }
   ]
 }
