@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_routerbox",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "cases": [
     {
       "name": "submit: per-second model builds the vendor body",
@@ -585,6 +585,286 @@
           "resolution": "1080p"
         }
       }
+    },
+    {
+      "name": "submit: size pixels become ratio and resolution",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "size": "1280x720"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": {
+          "model": "seedance2.6-flash-d",
+          "prompt": "a slow pan over the lake at dawn",
+          "seconds": 4,
+          "resolution": "720p",
+          "ratio": "16:9"
+        },
+        "action": "generate"
+      }
+    },
+    {
+      "name": "submit: size tier becomes resolution",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "size": "1080p"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": {
+          "model": "seedance2.6-flash-d",
+          "prompt": "a slow pan over the lake at dawn",
+          "seconds": 4,
+          "resolution": "1080p",
+          "ratio": "16:9"
+        },
+        "action": "generate"
+      }
+    },
+    {
+      "name": "submit: explicit ratio wins over size",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "size": "1280x720",
+            "ratio": "9:16"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": {
+          "model": "seedance2.6-flash-d",
+          "prompt": "a slow pan over the lake at dawn",
+          "seconds": 4,
+          "resolution": "720p",
+          "ratio": "9:16"
+        },
+        "action": "generate"
+      }
+    },
+    {
+      "name": "submit: size deriving an unsupported tier is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.5-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "size": "3840x2160"
+          }
+        }
+      ],
+      "expectedError": "supports resolution"
+    },
+    {
+      "name": "submit: malformed size is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "size": "abc"
+          }
+        }
+      ],
+      "expectedError": "size must be WIDTHxHEIGHT"
+    },
+    {
+      "name": "submit: faceProcessing alias is accepted",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "happywan-20s",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "faceProcessing": "customer"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": {
+          "model": "happywan-20s",
+          "prompt": "a slow pan over the lake at dawn",
+          "seconds": 5,
+          "resolution": "720p",
+          "ratio": "16:9",
+          "face_processing": "customer"
+        },
+        "action": "generate"
+      }
+    },
+    {
+      "name": "submit: omni_reference_task_type alias is accepted",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.5-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "omni_reference_task_type": "extend"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": {
+          "model": "seedance2.5-d",
+          "prompt": "a slow pan over the lake at dawn",
+          "seconds": 4,
+          "resolution": "480p",
+          "ratio": "16:9",
+          "task_mode": "extend"
+        },
+        "action": "generate"
+      }
+    },
+    {
+      "name": "submit: caller-built references pass through on -d models",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "@图片1 的光线",
+            "references": [
+              {
+                "type": "image",
+                "source": "https://cdn.example/a.png"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": {
+          "model": "seedance2.6-flash-d",
+          "prompt": "@图片1 的光线",
+          "seconds": 4,
+          "resolution": "480p",
+          "ratio": "16:9",
+          "references": [
+            {
+              "type": "image",
+              "source": "https://cdn.example/a.png"
+            }
+          ]
+        },
+        "action": "generate"
+      }
+    },
+    {
+      "name": "submit: references on a model that does not take them is refused",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "magi-2",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "references": [
+              {
+                "type": "image",
+                "source": "https://cdn.example/a.png"
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "does not accept references"
+    },
+    {
+      "name": "submit: references still need the @图片N marker",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "model": "seedance2.6-flash-d",
+          "requestBody": {
+            "prompt": "a slow pan over the lake at dawn",
+            "references": [
+              {
+                "type": "image",
+                "source": "https://cdn.example/a.png"
+              }
+            ]
+          }
+        }
+      ],
+      "expectedError": "requires @图片1"
     }
   ]
 }
