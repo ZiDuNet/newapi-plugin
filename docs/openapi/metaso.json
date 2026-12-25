@@ -2,14 +2,14 @@
   "openapi": "3.0.3",
   "info": {
     "title": "AI 视频生成 · 接口文档",
-    "version": "1.2.1",
-    "description": "mt-minimax-h3 / Seedance 视频生成，经 New API 插件 `zidunet_metaso` 1.1.1 接入，**全异步任务**。\n\n- 提交 `POST /mt/v2/video_generation`（原生 body）或 `POST /v1/videos`（OpenAI 协议），拿 task_id。\n- 轮询 `GET /mt/v2/query/video_generation/{task_id}` 或 `GET /v1/videos/{task_id}`。\n- 完成后产物是带时效签名的 MP4，直接透传下载，不带渠道密钥。\n\n**计费口径**：上游只回输出秒数，不回分辨率，插件把提交时的档位缓存到任务里，结算上报四个事实 ——\n`u(\"seconds\")`（输出秒数）、`u(\"resolution\")`（档位）、`u(\"input_video_seconds\")`、`u(\"input_images\")`。\n\n上游收费结构（按上游价格表）：输出按档位每秒计价；**参考视频按同档位每秒价收费**；**参考图前 5 张免费**，第 6 张起每张 4.37 积分；音频不收费；**超过 15 秒整条总价翻倍（含素材费）**。\nH3 每秒单价（积分）：480p 6.82 · 512p 10.20 · 768P 10.20 · 1080p 15.91 · 2K 17.00。\n后台表达式按档位乘单价，例如 `u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"seconds\") * 单价) : ...`；素材费另加 `u(\"input_video_seconds\") * 单价 + (u(\"input_images\") > 5 ? (u(\"input_images\") - 5) * 0.03 : 0)`，再整体乘 `(u(\"seconds\") > 15 ? 2 : 1)`。\n\n**分辨率档位（大小写必须照抄）**：`480p` `512p` `720p` `768P` `1080p` `2K` `4k` 是全部模型的并集，单个模型只接受自己那几档，传别的在网关侧直接报错。\n等值比较不区分大小写，但枚举值本身必须与上游一致（768P、2K 大写，4k 小写）。\n\n**1.0.1 起定价页按模型分表**：每个模型只列自己会输出的档位，`mt-minimax-h3` 的定价表是 480p / 512p / 768P / 1080p / 2K 五行，不再混进 720p 和 4k。只用 H3 的话，渠道里只勾这一个模型即可。\n\n**各模型档位与时长**（超出在网关侧直接报错，不会白扣费）：\n- `mt-minimax-h3`：480p/512p/768P/1080p/2K，4–30 秒，2K 只能 4–15 秒；图 9 / 视频 3 / 音频 3\n- `mt-happywan`：480p/720p/1080p，2–45 秒；图 50 / 视频 10 / 音频 10\n- `mt-seedance-2.0-mini` `mt-seedance-2.0-fast`：480p/720p，4–15 秒\n- `mt-seedance-2.0`：480p/720p/1080p/4k，4–15 秒\n- `mt-seedance-2.5`：480p/720p/1080p，4–30 秒；图 30 / 视频 10 / 音频 10\n\n**Context IR**：H3 的提示词增强按请求固定收 8.74 积分，与时长/分辨率/图片数无关。请求体传 `context_ir_enabled: false` 可按条关掉，不传则跟随上游控制台的全局开关；**1.0.4 起可在渠道设置页选「Context IR 提示词增强」**（跟随控制台 / 强制开启 / 强制关闭，默认强制关闭），整条渠道一次生效，无需改调用方代码。\n\n**素材限制**：只吃公网 http(s) URL、Base64 Data URI、`mm_file://<file_id>`；首尾帧与参考素材不能混用；不支持 `callback_url`，请轮询。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。环境选主站或备用站，鉴权填 Bearer Token。\n\n**错误响应（1.1.2 起）**：查询路由的失败统一回 `{error:{code,message}}`，并沿用宿主的 HTTP 状态；模型、参数、计费不变。",
+    "version": "1.3.0",
+    "description": "MiniMax-H3 / happywan / Seedance 视频生成，使用 New API 官方任务插件 `minimax-meta` 1.2.3 接入，**全异步任务**。\n\n**模型名（区分大小写）**：`MiniMax-H3`、`happywan`、`seedance-2.0-mini`、`seedance-2.0-fast`、`seedance-2.0`、`seedance-2.5`。兼容旧别名 `sora-2`（映射到 `MiniMax-H3`）。\n\n**对外协议**：\n- OpenAI Video：`POST /v1/videos` 建任务，`GET /v1/videos/{task_id}` 查询，`GET /v1/videos/{task_id}/content` 下载。\n- OpenAI Responses：`POST /v1/responses`，支持同步、流式（stream）和后台（background）三种模式。\n- 通用任务接口：`POST /v1/tasks/minimax-meta`，按任务 id 查询与取产物。\n\n**各模型档位与时长**（超出在网关侧直接报错，不会白扣费）：\n- `MiniMax-H3`：480p / 768P / 1080p / 2K，4–30 秒（2K 最长 15 秒）；图 9 / 视频 3 / 音频 3，参考视频最长 15 秒\n- `happywan`：480p / 720p / 1080p，2–45 秒；图 50 / 视频 10 / 音频 10\n- `seedance-2.0-mini`、`seedance-2.0-fast`：480p / 720p，4–15 秒；图 9 / 视频 3 / 音频 3\n- `seedance-2.0`：480p / 720p / 1080p / 4k，4–15 秒；图 9 / 视频 3 / 音频 3（不支持水印与 output_format）\n- `seedance-2.5`：480p / 720p / 1080p，4–30 秒；图 30 / 视频 10 / 音频 10\n\n**分辨率写法**：`resolution` 传档位；`size` 可传档位、比例（`adaptive`、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`）或像素尺寸（`480x832`、`832x480`、`720x1280`、`1280x720`、`1024x1792`、`1792x1024`、`1080x1920`、`1920x1080`、`2160x3840`、`3840x2160`，按宽高映射到对应档位）。不传 `resolution`/`size` 时，`MiniMax-H3` 默认 768P、其余模型默认 720p；`seconds` 默认 4 秒。\n\n**参考素材**：支持文本、图片（`image_url`，角色 `reference_image` / `first_frame` / `last_frame`）、视频（`video_url` / `reference_video`）、音频（`audio_url` / `reference_audio`）。素材地址支持公网 `http(s)` URL、Base64 Data URI、`mm_file://<file_id>`，也支持直接上传文件（图片 ≤30MB、视频 ≤50MB、音频 ≤15MB）。首尾帧与参考素材不能混用；Seedance 首尾帧要求 `ratio=adaptive`；Seedance 的参考视频按「参考秒数 + 生成秒数」计费（参考秒数不足 `⌈生成秒数×2/3⌉` 时按后者计）。\n\n**计费用量字段（价格表达式写法）**：\n- `MiniMax-H3`：`u(\"seconds\")`（输出秒数）、`u(\"resolution\")`、`u(\"input_video_seconds\")`（参考视频计费秒数）、`u(\"image_count_after_free\")`（超过前 5 张的图片数，已扣除免费额度）。例如 `u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"seconds\") * 单价 + u(\"input_video_seconds\") * 单价 + u(\"image_count_after_free\") * 图片单价) : ...`\n- 其他模型：`seconds`、`resolution`、`video_input`（`none` / `video`）、`input_video_seconds`、`input_image_count`。\n\n**计费口径（上游价格表）**：输出按档位每秒计价；参考视频按同档位每秒价收费；参考图前 5 张免费，第 6 张起每张收费；音频不收费；超过 15 秒整条视频总价翻倍（含素材费，Context IR 不翻倍）。H3 每秒积分单价：480p 6.82 · 768P 10.20 · 1080p 15.91 · 2K 17.00（1 积分 ≈ 0.00686 元）。\n\n**请求开关**：支持 `context_ir_enabled`（仅 H3，按请求固定收 8.74 积分；非 H3 模型传 true 会报错）、`generate_audio`、`generate_tail_frame`、`aigc_watermark`、`billing_policy`、`model_parameters`、`callback_url`。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。环境选主站或备用站，鉴权填 Bearer Token。",
     "contact": {
       "name": "Shuo AI API",
       "url": "https://aiapi.leefun.top"
     },
-    "x-plugin": "zidunet_metaso",
-    "x-plugin-version": "1.1.2",
+    "x-plugin": "minimax-meta",
+    "x-plugin-version": "1.2.3",
     "x-plugin-kind": "task"
   },
   "servers": [
@@ -33,16 +33,16 @@
       "description": "查询当前 Key 可用模型"
     },
     {
-      "name": "01 视频（OpenAI 协议）",
-      "description": "建任务 / 轮询 / 下载"
+      "name": "01 视频（OpenAI Video 协议）",
+      "description": "建任务 / 轮询 / 下载（/v1/videos）"
     },
     {
-      "name": "02 视频（原生接口）",
-      "description": "原生 body，完整多模态"
+      "name": "02 视频（OpenAI Responses 协议）",
+      "description": "同步 / 流式 / 后台模式（/v1/responses）"
     },
     {
       "name": "03 通用任务接口",
-      "description": "插件通用任务入口"
+      "description": "按插件 key 提交与按任务 id 查询"
     }
   ],
   "paths": {
@@ -74,13 +74,14 @@
                           "id": {
                             "type": "string",
                             "enum": [
-                              "mt-minimax-h3",
-                              "mt-happywan",
-                              "mt-seedance-2.0-mini",
-                              "mt-seedance-2.0-fast",
-                              "mt-seedance-2.0",
-                              "mt-seedance-2.5"
-                            ]
+                              "MiniMax-H3",
+                              "happywan",
+                              "seedance-2.0-mini",
+                              "seedance-2.0-fast",
+                              "seedance-2.0",
+                              "seedance-2.5"
+                            ],
+                            "example": "MiniMax-H3"
                           },
                           "object": {
                             "type": "string",
@@ -103,7 +104,7 @@
                     "object": "list",
                     "data": [
                       {
-                        "id": "mt-minimax-h3",
+                        "id": "MiniMax-H3",
                         "object": "model",
                         "owned_by": "task plugin"
                       }
@@ -129,10 +130,10 @@
     "/v1/videos": {
       "post": {
         "tags": [
-          "01 视频（OpenAI 协议）"
+          "01 视频（OpenAI Video 协议）"
         ],
         "summary": "创建视频任务",
-        "description": "OpenAI Videos 协议。`size` 直接当分辨率档位用；纯文生默认 768P、5 秒、16:9。返回 task 对象，用 `id` 轮询。",
+        "description": "OpenAI Videos 协议。`model` 使用官方模型名；`size` 可传分辨率档位、比例或像素尺寸；纯文生默认 MiniMax-H3 768P、其他模型 720p，4 秒。也支持直接传 `content` 多模态数组或 `metadata.metaso_content`。",
         "operationId": "createVideoTask",
         "requestBody": {
           "required": true,
@@ -141,44 +142,36 @@
               "schema": {
                 "type": "object",
                 "required": [
-                  "model",
-                  "prompt"
+                  "model"
                 ],
                 "properties": {
                   "model": {
                     "type": "string",
                     "enum": [
-                      "mt-minimax-h3",
-                      "mt-happywan",
-                      "mt-seedance-2.0-mini",
-                      "mt-seedance-2.0-fast",
-                      "mt-seedance-2.0",
-                      "mt-seedance-2.5"
+                      "MiniMax-H3",
+                      "happywan",
+                      "seedance-2.0-mini",
+                      "seedance-2.0-fast",
+                      "seedance-2.0",
+                      "seedance-2.5"
                     ],
-                    "example": "mt-minimax-h3"
+                    "example": "MiniMax-H3",
+                    "description": "官方模型名，区分大小写；`sora-2` 兼容别名映射到 `MiniMax-H3`。"
                   },
                   "prompt": {
                     "type": "string",
-                    "example": "一只猫在窗台打盹，午后阳光"
+                    "example": "一只猫在窗台打盹，午后阳光",
+                    "description": "文本提示词；也可通过 `content` 里的 text 项或 `metadata.metaso_content` 提供。"
                   },
                   "size": {
                     "type": "string",
-                    "enum": [
-                      "480p",
-                      "512p",
-                      "720p",
-                      "768P",
-                      "1080p",
-                      "2K",
-                      "4k"
-                    ],
                     "example": "1080p",
-                    "description": "分辨率档位，不是宽高像素。只接受本模型的档位，例如 mt-minimax-h3 可用 480p/512p/768P/1080p/2K。"
+                    "description": "分辨率档位或比例或像素尺寸。档位如 480p/720p/768P/1080p/2K/4k（按模型支持）；比例 adaptive/21:9/16:9/4:3/1:1/3:4/9:16；像素如 480x832、1280x720、1920x1080。"
                   },
                   "seconds": {
                     "type": "integer",
                     "example": 6,
-                    "description": "时长秒数，也可写 duration"
+                    "description": "输出时长（秒），也可写 duration；默认 4。范围随模型和档位变化。"
                   },
                   "duration": {
                     "type": "integer",
@@ -216,15 +209,91 @@
                           "3:4",
                           "9:16"
                         ]
+                      },
+                      "metaso_resolution": {
+                        "type": "string",
+                        "example": "2K"
+                      },
+                      "metaso_ratio": {
+                        "type": "string",
+                        "example": "9:16"
+                      },
+                      "metaso_content": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ContentItem"
+                        }
                       }
-                    }
+                    },
+                    "description": "可放置 metaso_content（等价 content 数组）、分辨率/比例覆盖及 metaso 嵌套字段。"
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "example": "1080p",
+                    "description": "分辨率档位，优先级高于 size 中的像素映射。"
+                  },
+                  "ratio": {
+                    "type": "string",
+                    "enum": [
+                      "adaptive",
+                      "21:9",
+                      "16:9",
+                      "4:3",
+                      "1:1",
+                      "3:4",
+                      "9:16"
+                    ],
+                    "example": "16:9"
+                  },
+                  "input_reference": {
+                    "type": "string",
+                    "description": "首帧/参考图（http(s) URL、Data URI 或 mm_file://file_id）。"
+                  },
+                  "image": {
+                    "type": "string",
+                    "description": "首帧/参考图的别名。"
+                  },
+                  "content": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ContentItem"
+                    },
+                    "description": "多模态内容数组（text / image_url / video_url / audio_url），适合参考视频、参考音频或首尾帧。"
+                  },
+                  "context_ir_enabled": {
+                    "type": "boolean",
+                    "description": "是否启用 H3 提示词增强（仅 MiniMax-H3，固定 8.74 积分/请求）；其他模型传 true 会报错。"
+                  },
+                  "generate_audio": {
+                    "type": "boolean"
+                  },
+                  "generate_tail_frame": {
+                    "type": "boolean",
+                    "description": "完成后额外提取尾帧截图。"
+                  },
+                  "aigc_watermark": {
+                    "type": "boolean",
+                    "description": "Seedance 2.0 不支持。"
+                  },
+                  "billing_policy": {
+                    "type": "object"
+                  },
+                  "model_parameters": {
+                    "type": "object",
+                    "description": "非 H3 模型的模型参数对象；Seedance 2.0 不支持 output_format。"
+                  },
+                  "callback_url": {
+                    "type": "string",
+                    "format": "url",
+                    "description": "任务完成回调地址。"
                   }
                 },
                 "example": {
-                  "model": "mt-minimax-h3",
+                  "model": "MiniMax-H3",
                   "prompt": "一只猫在窗台打盹，午后阳光",
                   "size": "1080p",
-                  "seconds": 6
+                  "seconds": 6,
+                  "ratio": "16:9"
                 }
               }
             }
@@ -241,7 +310,7 @@
                 "example": {
                   "id": "424010985738629",
                   "object": "video",
-                  "model": "mt-minimax-h3",
+                  "model": "MiniMax-H3",
                   "status": "queued",
                   "progress": 0,
                   "created_at": 1765468800
@@ -275,7 +344,7 @@
     "/v1/videos/{task_id}": {
       "get": {
         "tags": [
-          "01 视频（OpenAI 协议）"
+          "01 视频（OpenAI Video 协议）"
         ],
         "summary": "查询视频任务",
         "description": "`status`：queued / in_progress / completed / failed / unknown。`processing` 也算 in_progress。未知状态不会冒充进行中，连续 20 次轮询失败后退款。",
@@ -318,7 +387,7 @@
     "/v1/videos/{task_id}/content": {
       "get": {
         "tags": [
-          "01 视频（OpenAI 协议）"
+          "01 视频（OpenAI Video 协议）"
         ],
         "summary": "下载视频",
         "description": "302/流式返回 MP4。签名链接有时效，拿到就下。",
@@ -358,100 +427,143 @@
         }
       }
     },
-    "/mt/v2/video_generation": {
+    "/v1/responses": {
       "post": {
         "tags": [
-          "02 视频（原生接口）"
+          "02 视频（OpenAI Responses 协议）"
         ],
-        "summary": "提交任务（原生接口 body）",
-        "description": "body 原样透传给上游，完整支持首尾帧、参考图、参考视频、参考音频。也接受简写 body（`prompt` + `metadata`），插件替你拼 `content`。",
-        "operationId": "submitTask",
+        "summary": "通过 Responses 协议生成视频",
+        "description": "OpenAI Responses 协议。`input` 中可放文本（`input_text`/`text`）与图片（`input_image`/`image_url`）；也兼容顶层 `prompt`、`content`、`metadata.metaso_content`。`stream: true` 走流式事件，`background: true` 走后台模式（拿到响应 id 后轮询）；同步模式等待任务完成后返回，视频地址以 `<video controls src=\"...\"></video>` 文本形式出现在输出文本中。",
+        "operationId": "createVideoResponse",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "oneOf": [
-                  {
-                    "$ref": "#/components/schemas/NativeBody"
+                "type": "object",
+                "required": [
+                  "model"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "enum": [
+                      "MiniMax-H3",
+                      "happywan",
+                      "seedance-2.0-mini",
+                      "seedance-2.0-fast",
+                      "seedance-2.0",
+                      "seedance-2.5"
+                    ],
+                    "example": "MiniMax-H3"
                   },
-                  {
-                    "$ref": "#/components/schemas/SimpleBody"
-                  }
-                ]
-              },
-              "examples": {
-                "原生 body": {
-                  "summary": "原生接口 body",
-                  "value": {
-                    "model": "mt-minimax-h3",
-                    "content": [
+                  "input": {
+                    "description": "Responses 输入；兼容字符串或多模态内容数组（input_text/text、input_image/image_url）。",
+                    "oneOf": [
                       {
-                        "type": "text",
-                        "text": "一只猫在窗台打盹，午后阳光"
-                      }
-                    ],
-                    "resolution": "768P",
-                    "duration": 5,
-                    "ratio": "16:9"
-                  }
-                },
-                "首尾帧": {
-                  "summary": "首尾帧 + 2K 10 秒",
-                  "value": {
-                    "model": "mt-minimax-h3",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "镜头缓缓推近"
+                        "type": "string"
                       },
                       {
-                        "type": "image_url",
-                        "role": "first_frame",
-                        "image_url": {
-                          "url": "https://cdn.example/first.png"
-                        }
-                      },
-                      {
-                        "type": "image_url",
-                        "role": "last_frame",
-                        "image_url": {
-                          "url": "https://cdn.example/last.png"
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "role": {
+                              "type": "string"
+                            },
+                            "content": {
+                              "oneOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "example": "input_text"
+                                      },
+                                      "text": {
+                                        "type": "string"
+                                      },
+                                      "image_url": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
                         }
                       }
-                    ],
-                    "resolution": "2K",
-                    "duration": 10,
-                    "ratio": "adaptive"
+                    ]
+                  },
+                  "instructions": {
+                    "type": "string"
+                  },
+                  "stream": {
+                    "type": "boolean",
+                    "example": false
+                  },
+                  "background": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "可带 metaso_content 及分辨率、比例等字段。"
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "example": "768P"
+                  },
+                  "size": {
+                    "type": "string",
+                    "example": "768P"
+                  },
+                  "ratio": {
+                    "type": "string",
+                    "example": "9:16"
+                  },
+                  "seconds": {
+                    "type": "integer",
+                    "example": 6
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "example": 6
+                  },
+                  "context_ir_enabled": {
+                    "type": "boolean"
+                  },
+                  "generate_audio": {
+                    "type": "boolean"
+                  },
+                  "generate_tail_frame": {
+                    "type": "boolean"
+                  },
+                  "aigc_watermark": {
+                    "type": "boolean"
+                  },
+                  "billing_policy": {
+                    "type": "object"
+                  },
+                  "model_parameters": {
+                    "type": "object"
+                  },
+                  "callback_url": {
+                    "type": "string",
+                    "format": "url"
                   }
                 },
-                "简写 body": {
-                  "summary": "只给 prompt",
-                  "value": {
-                    "model": "mt-minimax-h3",
-                    "prompt": "一只猫在窗台打盹",
-                    "resolution": "1080p",
-                    "duration": 8,
-                    "metadata": {
-                      "first_frame_image": "https://cdn.example/first.png"
-                    }
-                  }
-                },
-                "关掉 Context IR": {
-                  "summary": "省掉每次 8.74 积分的提示词增强",
-                  "value": {
-                    "model": "mt-minimax-h3",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "一只猫在窗台打盹，午后阳光"
-                      }
-                    ],
-                    "resolution": "768P",
-                    "duration": 5,
-                    "ratio": "16:9",
-                    "context_ir_enabled": false
-                  }
+                "example": {
+                  "model": "MiniMax-H3",
+                  "input": "一只猫在窗台打盹，午后阳光",
+                  "resolution": "768P",
+                  "seconds": 6
                 }
               }
             }
@@ -459,67 +571,39 @@
         },
         "responses": {
           "200": {
-            "description": "任务已创建",
+            "description": "响应对象；stream=true 时为 text/event-stream 事件流",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "task_id": {
-                      "type": "string",
-                      "example": "424010985738629"
-                    },
-                    "declared_model": {
+                    "id": {
                       "type": "string"
                     },
-                    "resolution": {
+                    "object": {
                       "type": "string",
-                      "enum": [
-                        "480p",
-                        "512p",
-                        "720p",
-                        "768P",
-                        "1080p",
-                        "2K",
-                        "4k"
-                      ]
+                      "example": "response"
                     },
-                    "duration": {
-                      "type": "integer"
+                    "model": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "example": "completed"
+                    },
+                    "output": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
                     }
-                  },
-                  "example": {
-                    "task_id": "424010985738629",
-                    "declared_model": "mt-minimax-h3",
-                    "resolution": "768P",
-                    "duration": 5
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "参数不合法：档位不支持、时长超范围、首尾帧与参考素材混用、纯文生用了 adaptive、callback_url 不支持",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Key 无效",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "上游报错，message 原样透出",
+            "description": "参数不合法（模型名、档位、时长、素材数量或角色校验失败）",
             "content": {
               "application/json": {
                 "schema": {
@@ -531,71 +615,13 @@
         }
       }
     },
-    "/mt/v2/query/video_generation/{task_id}": {
-      "get": {
-        "tags": [
-          "02 视频（原生接口）"
-        ],
-        "summary": "查询任务（原生接口）",
-        "description": "`status` 枚举：processing / queued / running / succeeded / failed / cancelled。`succeeded` 时 `content.url` 就是可下载的 MP4。",
-        "operationId": "queryTask",
-        "parameters": [
-          {
-            "name": "task_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "任务快照",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskEnvelope"
-                },
-                "example": {
-                  "task": {
-                    "id": "424010985738629",
-                    "model": "mt-minimax-h3",
-                    "status": "succeeded",
-                    "content": {
-                      "url": "https://cdn.example.com/out/xxx.mp4?sign=..."
-                    },
-                    "usage": {
-                      "total_seconds": 5.0,
-                      "input_seconds": 0.0,
-                      "output_seconds": 5.0,
-                      "input_image_count": 0
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "任务不存在",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/tasks/zidunet_metaso": {
+    "/v1/tasks/minimax-meta": {
       "post": {
         "tags": [
           "03 通用任务接口"
         ],
         "summary": "按插件提交任务",
-        "description": "插件通用入口，等价于原生路由，方便不做协议适配的客户端。body 同 `POST /mt/v2/video_generation`。",
+        "description": "插件通用入口，body 同 `POST /v1/videos`（`model` 用官方模型名，支持 `prompt` / `content` / `metadata` / `resolution` / `size` / `ratio` / `seconds` 等）。",
         "operationId": "submitTaskGeneric",
         "requestBody": {
           "required": true,
@@ -664,7 +690,8 @@
               }
             }
           }
-        }
+        },
+        "description": "按任务 id 查询任务状态与结果（通用任务接口）。"
       }
     },
     "/v1/tasks/{task_id}/artifacts/{artifact}/content": {
@@ -733,22 +760,18 @@
     "schemas": {
       "MediaRef": {
         "type": "object",
-        "required": [
-          "url"
-        ],
         "properties": {
           "url": {
             "type": "string",
-            "description": "公网 http(s) URL、Base64 Data URI 或 mm_file://<file_id>"
+            "description": "http(s) URL、Data URI 或 mm_file://<file_id>"
           }
         },
-        "example": {
-          "url": "https://cdn.example/a.png"
-        }
+        "required": [
+          "url"
+        ]
       },
       "ContentItem": {
         "type": "object",
-        "description": "content 数组的一项。type=text 时读 text；type=image_url/video_url/audio_url 时读对应对象里的 url。",
         "required": [
           "type"
         ],
@@ -765,18 +788,15 @@
           "role": {
             "type": "string",
             "enum": [
-              "first_frame",
-              "last_frame",
               "reference_image",
               "reference_video",
               "reference_audio",
-              "base_video"
-            ],
-            "description": "图片可填 first_frame / last_frame（首尾帧）或 reference_image（参考图）；视频 reference_video；音频 reference_audio。首尾帧与参考素材不能混用。"
+              "first_frame",
+              "last_frame"
+            ]
           },
           "text": {
-            "type": "string",
-            "description": "type=text 时的提示词"
+            "type": "string"
           },
           "image_url": {
             "$ref": "#/components/schemas/MediaRef"
@@ -787,63 +807,49 @@
           "audio_url": {
             "$ref": "#/components/schemas/MediaRef"
           }
-        },
-        "example": {
-          "type": "text",
-          "text": "一只猫在窗台打盹，午后阳光"
         }
       },
       "NativeBody": {
         "type": "object",
         "required": [
-          "model",
-          "content",
-          "resolution",
-          "duration",
-          "ratio"
+          "model"
         ],
-        "description": "原生接口请求体，插件原样透传给上游 `POST /v2/video_generation`。",
         "properties": {
           "model": {
             "type": "string",
             "enum": [
-              "mt-minimax-h3",
-              "mt-happywan",
-              "mt-seedance-2.0-mini",
-              "mt-seedance-2.0-fast",
-              "mt-seedance-2.0",
-              "mt-seedance-2.5"
+              "MiniMax-H3",
+              "happywan",
+              "seedance-2.0-mini",
+              "seedance-2.0-fast",
+              "seedance-2.0",
+              "seedance-2.5"
             ],
-            "example": "mt-minimax-h3"
+            "example": "MiniMax-H3"
+          },
+          "prompt": {
+            "type": "string",
+            "example": "一只猫在窗台打盹，午后阳光"
           },
           "content": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ContentItem"
-            },
-            "minItems": 1,
-            "description": "至少一条非空 text 项"
+            }
+          },
+          "input_reference": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
           },
           "resolution": {
             "type": "string",
-            "enum": [
-              "480p",
-              "512p",
-              "720p",
-              "768P",
-              "1080p",
-              "2K",
-              "4k"
-            ],
-            "example": "768P",
-            "description": "输出档位。只接受本模型自己的档位：mt-minimax-h3 为 480p/512p/768P/1080p/2K；mt-happywan 为 480p/720p/1080p；mt-seedance-2.0 为 480p/720p/1080p/4k；mt-seedance-2.0-mini/fast 与 2.5 为 480p/720p(/1080p)。大小写照抄：768P 与 2K 大写，4k 小写。"
+            "example": "768P"
           },
-          "duration": {
-            "type": "integer",
-            "minimum": 2,
-            "maximum": 45,
-            "example": 5,
-            "description": "视频秒数。mt-minimax-h3 4–30（2K 只能 4–15）；mt-happywan 2–45；seedance 系列 4–15 / 4–30。"
+          "size": {
+            "type": "string",
+            "example": "768P"
           },
           "ratio": {
             "type": "string",
@@ -855,123 +861,40 @@
               "1:1",
               "3:4",
               "9:16"
-            ],
-            "example": "16:9",
-            "description": "纯文生不能用 adaptive；带首尾帧或参考素材时用 adaptive 或具体比例。"
+            ]
           },
-          "generate_audio": {
-            "type": "boolean",
-            "description": "严格布尔。默认 true。关闭音轨的视频不能作为 2K 再生成的 base_video。"
-          },
-          "fast_mode": {
-            "type": "boolean",
-            "description": "严格布尔，mt-minimax-h3 支持。"
-          },
-          "aigc_watermark": {
-            "type": "boolean",
-            "description": "严格布尔，是否加 AIGC 水印。"
-          },
-          "context_ir_enabled": {
-            "type": "boolean",
-            "description": "H3 提示词增强。按请求固定收 8.74 积分，与时长、分辨率、图片数无关。不传跟随控制台全局开关；传 false 省这笔钱；传 true 强制启用。须为 JSON 布尔。"
-          },
-          "generate_tail_frame": {
-            "type": "boolean",
-            "description": "任务完成后额外提取尾帧 JPEG，默认 false。"
-          }
-        }
-      },
-      "SimpleBody": {
-        "type": "object",
-        "required": [
-          "model",
-          "prompt"
-        ],
-        "description": "简写请求体，插件替你拼 content 数组。与原生 body 二选一。",
-        "properties": {
-          "model": {
-            "type": "string",
-            "enum": [
-              "mt-minimax-h3",
-              "mt-happywan",
-              "mt-seedance-2.0-mini",
-              "mt-seedance-2.0-fast",
-              "mt-seedance-2.0",
-              "mt-seedance-2.5"
-            ],
-            "example": "mt-minimax-h3"
-          },
-          "prompt": {
-            "type": "string",
-            "example": "一只猫在窗台打盹，午后阳光"
-          },
-          "resolution": {
-            "type": "string",
-            "enum": [
-              "480p",
-              "512p",
-              "720p",
-              "768P",
-              "1080p",
-              "2K",
-              "4k"
-            ],
-            "example": "2K"
+          "seconds": {
+            "type": "integer",
+            "example": 4
           },
           "duration": {
             "type": "integer",
-            "example": 10
+            "example": 4
           },
           "metadata": {
-            "type": "object",
-            "properties": {
-              "first_frame_image": {
-                "type": "string",
-                "example": "https://cdn.example/first.png"
-              },
-              "last_frame_image": {
-                "type": "string",
-                "example": "https://cdn.example/last.png"
-              },
-              "images": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "一张当首帧，两张当首尾帧，三张以上整体当参考图"
-              },
-              "reference_video": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "reference_audio": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "ratio": {
-                "type": "string",
-                "enum": [
-                  "adaptive",
-                  "21:9",
-                  "16:9",
-                  "4:3",
-                  "1:1",
-                  "3:4",
-                  "9:16"
-                ]
-              },
-              "content": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/ContentItem"
-                },
-                "description": "完整多模态数组，给了它就不用再给 prompt"
-              }
-            }
+            "type": "object"
+          },
+          "context_ir_enabled": {
+            "type": "boolean"
+          },
+          "generate_audio": {
+            "type": "boolean"
+          },
+          "generate_tail_frame": {
+            "type": "boolean"
+          },
+          "aigc_watermark": {
+            "type": "boolean"
+          },
+          "billing_policy": {
+            "type": "object"
+          },
+          "model_parameters": {
+            "type": "object"
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "url"
           }
         }
       },
@@ -1014,14 +937,6 @@
                 "type": "string"
               }
             }
-          }
-        }
-      },
-      "TaskEnvelope": {
-        "type": "object",
-        "properties": {
-          "task": {
-            "$ref": "#/components/schemas/TaskSnapshot"
           }
         }
       },
