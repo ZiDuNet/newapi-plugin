@@ -1799,8 +1799,37 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.0.2",
+      "latest": "1.0.3",
       "versions": [
+        {
+          "version": "1.0.3",
+          "path": "plugins/tasks/zidunet_routerbox/1.0.3/plugin.js",
+          "sha256": "db7b260c54e6c1671d557ba2f5284f7d444f10dda1f03d594339fca15976f826",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://api.routerbox.cc",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_routerbox/README.md",
+            "sha256": "afb68012bd9e25cb2531236bcf2f0614d651c1e49460af3055e263f72191c417",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_routerbox/README.zh-CN.md",
+                "sha256": "aa15d51ae24e9962ff584850dc2544f8c193dd8256868e1c08e4e5a82f2c93a8"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_routerbox/1.0.3/CHANGELOG.md",
+            "sha256": "8d31f7bb5d0ba78f4c477cb4ba1df58cf5ecab097b35240c1e2179b2582c35f4",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_routerbox/1.0.3/CHANGELOG.zh-CN.md",
+                "sha256": "b63a2e7c4726f9d161b515eab6a379a9d9d7031f97be151e99942b3aa060f1ab"
+              }
+            }
+          }
+        },
         {
           "version": "1.0.2",
           "path": "plugins/tasks/zidunet_routerbox/1.0.2/plugin.js",

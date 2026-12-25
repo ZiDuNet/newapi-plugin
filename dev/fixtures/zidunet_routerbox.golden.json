@@ -1,6 +1,6 @@
 {
   "plugin": "zidunet_routerbox",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "cases": [
     {
       "name": "submit: per-second model builds the vendor body",
@@ -527,17 +527,22 @@
       "expected": []
     },
     {
-      "name": "content: downloads from /content",
+      "name": "content: builds the task artifact path",
       "hook": "buildContentRequest",
       "args": [
         {
           "baseUrl": "https://api.routerbox.cc",
           "apiKey": "k",
-          "upstreamTaskId": "task_up1"
+          "upstreamTaskId": "task_up1",
+          "artifactKey": "video",
+          "clientRequest": {
+            "method": "GET",
+            "headers": {}
+          }
         }
       ],
       "expected": {
-        "url": "https://api.routerbox.cc/v1/videos/task_up1/content",
+        "url": "https://api.routerbox.cc/v1/tasks/task_up1/artifacts/video/content",
         "method": "GET",
         "headers": {
           "Authorization": "Bearer k",
@@ -887,7 +892,8 @@
       "args": [
         {
           "baseUrl": "https://api.routerbox.cc",
-          "apiKey": "k"
+          "apiKey": "k",
+          "artifactKey": "video"
         }
       ],
       "expectedError": "artifact_not_found"
@@ -1009,6 +1015,30 @@
           "model": "seedance2.6-flash-d",
           "resolution": "720p",
           "hasReferenceVideo": true
+        }
+      }
+    },
+    {
+      "name": "content: HEAD is passed through",
+      "hook": "buildContentRequest",
+      "args": [
+        {
+          "baseUrl": "https://api.routerbox.cc",
+          "apiKey": "k",
+          "upstreamTaskId": "task_up1",
+          "artifactKey": "video",
+          "clientRequest": {
+            "method": "HEAD",
+            "headers": {}
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.routerbox.cc/v1/tasks/task_up1/artifacts/video/content",
+        "method": "HEAD",
+        "headers": {
+          "Authorization": "Bearer k",
+          "Accept": "*/*"
         }
       }
     }

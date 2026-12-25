@@ -63,6 +63,19 @@ and `failed` are terminal. The response never carries a direct media URL — the
   (`source` vs `url`), everything else takes `images` / `videos` / `audios`. Mixing them is a 400.
 - **A model missing from `MODEL_LIMITS` is forwarded unchecked on purpose.** Inventing a range for an
   unmeasured model refuses calls that may well work. Add a row only after checking the vendor's table.
+- **The artifact lives at the task artifact route, not at `/v1/videos/{id}/content`.** The vendor's
+  guide documents the OpenAI-Video download path, but a finished file is served from
+  `/v1/tasks/{id}/artifacts/{artifact}/content`, which is also the shape this gateway exposes. Verified
+  against a live RouterBox artifact link: the documented path does not return the file, the artifact
+  path does. The route authenticates with either the channel key or a signed `access` parameter
+  (`TokenOrTaskArtifactAccessAuth`), so the plugin sends the key and never derives a signature.
+- **Artifact hooks receive `upstreamTaskId`, not `taskId`.** `DriverContext` has no `taskId`. Reading it
+  yields undefined, the hook throws, and the host falls back to its own download address, which its loop
+  guard then rejects as `502 artifact_request_rejected`. This shipped broken once; the fixture passed
+  because it was written against an assumed context rather than v1.d.ts. Always check the declared shape.
+- **Settlement cannot read `requestBody`.** `TaskQueryContext` has `data` and `state` but no request
+  body. Anything about the request that changes the price — here, whether a reference video was
+  attached — has to be recorded in `taskData` at submit time and read back at settlement.
 - **`enable_audio` has three behaviours, not one.** Three models always generate audio and reject
   `false`; two HappyWan per-job models reject the field entirely; the rest accept it. A single
   pass-through would surface vendor 400s that read like plugin faults.

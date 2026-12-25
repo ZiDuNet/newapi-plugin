@@ -56,6 +56,9 @@ HEAD /v1/videos/{id}/content   → 仅响应头
   其余用 `images` / `videos` / `audios`。混用即 400。
 - **`MODEL_LIMITS` 里没有的模型故意不校验直接转发。** 为一个没测过的模型凭空编区间，会拒掉本来能
   用的调用。加行之前先对厂商的表格核一遍。
+- **产物在任务产物路由上，不在 `/v1/videos/{id}/content`。** 厂商文档写的是 OpenAI Video 的下载路径，但成片实际由 `/v1/tasks/{id}/artifacts/{artifact}/content` 提供，也正是本网关对外暴露的形状。对着一条真实的 RouterBox 产物链接验证过：文档写的那个路径取不到文件，产物路径可以。该路由用 `TokenOrTaskArtifactAccessAuth`，渠道 Key 或签名 `access` 两种鉴权都认，所以插件发 Key，从不自行算签名。
+- **产物钩子拿到的是 `upstreamTaskId`，不是 `taskId`。** `DriverContext` 上没有 `taskId`。读它得到 undefined，钩子抛错，宿主回落到自己的下载地址，又被自己的环路检测判成 `502 artifact_request_rejected`。这个 bug 发布过一次；fixture 没拦住，是因为它按想象的上下文写，而不是按 v1.d.ts。写代码前先核对声明形状。
+- **结算读不到 `requestBody`。** `TaskQueryContext` 有 `data` 和 `state`，没有请求体。任何影响价格的请求信息——这里是「有没有带参考视频」——必须在提交时记进 `taskData`，结算时读回。
 - **`enable_audio` 有三种行为，不是一种。** 三个模型固定开音轨、传 `false` 报错；两个 HappyWan 按条
   模型完全不接受该字段；其余接受。一味透传会把上游的 400 暴露成看起来像插件故障的错误。
 
