@@ -4,13 +4,13 @@ translations:
 ---
 # 秘塔 AI 视频（minimax-meta）
 
-秘塔官方插件，把 `MiniMax-H3`、`happywan`、`seedance-2.0-mini`、`seedance-2.0-fast`、`seedance-2.0`、`seedance-2.5` 接进 New API。支持 OpenAI Video（`/v1/videos`）、OpenAI Responses（`/v1/responses`，流式 / 同步 / 后台）和通用任务接口（`/v1/tasks/minimax-meta`）。
+秘塔官方插件，把 `MiniMax-H3`、`happywan`、`seedance-2.0-mini`、`seedance-2.0-fast`、`seedance-2.0`、`seedance-2.5` 接进 New API。所有模型同时提供 `-mt` 后缀别名（例如 `MiniMax-H3-mt`、`seedance-2.5-mt`），调用时转发到同一个上游模型。支持 OpenAI Video（`/v1/videos`）、OpenAI Responses（`/v1/responses`，流式 / 同步 / 后台）和通用任务接口（`/v1/tasks/minimax-meta`）。
 
 ## 接入
 
 1. 安装插件，新建 Task Plugin 类型渠道，插件选「MiniMax-Meta」，Base URL 留空即用 `https://metaso.cn/api`。
 2. 渠道密钥填秘塔 API Key，勾选需要的模型。
-3. 按模型配置价格表达式。
+3. 按模型配置价格表达式；使用 `-mt` 别名时，需要为别名模型名单独配置价格表达式。
 
 ## 模型
 

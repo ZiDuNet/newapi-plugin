@@ -104,7 +104,9 @@
         {
           "models": [
             "happywan",
-            "seedance-2.5"
+            "happywan-mt",
+            "seedance-2.5",
+            "seedance-2.5-mt"
           ],
           "schema": {
             "input_image_count": {
@@ -175,7 +177,9 @@
         {
           "models": [
             "seedance-2.0-mini",
-            "seedance-2.0-fast"
+            "seedance-2.0-mini-mt",
+            "seedance-2.0-fast",
+            "seedance-2.0-fast-mt"
           ],
           "schema": {
             "input_image_count": {
@@ -244,7 +248,8 @@
         },
         {
           "models": [
-            "seedance-2.0"
+            "seedance-2.0",
+            "seedance-2.0-mt"
           ],
           "schema": {
             "input_image_count": {
@@ -316,17 +321,51 @@
       ],
       "models": [
         "MiniMax-H3",
+        "MiniMax-H3-mt",
         "happywan",
+        "happywan-mt",
         "seedance-2.0-mini",
+        "seedance-2.0-mini-mt",
         "seedance-2.0-fast",
+        "seedance-2.0-fast-mt",
         "seedance-2.0",
-        "seedance-2.5"
+        "seedance-2.0-mt",
+        "seedance-2.5",
+        "seedance-2.5-mt"
       ],
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.2.3",
+      "latest": "1.2.4",
       "versions": [
+        {
+          "version": "1.2.4",
+          "path": "plugins/tasks/minimax-meta/1.2.4/plugin.js",
+          "sha256": "785067350fa2f67029532161f221c30653ffa0a1947e96e0ffeea509e0efaf5b",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://metaso.cn/api",
+          "readme": {
+            "path": "plugins/tasks/minimax-meta/README.md",
+            "sha256": "3aa17cdbc868bbed684b2ae2d081a89b63f3449e8648fd8e7ec8d1be68727a66",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/minimax-meta/README.zh-CN.md",
+                "sha256": "2cf9c423be6ec8e41f441eafa0d7e19e7455db76f3f683c5558661eb15d56ac8"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/minimax-meta/1.2.4/CHANGELOG.md",
+            "sha256": "0b00e581310d2a88b93dbadebec9213c2a69a4d5c79b1e9ba92550365e48271b",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/minimax-meta/1.2.4/CHANGELOG.zh-CN.md",
+                "sha256": "e4b64c5614755a1b4c4e40ebacb65d2ea6a73b990f8f07fad82a3a18fe8d855d"
+              }
+            }
+          }
+        },
         {
           "version": "1.2.3",
           "path": "plugins/tasks/minimax-meta/1.2.3/plugin.js",
@@ -336,11 +375,11 @@
           "baseUrl": "https://metaso.cn/api",
           "readme": {
             "path": "plugins/tasks/minimax-meta/README.md",
-            "sha256": "2854f176021ec8a624f7acbdba7e808c0a9fb2455ca8c73084c7cb9428ed7c8f",
+            "sha256": "3aa17cdbc868bbed684b2ae2d081a89b63f3449e8648fd8e7ec8d1be68727a66",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/minimax-meta/README.zh-CN.md",
-                "sha256": "6e8b9d86cc6da2337ab0571a90de8ae0038aa3dd2d9d33ff1e2200c24d2aee5d"
+                "sha256": "2cf9c423be6ec8e41f441eafa0d7e19e7455db76f3f683c5558661eb15d56ac8"
               }
             }
           },

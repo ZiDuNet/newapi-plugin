@@ -4,13 +4,13 @@ translations:
 ---
 # Metaso video (minimax-meta)
 
-The official Metaso plugin for New API. It serves `MiniMax-H3`, `happywan`, `seedance-2.0-mini`, `seedance-2.0-fast`, `seedance-2.0` and `seedance-2.5` through the OpenAI Video (`/v1/videos`), OpenAI Responses (`/v1/responses`, stream / sync / background) and generic task (`/v1/tasks/minimax-meta`) interfaces.
+The official Metaso plugin for New API. It serves `MiniMax-H3`, `happywan`, `seedance-2.0-mini`, `seedance-2.0-fast`, `seedance-2.0` and `seedance-2.5`, plus a `-mt` alias for every model (for example `MiniMax-H3-mt` and `seedance-2.5-mt`), through the OpenAI Video (`/v1/videos`), OpenAI Responses (`/v1/responses`, stream / sync / background) and generic task (`/v1/tasks/minimax-meta`) interfaces.
 
 ## Setup
 
 1. Install the plugin and create a Task Plugin channel with the MiniMax-Meta plugin. Leave Base URL empty to use `https://metaso.cn/api`.
 2. Put the Metaso API key in the channel key field and select the models to sell.
-3. Configure price expressions per model.
+3. Configure price expressions per model; when selling a `-mt` alias, configure a price expression for the alias model name as well.
 
 ## Models
 
