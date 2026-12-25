@@ -1209,8 +1209,36 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.2.4",
+      "latest": "1.2.5",
       "versions": [
+        {
+          "version": "1.2.5",
+          "path": "plugins/tasks/zidunet_minimax-meta/1.2.5/plugin.js",
+          "sha256": "6f9d6207e4ea7f6b4be058ef6e85ae6f024fd7b12326fc8620d9ac73967a339e",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://metaso.cn/api",
+          "readme": {
+            "path": "plugins/tasks/zidunet_minimax-meta/README.md",
+            "sha256": "a882aaaa6c6ba2986631670bda3b83cb6b5b4b0f386606e6adc607fbb1661b3c",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_minimax-meta/README.zh-CN.md",
+                "sha256": "8134b2609f02cf4db3889d62cd96c6d3442b41916171c106e1c29268ece5cffa"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_minimax-meta/1.2.5/CHANGELOG.md",
+            "sha256": "6e7ab8cf897b99d603ecad5476e2079a445a98652728bcd6457e0f7a80b6f364",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_minimax-meta/1.2.5/CHANGELOG.zh-CN.md",
+                "sha256": "dec16f67defdb2275cc8e128f33c2979ef9d21b301bfb37c9e6fa642b8450cb0"
+              }
+            }
+          }
+        },
         {
           "version": "1.2.4",
           "path": "plugins/tasks/zidunet_minimax-meta/1.2.4/plugin.js",

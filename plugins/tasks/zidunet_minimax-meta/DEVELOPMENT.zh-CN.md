@@ -14,6 +14,6 @@ translations:
 ## 本地校验
 
 ```bash
-node skill/scripts/plugin_lint.mjs plugins/tasks/zidunet_minimax-meta/1.2.4/plugin.js
+node skill/scripts/plugin_lint.mjs plugins/tasks/zidunet_minimax-meta/1.2.5/plugin.js
 cd tools/pluginindex && go run . generate ../.. && go run . check ../..
 ```
