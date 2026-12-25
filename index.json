@@ -177,6 +177,20 @@
         }
       ],
       "usageSchema": {
+        "resolution": {
+          "enum": [
+            "480",
+            "720",
+            "768",
+            "1080",
+            "1440",
+            "2160"
+          ],
+          "description": {
+            "en": "Output clarity tier, the long-edge pixels the vendor bills on",
+            "zh": "输出清晰度档位，即上游计费所依据的长边像素"
+          }
+        },
         "seconds": {
           "type": "number",
           "unit": "second",
@@ -188,25 +202,202 @@
       },
       "usageExamples": [
         {
-          "label": "Kling 3.0 · 5s",
+          "label": "720p · 5s",
           "facts": {
+            "resolution": "720",
             "seconds": 5
           }
         },
         {
-          "label": "Wan 3.0 · 10s",
+          "label": "1080p · 10s",
           "facts": {
+            "resolution": "1080",
             "seconds": 10
-          }
-        },
-        {
-          "label": "MiniMax H3 · 5s",
-          "facts": {
-            "seconds": 5
           }
         }
       ],
       "usageProfiles": [
+        {
+          "models": [
+            "cj-kling-v3-0-text2video",
+            "cj-kling-v3-0-turbo-text2video"
+          ],
+          "schema": {
+            "resolution": {
+              "enum": [
+                "720",
+                "1080",
+                "1440",
+                "2160"
+              ],
+              "description": {
+                "en": "Output clarity tier",
+                "zh": "输出清晰度档位"
+              },
+              "enumLabels": {
+                "1080": {
+                  "en": "1080p",
+                  "zh": "1080p"
+                },
+                "1440": {
+                  "en": "2K",
+                  "zh": "2K"
+                },
+                "2160": {
+                  "en": "4K",
+                  "zh": "4K"
+                },
+                "720": {
+                  "en": "720p",
+                  "zh": "720p"
+                }
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Video seconds billed by the vendor",
+                "zh": "上游计费的视频秒数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "720p · 5s",
+              "facts": {
+                "resolution": "720",
+                "seconds": 5
+              }
+            },
+            {
+              "label": "1080p · 10s",
+              "facts": {
+                "resolution": "1080",
+                "seconds": 10
+              }
+            },
+            {
+              "label": "4K · 5s",
+              "facts": {
+                "resolution": "2160",
+                "seconds": 5
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "cj-wan3.0-video"
+          ],
+          "schema": {
+            "resolution": {
+              "enum": [
+                "480",
+                "720",
+                "1080"
+              ],
+              "description": {
+                "en": "Output clarity tier",
+                "zh": "输出清晰度档位"
+              },
+              "enumLabels": {
+                "1080": {
+                  "en": "1080p",
+                  "zh": "1080p"
+                },
+                "480": {
+                  "en": "480p",
+                  "zh": "480p"
+                },
+                "720": {
+                  "en": "720p",
+                  "zh": "720p"
+                }
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Video seconds billed by the vendor",
+                "zh": "上游计费的视频秒数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "480p · 5s",
+              "facts": {
+                "resolution": "480",
+                "seconds": 5
+              }
+            },
+            {
+              "label": "1080p · 10s",
+              "facts": {
+                "resolution": "1080",
+                "seconds": 10
+              }
+            }
+          ]
+        },
+        {
+          "models": [
+            "cj-minimax-h3-r2v"
+          ],
+          "schema": {
+            "resolution": {
+              "enum": [
+                "480",
+                "768",
+                "1440"
+              ],
+              "description": {
+                "en": "Output clarity tier",
+                "zh": "输出清晰度档位"
+              },
+              "enumLabels": {
+                "1440": {
+                  "en": "2K",
+                  "zh": "2K"
+                },
+                "480": {
+                  "en": "480p",
+                  "zh": "480p"
+                },
+                "768": {
+                  "en": "768p",
+                  "zh": "768p"
+                }
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "unit": "second",
+              "description": {
+                "en": "Video seconds billed by the vendor",
+                "zh": "上游计费的视频秒数"
+              }
+            }
+          },
+          "examples": [
+            {
+              "label": "480p · 5s",
+              "facts": {
+                "resolution": "480",
+                "seconds": 5
+              }
+            },
+            {
+              "label": "2K · 5s",
+              "facts": {
+                "resolution": "1440",
+                "seconds": 5
+              }
+            }
+          ]
+        },
         {
           "models": [
             "cj-seedream-4.0",
@@ -255,8 +446,37 @@
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.1.3",
+      "latest": "1.2.0",
       "versions": [
+        {
+          "version": "1.2.0",
+          "path": "plugins/tasks/zidunet_chanjing/1.2.0/plugin.js",
+          "sha256": "b15336a0378ff2b671c72b62cfcd1f12ed45f11b45f1953c909086812084bed8",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_chanjing/README.md",
+            "sha256": "d79ae14aaaafa407c742cb76bf833c1e6f89baa5d53e78284065cd32b043b726",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
+                "sha256": "921c52973546954fd14c27cc943a02f2ecd897526872d4c6a28cd2db338f61ab"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_chanjing/1.2.0/CHANGELOG.md",
+            "sha256": "8a63291304003f11bb25ee37441a9d228c0a4a1c23941655c3d61466b10c2f9f",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/1.2.0/CHANGELOG.zh-CN.md",
+                "sha256": "ebd1b5ae67215431f111c9fbf1ee64f789973f36f107053ba53de14d387f2a72"
+              }
+            }
+          }
+        },
         {
           "version": "1.1.3",
           "path": "plugins/tasks/zidunet_chanjing/1.1.3/plugin.js",
@@ -267,11 +487,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
+            "sha256": "d79ae14aaaafa407c742cb76bf833c1e6f89baa5d53e78284065cd32b043b726",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
+                "sha256": "921c52973546954fd14c27cc943a02f2ecd897526872d4c6a28cd2db338f61ab"
               }
             }
           },
@@ -296,11 +516,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
+            "sha256": "d79ae14aaaafa407c742cb76bf833c1e6f89baa5d53e78284065cd32b043b726",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
+                "sha256": "921c52973546954fd14c27cc943a02f2ecd897526872d4c6a28cd2db338f61ab"
               }
             }
           },
@@ -325,11 +545,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
+            "sha256": "d79ae14aaaafa407c742cb76bf833c1e6f89baa5d53e78284065cd32b043b726",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
+                "sha256": "921c52973546954fd14c27cc943a02f2ecd897526872d4c6a28cd2db338f61ab"
               }
             }
           },
@@ -354,11 +574,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
+            "sha256": "d79ae14aaaafa407c742cb76bf833c1e6f89baa5d53e78284065cd32b043b726",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
+                "sha256": "921c52973546954fd14c27cc943a02f2ecd897526872d4c6a28cd2db338f61ab"
               }
             }
           },
@@ -383,11 +603,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
+            "sha256": "d79ae14aaaafa407c742cb76bf833c1e6f89baa5d53e78284065cd32b043b726",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
+                "sha256": "921c52973546954fd14c27cc943a02f2ecd897526872d4c6a28cd2db338f61ab"
               }
             }
           },
@@ -412,11 +632,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
+            "sha256": "d79ae14aaaafa407c742cb76bf833c1e6f89baa5d53e78284065cd32b043b726",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
+                "sha256": "921c52973546954fd14c27cc943a02f2ecd897526872d4c6a28cd2db338f61ab"
               }
             }
           },

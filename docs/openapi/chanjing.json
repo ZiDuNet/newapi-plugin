@@ -2,14 +2,14 @@
   "openapi": "3.0.3",
   "info": {
     "title": "蝉镜 AI 创作 · 接口文档",
-    "version": "1.1.2",
+    "version": "1.2.1",
     "description": "蝉镜 AI 创作能力，经 Cloudflare Worker 中转层接入 New API 网关（插件 `zidunet_chanjing` 1.0.7）。\n\n- 生图：`POST /v1/images/generations`，OpenAI Images 协议，**同步**返回，实测 14–20 秒/张（清晰度越低越快）。\n- 生视频：`POST /v1/videos`，OpenAI Videos 协议，**异步**返回 task_id，再轮询 `/v1/videos/{task_id}`，完成后 `/content` 下载。\n- 稳定通道：任务总是可以先落到 `POST /v1/tasks/zidunet_chanjing`，不受同步接口 30 秒超时影响，n>1 或长视频推荐走这条。\n- 素材只接受**公网 http(s) URL**，不吃 base64、不吃 multipart。\n\n**两个必读的坑**\n1. 视频清晰度只能用 `clarity: \"1080p\"`（带 p）。传 `720` / `720p` / `480` / `2K` / `2048` 一律 `参数无效`；不传则默认 480p（854×480）。`size` 对视频**完全无效**，只用于推比例。\n2. 上游是自建 Cloudflare Worker，渠道 Base URL 填 Worker 域名；Worker 换域名时改渠道级 `base_url` 配置，不用重装插件。\n\n导入方式：Apifox → 项目设置 → 导入数据 → OpenAPI / Swagger → 上传本 JSON。\n\n插件 zidunet_chanjing@1.1.0；模型名统一 cj- 前缀；直接导入 Apifox，环境选主站或备用站，鉴权填 Bearer Token（或渠道密钥）。\n\n各模型的时长与宽高比边界不同，超出会在本地被拒绝：`cj-kling-v3-0-text2video` / `cj-kling-v3-0-turbo-text2video` 为 5–15 秒、支持 auto/16:9/9:16/1:1；`cj-wan3.0-video` 为 2–30 秒、支持 auto/adaptive/16:9/9:16/1:1/4:3/3:4；`cj-minimax-h3-r2v` 为 5–15 秒、六种比例全支持且必须带参考图；`cj-seedream-4.0` 支持 16:9/9:16/1:1/4:3/3:4；`cj-seedream5.0-pro` 支持上述六种。\n\n`cj-wan2.2-t2i` 为文生图模型，支持 16:9/9:16/1:1/4:3/3:4，清晰度 1024/2048/4096，单次 1–4 张。",
     "contact": {
       "name": "Shuo AI API",
       "url": "https://aiapi.leefun.top"
     },
     "x-plugin": "zidunet_chanjing",
-    "x-plugin-version": "1.1.3",
+    "x-plugin-version": "1.2.0",
     "x-plugin-kind": "task"
   },
   "servers": [

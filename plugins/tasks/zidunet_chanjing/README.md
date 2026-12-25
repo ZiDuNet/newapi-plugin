@@ -68,3 +68,19 @@ curl -L https://your-gateway/v1/videos/$TASK_ID/content -H "Authorization: Beare
 - The Worker holds the MCP session; the plugin never talks to the MCP endpoint directly.
 - A task the plugin cannot read is reported as a poll failure rather than progress, so it eventually fails and refunds instead of polling forever.
 - If every call fails at once, check the Worker before the channel: a Worker that has moved or lost its route fails the same way for every model.
+
+## Clarity tiers
+
+Video clarity takes the long-edge pixel count, and each model accepts a different set. A tier the model
+does not list is refused locally with the accepted values in the message.
+
+| Model | Accepted clarity | Default |
+| --- | --- | --- |
+| `cj-kling-v3-0-text2video` | 720 / 1080 / 1440 / 2160 | 1080 |
+| `cj-kling-v3-0-turbo-text2video` | 720 / 1080 / 1440 / 2160 | 1080 |
+| `cj-wan3.0-video` | 480 / 720 / 1080 | 1080 |
+| `cj-minimax-h3-r2v` | 480 / 768 / 1440 | 1440 |
+
+`clarity` accepts a number, a pixel name (`720p`, `1080p`), or a tier name (`2k` = 1440, `4k` = 2160).
+`cj-minimax-h3-r2v` does not offer 1080 or 2160: the vendor answers "resolution configuration not
+synchronised" for both, so neither is exposed.
