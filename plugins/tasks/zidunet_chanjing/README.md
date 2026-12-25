@@ -15,7 +15,7 @@ Task plugin that generates video and images through Chanjing. Requests are relay
 
 ## Models
 
-Six models are declared. Four earlier ones (`cj-seedance-2.0-lite-wetoken`, `cj-seedance-2.0-lite-mini`, `cj-seedance-fast-2.0-lite-wetoken`, `cj-wan2.2-t2i`) were removed in 1.1.2 because submissions against the live API were rejected — the Seedance entries report that the bean price for the selected parameters is not configured, and `wan2.2-t2i` reports that the model has been withdrawn.
+Seven models are declared. Three earlier ones (`cj-seedance-2.0-lite-wetoken`, `cj-seedance-2.0-lite-mini`, `cj-seedance-fast-2.0-lite-wetoken`) were removed because submissions against the live API report that the bean price for the selected parameters is not configured.
 
 | Model | Kind | Seconds | Aspect ratios |
 | --- | --- | --- | --- |
@@ -25,12 +25,13 @@ Six models are declared. Four earlier ones (`cj-seedance-2.0-lite-wetoken`, `cj-
 | `cj-minimax-h3-r2v` | reference to video | 5–15 | 16:9 · 9:16 · 1:1 · 4:3 · 3:4 · 21:9 |
 | `cj-seedream-4.0` | text to image | — | 16:9 · 9:16 · 1:1 · 4:3 · 3:4 |
 | `cj-seedream5.0-pro` | text to image | — | 16:9 · 9:16 · 1:1 · 4:3 · 3:4 · 21:9 |
+| `cj-wan2.2-t2i` | text to image | — | 16:9 · 9:16 · 1:1 · 4:3 · 3:4 |
 
 The ranges above are the model's own limits, measured by submitting to the live API. A request outside them is rejected locally with a message naming the model and its range, instead of being forwarded and failing upstream.
 
 `cj-minimax-h3-r2v` requires reference material: pass an image URL, otherwise the call is rejected.
 
-Image clarity takes integers only, and each model has its own ceiling — `cj-seedream-4.0` accepts 2048 or 4096, `cj-seedream5.0-pro` accepts 1024 or 2048. A value outside the model's set is clamped to the nearest supported tier rather than failing.
+Image clarity takes integers only, and each model has its own ceiling — `cj-seedream-4.0` accepts 2048 or 4096, `cj-seedream5.0-pro` accepts 1024 or 2048, `cj-wan2.2-t2i` accepts 1024, 2048 or 4096. A value outside the model's set is clamped to the nearest supported tier rather than failing.
 
 ## Endpoints
 

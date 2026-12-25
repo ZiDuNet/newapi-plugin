@@ -171,7 +171,8 @@
           "name": "openai_image",
           "models": [
             "cj-seedream-4.0",
-            "cj-seedream5.0-pro"
+            "cj-seedream5.0-pro",
+            "cj-wan2.2-t2i"
           ]
         }
       ],
@@ -209,7 +210,8 @@
         {
           "models": [
             "cj-seedream-4.0",
-            "cj-seedream5.0-pro"
+            "cj-seedream5.0-pro",
+            "cj-wan2.2-t2i"
           ],
           "schema": {
             "count": {
@@ -247,13 +249,43 @@
         "cj-wan3.0-video",
         "cj-minimax-h3-r2v",
         "cj-seedream-4.0",
-        "cj-seedream5.0-pro"
+        "cj-seedream5.0-pro",
+        "cj-wan2.2-t2i"
       ],
       "task": true,
       "provider": false,
       "transform": false,
-      "latest": "1.1.2",
+      "latest": "1.1.3",
       "versions": [
+        {
+          "version": "1.1.3",
+          "path": "plugins/tasks/zidunet_chanjing/1.1.3/plugin.js",
+          "sha256": "0690a6ae709cc6aad8faf247bf7f549fc04e850f57bfed619baff5e39058521d",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://shipin.wushuo224.workers.dev",
+          "auth": "api_key",
+          "readme": {
+            "path": "plugins/tasks/zidunet_chanjing/README.md",
+            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
+                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
+              }
+            }
+          },
+          "changelog": {
+            "path": "plugins/tasks/zidunet_chanjing/1.1.3/CHANGELOG.md",
+            "sha256": "8ea05772cbeffdab48185e56bf948c47c0a6da432ca83836ccf2809c3cac1f7d",
+            "translations": {
+              "zh-CN": {
+                "path": "plugins/tasks/zidunet_chanjing/1.1.3/CHANGELOG.zh-CN.md",
+                "sha256": "a9f9f2a946d154296f32c307b4d0b9dcb621b062f5ea6d0c4322b1170923cb57"
+              }
+            }
+          }
+        },
         {
           "version": "1.1.2",
           "path": "plugins/tasks/zidunet_chanjing/1.1.2/plugin.js",
@@ -264,11 +296,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "ec752e669bdcf2c9e2229f141267ea8d554658f46e85daccffbcf5896d7e7b41",
+            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "7de0a8299421d70cf0fdf1503a8587cf4ec4a9fa46407dc66d4174b6809c4372"
+                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
               }
             }
           },
@@ -293,11 +325,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "ec752e669bdcf2c9e2229f141267ea8d554658f46e85daccffbcf5896d7e7b41",
+            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "7de0a8299421d70cf0fdf1503a8587cf4ec4a9fa46407dc66d4174b6809c4372"
+                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
               }
             }
           },
@@ -322,11 +354,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "ec752e669bdcf2c9e2229f141267ea8d554658f46e85daccffbcf5896d7e7b41",
+            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "7de0a8299421d70cf0fdf1503a8587cf4ec4a9fa46407dc66d4174b6809c4372"
+                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
               }
             }
           },
@@ -351,11 +383,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "ec752e669bdcf2c9e2229f141267ea8d554658f46e85daccffbcf5896d7e7b41",
+            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "7de0a8299421d70cf0fdf1503a8587cf4ec4a9fa46407dc66d4174b6809c4372"
+                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
               }
             }
           },
@@ -380,11 +412,11 @@
           "auth": "api_key",
           "readme": {
             "path": "plugins/tasks/zidunet_chanjing/README.md",
-            "sha256": "ec752e669bdcf2c9e2229f141267ea8d554658f46e85daccffbcf5896d7e7b41",
+            "sha256": "2b1b4457a3738bf04a41d8f6ca86fac8098b95d68e3bdbea8f386343bfafa8c1",
             "translations": {
               "zh-CN": {
                 "path": "plugins/tasks/zidunet_chanjing/README.zh-CN.md",
-                "sha256": "7de0a8299421d70cf0fdf1503a8587cf4ec4a9fa46407dc66d4174b6809c4372"
+                "sha256": "ff1cc8c69f11b6c8a372dadde38ac8f03d5308c15b1e7d9661a2c635c313c09e"
               }
             }
           },

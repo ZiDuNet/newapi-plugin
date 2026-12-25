@@ -72,17 +72,19 @@ so the plugin clamps to the model's ceiling rather than forwarding an unsupporte
 - **A missing duration defaults to the model's own minimum, not a fixed 5.** Kling's floor is 5 and Wan's
   is 2, so one constant is below one floor and above the other. Both reservation (`extractUsage`) and
   submission call the same checker, so the pre-charge and the submission can never disagree.
-- **Only measured models ship.** The four models removed in 1.1.2 were declared from the vendor's price
-  catalogue, which turned out to describe billing codes rather than submittable ones: three answered that
-  the bean price for the selected parameters was not configured and one answered that it had been
-  withdrawn. A model belongs in `meta.models` only after a live submission returns a task id.
+- **Only measured models ship, and measure the code the plugin actually sends.** The three models removed
+  in 1.1.2 answered that the bean price for the selected parameters was not configured. `cj-wan2.2-t2i`
+  was removed alongside them by mistake: the "withdrawn" answer came from `wan2.2-t2i-flash`, while the
+  plugin forwards `wan2.2-t2i`, which still creates tasks. `WIRE_MODEL` is the thing to submit when
+  judging a model — testing a name that is not the mapped one proves nothing about the plugin. A model
+  belongs in `meta.models` only after a live submission of its mapped code returns a task id.
 - **Settlement reads the vendor's numbers.** The reported `video_duration` and the delivered URL count
   replace the reserved values when the task finishes.
 
 ## Testing
 
 ```bash
-node skill/scripts/plugin_lint.mjs plugins/tasks/zidunet_chanjing/1.1.2/plugin.js
+node skill/scripts/plugin_lint.mjs plugins/tasks/zidunet_chanjing/1.1.3/plugin.js
 cd tools/pluginindex && go run . generate ../.. && go run . check ../..
 ```
 
@@ -94,7 +96,8 @@ Live verification that touches the wire body, in the order that isolates a failu
 1. `get_user_info` first — it separates a bad App Id/Secret from a bad Worker before any model is blamed.
 2. One 5 second job on `wan3.0-video`, confirm the artifact downloads.
 3. One 5 second job on each Kling model, confirm both create a task; the two differ only upstream.
-4. One image job on `cj-seedream-4.0` with `n: 2`, confirm two `image-N` artifacts.
+4. One image job on each of `cj-seedream-4.0`, `cj-seedream5.0-pro` and `cj-wan2.2-t2i`, confirm each
+   returns a downloadable URL.
 5. One `cj-minimax-h3-r2v` job with an image URL and one without, confirm the second is refused locally
    for missing reference material.
 6. Boundary pairs from `MODEL_LIMITS`: Kling at 4 and 5 seconds, Wan at 30 and 31, Kling at `4:3` and
